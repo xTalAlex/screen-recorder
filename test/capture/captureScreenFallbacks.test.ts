@@ -1,16 +1,13 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "../../src/capture";
 
-import { cleanupAfterEach } from "../helpers";
 import {
   createFakeMediaStream,
   createFakeTrack,
   stubMediaStream,
 } from "./helpers";
-
-cleanupAfterEach();
 
 describe("captureScreen options and fallbacks", () => {
   let getDisplayMediaMock: ReturnType<typeof vi.fn>;
@@ -25,6 +22,10 @@ describe("captureScreen options and fallbacks", () => {
         getUserMedia: getUserMediaMock,
       },
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("uses a custom frame rate when provided", async () => {

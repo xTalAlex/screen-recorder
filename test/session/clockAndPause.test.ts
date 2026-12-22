@@ -1,11 +1,9 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRecorderSession } from "../../src/session";
 
-import { cleanupAfterEach } from "../helpers";
-import { createFakeCapture, createRecordingResult } from "./fakes";
-import type { ElapsedMock, StoppedMock } from "./fakes";
+import { createFakeCapture, createRecordingResult, type ElapsedMock, type StoppedMock } from "./fakes";
 
 const captureMocks = vi.hoisted(() => ({
   captureScreen: vi.fn(),
@@ -15,8 +13,6 @@ const pipelineMocks = vi.hoisted(() => ({ startRecorder: vi.fn() }));
 
 vi.mock("../../src/capture", () => captureMocks);
 vi.mock("../../src/recording", () => pipelineMocks);
-
-cleanupAfterEach();
 
 const MAX_DURATION_MS = 10 * 60 * 1000;
 
@@ -55,6 +51,12 @@ describe("recorder session clock and pause", () => {
       onStopped,
       onError: vi.fn(),
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.resetAllMocks();
   });
 
   it("emits elapsed time and auto-stops at the maximum duration", async () => {

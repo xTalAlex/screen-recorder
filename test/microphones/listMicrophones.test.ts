@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { listMicrophones } from "../../src/microphones";
-
-import { cleanupAfterEach } from "../helpers";
-
-cleanupAfterEach();
 
 describe("listMicrophones", () => {
   let enumerateDevicesMock: ReturnType<typeof vi.fn>;
@@ -20,6 +16,10 @@ describe("listMicrophones", () => {
         getUserMedia: getUserMediaMock,
       },
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("returns labeled microphones", async () => {

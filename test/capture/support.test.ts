@@ -1,11 +1,7 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { isCaptureCancelled, isRecordingSupported } from "../../src/capture";
-
-import { cleanupAfterEach } from "../helpers";
-
-cleanupAfterEach();
 
 describe("recording support", () => {
   beforeEach(() => {
@@ -13,6 +9,10 @@ describe("recording support", () => {
       mediaDevices: { getDisplayMedia: vi.fn() },
     });
     vi.stubGlobal("VideoEncoder", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("checks browser recording support", () => {

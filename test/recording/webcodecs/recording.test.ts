@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createWebCodecsRecording } from "../../../src/recording/webcodecs/createWebCodecsRecording";
 
-import { cleanupAfterEach } from "../../helpers";
 import {
   createFakeCapture,
   encoderPlanMocks,
@@ -19,8 +18,6 @@ vi.mock("mediabunny", async () => {
   const fixture = await import("./fixture");
   return fixture.fakeMediabunnyModule;
 });
-
-cleanupAfterEach();
 
 describe("createWebCodecsRecording", () => {
   beforeEach(() => {
@@ -39,6 +36,10 @@ describe("createWebCodecsRecording", () => {
       videoCodec: "vp9",
       audioCodec: null,
     });
+  });
+
+  afterEach(() => {
+    vi.resetAllMocks();
   });
 
   it("returns null when no encoder plan is available", async () => {

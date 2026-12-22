@@ -3,10 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRecordingClock } from "../../src/clock";
 
-import { cleanupAfterEach } from "../helpers";
-
-cleanupAfterEach();
-
 describe("recording clock", () => {
   beforeEach(() => {
     vi.useFakeTimers();

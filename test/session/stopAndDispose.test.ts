@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRecorderSession } from "../../src/session";
 
-import { cleanupAfterEach } from "../helpers";
 import {
   createFakeCapture,
   createRecordingResult,
@@ -19,8 +18,6 @@ const pipelineMocks = vi.hoisted(() => ({ startRecorder: vi.fn() }));
 
 vi.mock("../../src/capture", () => captureMocks);
 vi.mock("../../src/recording", () => pipelineMocks);
-
-cleanupAfterEach();
 
 describe("recorder session stop and dispose", () => {
   let fakeCapture: ReturnType<typeof createFakeCapture>;
@@ -51,6 +48,11 @@ describe("recorder session stop and dispose", () => {
       onStopped,
       onError,
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.resetAllMocks();
   });
 
   it("reports stop failures and releases capture", async () => {

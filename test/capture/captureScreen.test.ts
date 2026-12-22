@@ -1,18 +1,15 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "../../src/capture";
 import { DEFAULT_FRAME_RATE_FPS } from "../../src/settings";
 
-import { cleanupAfterEach } from "../helpers";
 import {
   createFakeMediaStream,
   createFakeTrack,
   stubAudioContext,
   stubMediaStream,
 } from "./helpers";
-
-cleanupAfterEach();
 
 describe("captureScreen", () => {
   let getDisplayMediaMock: ReturnType<typeof vi.fn>;
@@ -27,6 +24,10 @@ describe("captureScreen", () => {
         getUserMedia: getUserMediaMock,
       },
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("captures screen video and mixes microphone and system audio", async () => {

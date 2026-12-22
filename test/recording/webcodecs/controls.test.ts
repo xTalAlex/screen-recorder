@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createWebCodecsRecording } from "../../../src/recording/webcodecs/createWebCodecsRecording";
 
-import { cleanupAfterEach } from "../../helpers";
 import {
   createFakeCapture,
   encoderPlanMocks,
@@ -19,8 +18,6 @@ vi.mock("mediabunny", async () => {
   const fixture = await import("./fixture");
   return fixture.fakeMediabunnyModule;
 });
-
-cleanupAfterEach();
 
 describe("WebCodecs recording controls", () => {
   beforeEach(() => {
@@ -39,6 +36,10 @@ describe("WebCodecs recording controls", () => {
       videoCodec: "vp9",
       audioCodec: null,
     });
+  });
+
+  afterEach(() => {
+    vi.resetAllMocks();
   });
 
   it("guards stop after cancel and makes cancel idempotent", async () => {

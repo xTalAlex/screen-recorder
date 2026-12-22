@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRecorderSession } from "../../src/session";
 
-import { cleanupAfterEach } from "../helpers";
 import {
   createFakeCapture,
   createRecordingResult,
@@ -18,8 +17,6 @@ const pipelineMocks = vi.hoisted(() => ({ startRecorder: vi.fn() }));
 
 vi.mock("../../src/capture", () => captureMocks);
 vi.mock("../../src/recording", () => pipelineMocks);
-
-cleanupAfterEach();
 
 describe("recorder session capture errors", () => {
   let onError: ErrorMock;
@@ -45,6 +42,10 @@ describe("recorder session capture errors", () => {
       onStopped: vi.fn(),
       onError,
     });
+  });
+
+  afterEach(() => {
+    vi.resetAllMocks();
   });
 
   it("returns false when the share picker is cancelled", async () => {
