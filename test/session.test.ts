@@ -20,11 +20,14 @@ cleanupAfterEach();
 const MAX_DURATION_MS = 10 * 60 * 1000;
 
 function createFakeCapture() {
+  const micTrack = { enabled: true };
   return {
     capture: {
       videoTrack: {},
+      micStream: { getAudioTracks: () => [micTrack] },
       release: vi.fn(),
     },
+    micTrack,
   };
 }
 
@@ -77,7 +80,7 @@ describe("createRecorderSession", () => {
     });
   });
 
-  it("starts capture with custom settings", async () => {
+  it("starts capture with custom settings and applies microphone mute", async () => {
     const customSession = createRecorderSession({
       maxDurationMs: 500,
       sizeBudgetBytes: 1_000_000,
@@ -87,7 +90,10 @@ describe("createRecorderSession", () => {
       onError,
     });
 
-    const started = await customSession.start({ microphoneDeviceId: "mic-1" });
+    const started = await customSession.start({
+      microphoneDeviceId: "mic-1",
+      microphoneMuted: true,
+    });
 
     expect(started).toBe(true);
     expect(captureMocks.captureScreen).toHaveBeenCalledWith({
@@ -104,6 +110,9 @@ describe("createRecorderSession", () => {
         }),
       }),
     );
+    expect(fakeCapture.micTrack.enabled).toBe(false);
+    customSession.setMicrophoneMuted(false);
+    expect(fakeCapture.micTrack.enabled).toBe(true);
     customSession.dispose();
   });
 

@@ -11,6 +11,7 @@ import {
 /** Options passed when starting a recording session. */
 export interface RecorderStartOptions {
   microphoneDeviceId?: string;
+  microphoneMuted?: boolean;
 }
 
 /** Options for creating a recorder session and configuring its limits. */
@@ -26,6 +27,7 @@ export interface RecorderSession {
   stop(): Promise<void>;
   pause(): void;
   resume(): void;
+  setMicrophoneMuted(muted: boolean): void;
   dispose(): void;
 }
 
@@ -37,12 +39,17 @@ export function createRecorderSession(
   let capture: ScreenCapture | null = null;
   let activeRecording: ActiveRecording | null = null;
   let stopping = false;
+  let microphoneMuted = false;
   let paused = false;
   const clock = createRecordingClock({
     maxDurationMs: settings.maxDurationMs,
     onTick: (ms) => options.onElapsed(ms),
     onMaxDuration: () => void stop(),
   });
+  function applyMicrophoneMute(): void {
+    const tracks = capture?.micStream?.getAudioTracks() ?? [];
+    tracks.forEach((track) => (track.enabled = !microphoneMuted));
+  }
   function releaseCapture(): void {
     if (capture !== null) {
       capture.release();
@@ -62,6 +69,10 @@ export function createRecorderSession(
       clock.resume();
       activeRecording.resume();
     }
+  }
+  function setMicrophoneMuted(muted: boolean): void {
+    microphoneMuted = muted;
+    applyMicrophoneMute();
   }
   async function stop(): Promise<void> {
     if (!stopping && activeRecording !== null) {
@@ -91,6 +102,8 @@ export function createRecorderSession(
         microphoneDeviceId: startOptions.microphoneDeviceId,
         frameRateFps: settings.frameRateFps,
       });
+      microphoneMuted = startOptions.microphoneMuted ?? false;
+      applyMicrophoneMute();
       activeRecording = await startRecorder(capture, { settings });
       stopping = false;
       paused = false;
@@ -109,5 +122,5 @@ export function createRecorderSession(
     activeRecording = null;
     releaseCapture();
   }
-  return { start, stop, pause, resume, dispose };
+  return { start, stop, pause, resume, setMicrophoneMuted, dispose };
 }
