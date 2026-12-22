@@ -1,16 +1,16 @@
 import { createRecordingClock } from "../clock";
 import { resolveRecorderSettings } from "../settings";
+import { createUnloadGuard } from "./unloadGuard";
 import {
   disposeSession,
   pauseSession,
   resumeSession,
   setMicrophoneMuted,
-} from "./controls";
-import type { SessionRuntime } from "./runtime";
-import { startRecording } from "./startRecording";
-import { stopSession } from "./stopRecording";
+} from "./lifecycle/controls";
+import type { SessionRuntime } from "./lifecycle/runtime";
+import { startRecording } from "./lifecycle/startRecording";
+import { stopSession } from "./lifecycle/stopRecording";
 import type { RecorderSession, RecorderSessionOptions } from "./types";
-import { createUnloadGuard } from "./unloadGuard";
 
 /** Creates a recorder session that manages capture, encoding and lifecycle. */
 export function createRecorderSession(

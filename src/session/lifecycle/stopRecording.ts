@@ -1,4 +1,4 @@
-import type { ActiveRecording } from "../recording";
+import type { ActiveRecording } from "../../recording";
 import { releaseCapture } from "./captureLifecycle";
 import type { SessionRuntime } from "./runtime";
 

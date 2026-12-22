@@ -1,10 +1,10 @@
-import { captureScreen, isCaptureCancelled } from "../capture";
-import { startRecorder } from "../recording";
-import type { RecorderSettings } from "../settings";
+import { captureScreen, isCaptureCancelled } from "../../capture";
+import { startRecorder } from "../../recording";
+import type { RecorderSettings } from "../../settings";
+import type { RecorderStartOptions } from "../types";
 import { applyMicrophoneMute, releaseCapture } from "./captureLifecycle";
 import type { SessionRuntime } from "./runtime";
 import { abortSession, stopSession } from "./stopRecording";
-import type { RecorderStartOptions } from "./types";
 
 /** Captures the screen and starts the best available recorder. */
 export async function startRecording(

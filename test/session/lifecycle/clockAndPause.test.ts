@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createRecorderSession } from "../../src/session";
+import { createRecorderSession } from "../../../src/session";
 
 import { createFakeCapture, createRecordingResult, type ElapsedMock, type StoppedMock } from "./fakes";
 
@@ -11,8 +11,8 @@ const captureMocks = vi.hoisted(() => ({
 }));
 const pipelineMocks = vi.hoisted(() => ({ startRecorder: vi.fn() }));
 
-vi.mock("../../src/capture", () => captureMocks);
-vi.mock("../../src/recording", () => pipelineMocks);
+vi.mock("../../../src/capture", () => captureMocks);
+vi.mock("../../../src/recording", () => pipelineMocks);
 
 const MAX_DURATION_MS = 10 * 60 * 1000;
 

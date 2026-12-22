@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createRecorderSession } from "../../src/session";
+import { createRecorderSession } from "../../../src/session";
 
 import {
   createFakeCapture,
@@ -17,8 +17,8 @@ const captureMocks = vi.hoisted(() => ({
 }));
 const pipelineMocks = vi.hoisted(() => ({ startRecorder: vi.fn() }));
 
-vi.mock("../../src/capture", () => captureMocks);
-vi.mock("../../src/recording", () => pipelineMocks);
+vi.mock("../../../src/capture", () => captureMocks);
+vi.mock("../../../src/recording", () => pipelineMocks);
 
 describe("recorder session start", () => {
   let fakeCapture: ReturnType<typeof createFakeCapture>;

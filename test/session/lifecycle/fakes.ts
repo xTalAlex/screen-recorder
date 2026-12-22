@@ -1,6 +1,6 @@
 import { vi, type Mock } from "vitest";
 
-import type { RecordingResult } from "../../src/recording";
+import type { RecordingResult } from "../../../src/recording";
 
 export type ElapsedMock = Mock<(ms: number) => void>;
 export type StoppedMock = Mock<(result: RecordingResult) => void>;
