@@ -24,6 +24,8 @@ export interface RecorderSessionOptions extends RecorderSettingsOverrides {
 export interface RecorderSession {
   start(options?: RecorderStartOptions): Promise<boolean>;
   stop(): Promise<void>;
+  pause(): void;
+  resume(): void;
   dispose(): void;
 }
 
@@ -35,6 +37,7 @@ export function createRecorderSession(
   let capture: ScreenCapture | null = null;
   let activeRecording: ActiveRecording | null = null;
   let stopping = false;
+  let paused = false;
   const clock = createRecordingClock({
     maxDurationMs: settings.maxDurationMs,
     onTick: (ms) => options.onElapsed(ms),
@@ -44,6 +47,20 @@ export function createRecorderSession(
     if (capture !== null) {
       capture.release();
       capture = null;
+    }
+  }
+  function pause(): void {
+    if (!stopping && activeRecording !== null && !paused) {
+      paused = true;
+      clock.pause();
+      activeRecording.pause();
+    }
+  }
+  function resume(): void {
+    if (!stopping && activeRecording !== null && paused) {
+      paused = false;
+      clock.resume();
+      activeRecording.resume();
     }
   }
   async function stop(): Promise<void> {
@@ -76,6 +93,7 @@ export function createRecorderSession(
       });
       activeRecording = await startRecorder(capture, { settings });
       stopping = false;
+      paused = false;
       clock.start();
       started = true;
     } catch (error) {
@@ -91,5 +109,5 @@ export function createRecorderSession(
     activeRecording = null;
     releaseCapture();
   }
-  return { start, stop, dispose };
+  return { start, stop, pause, resume, dispose };
 }

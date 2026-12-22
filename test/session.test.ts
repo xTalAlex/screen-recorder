@@ -41,6 +41,8 @@ describe("createRecorderSession", () => {
   let fakeCapture: ReturnType<typeof createFakeCapture>;
   let stopMock: ReturnType<typeof vi.fn>;
   let cancelMock: ReturnType<typeof vi.fn>;
+  let pauseMock: ReturnType<typeof vi.fn>;
+  let resumeMock: ReturnType<typeof vi.fn>;
   let onElapsed: Mock<(ms: number) => void>;
   let onStopped: Mock<(result: ReturnType<typeof createRecordingResult>) => void>;
   let onError: Mock<(error: unknown) => void>;
@@ -53,6 +55,8 @@ describe("createRecorderSession", () => {
     fakeCapture = createFakeCapture();
     stopMock = vi.fn().mockResolvedValue(createRecordingResult());
     cancelMock = vi.fn().mockResolvedValue(undefined);
+    pauseMock = vi.fn();
+    resumeMock = vi.fn();
     onElapsed = vi.fn<(ms: number) => void>();
     onStopped = vi.fn<(result: ReturnType<typeof createRecordingResult>) => void>();
     onError = vi.fn<(error: unknown) => void>();
@@ -62,6 +66,8 @@ describe("createRecorderSession", () => {
       mode: "webcodecs",
       stop: stopMock,
       cancel: cancelMock,
+      pause: pauseMock,
+      resume: resumeMock,
     });
     session = createRecorderSession({
       maxDurationMs: MAX_DURATION_MS,
@@ -118,6 +124,25 @@ describe("createRecorderSession", () => {
       ),
     );
     expect(fakeCapture.capture.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("pauses and resumes the clock and the active recording", async () => {
+    await session.start();
+    now = 1000;
+    vi.advanceTimersByTime(200);
+    expect(onElapsed).toHaveBeenLastCalledWith(1000);
+
+    session.pause();
+    expect(pauseMock).toHaveBeenCalledTimes(1);
+    now = 5000;
+    vi.advanceTimersByTime(1000);
+    expect(onElapsed).toHaveBeenLastCalledWith(1000);
+
+    session.resume();
+    expect(resumeMock).toHaveBeenCalledTimes(1);
+    now = 6000;
+    vi.advanceTimersByTime(200);
+    expect(onElapsed).toHaveBeenLastCalledWith(2000);
   });
 
   it("stops recording and emits the result", async () => {
