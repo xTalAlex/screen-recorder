@@ -4,12 +4,42 @@ import {
   AUTO_STOP_SIZE_RATIO,
   DEFAULT_MAX_DURATION_MS,
   DEFAULT_SIZE_BUDGET_BYTES,
+  resolveRecorderSettings,
 } from "../src/settings";
 
 describe("recorder settings", () => {
-  it("defines default recording limits", () => {
-    expect(DEFAULT_MAX_DURATION_MS).toBe(10 * 60 * 1000);
-    expect(DEFAULT_SIZE_BUDGET_BYTES).toBe(50 * 1024 * 1024);
+  it("resolves default settings", () => {
+    const settings = resolveRecorderSettings();
+
+    expect(settings.maxDurationMs).toBe(DEFAULT_MAX_DURATION_MS);
+    expect(settings.sizeBudgetBytes).toBe(DEFAULT_SIZE_BUDGET_BYTES);
+    expect(settings.frameRateFps).toBe(15);
+    expect(settings.maxVideoWidth).toBe(1280);
+    expect(settings.maxVideoHeight).toBe(720);
+  });
+
+  it("resolves custom limits and encoding settings", () => {
+    const settings = resolveRecorderSettings({
+      maxDurationMs: 30_000,
+      sizeBudgetBytes: 10_000,
+      frameRateFps: 24,
+      maxVideoWidth: 640,
+      maxVideoHeight: 360,
+      audioBitrateBps: 64_000,
+      fallbackVideoBitrateBps: 400_000,
+      videoKeyframeIntervalSeconds: 2,
+    });
+
+    expect(settings).toEqual({
+      maxDurationMs: 30_000,
+      sizeBudgetBytes: 10_000,
+      frameRateFps: 24,
+      maxVideoWidth: 640,
+      maxVideoHeight: 360,
+      audioBitrateBps: 64_000,
+      fallbackVideoBitrateBps: 400_000,
+      videoKeyframeIntervalSeconds: 2,
+    });
   });
 
   it("uses 90% of the budget as auto-stop threshold", () => {
