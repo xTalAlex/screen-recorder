@@ -20,14 +20,29 @@ cleanupAfterEach();
 const MAX_DURATION_MS = 10 * 60 * 1000;
 
 function createFakeCapture() {
+  const listeners: Record<string, Array<() => void>> = {};
   const micTrack = { enabled: true };
+  const videoTrack = {
+    addEventListener: vi.fn((type: string, listener: () => void) => {
+      listeners[type] ??= [];
+      listeners[type].push(listener);
+    }),
+    removeEventListener: vi.fn((type: string, listener: () => void) => {
+      listeners[type] = (listeners[type] ?? []).filter(
+        (item) => item !== listener,
+      );
+    }),
+  };
   return {
     capture: {
-      videoTrack: {},
+      videoTrack,
       micStream: { getAudioTracks: () => [micTrack] },
       release: vi.fn(),
     },
     micTrack,
+    emitEnded: () => {
+      (listeners.ended ?? []).forEach((listener) => listener());
+    },
   };
 }
 
@@ -108,6 +123,7 @@ describe("createRecorderSession", () => {
           sizeBudgetBytes: 1_000_000,
           frameRateFps: 24,
         }),
+        onSizeLimit: expect.any(Function),
       }),
     );
     expect(fakeCapture.micTrack.enabled).toBe(false);
@@ -152,6 +168,24 @@ describe("createRecorderSession", () => {
     now = 6000;
     vi.advanceTimersByTime(200);
     expect(onElapsed).toHaveBeenLastCalledWith(2000);
+  });
+
+  it("stops when the size limit is reached", async () => {
+    await session.start();
+    const options = pipelineMocks.startRecorder.mock.calls.at(-1)?.[1];
+    options.onSizeLimit();
+
+    await vi.waitFor(() => expect(stopMock).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(onStopped).toHaveBeenCalledTimes(1));
+    expect(fakeCapture.capture.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops when the shared screen track ends", async () => {
+    await session.start();
+    fakeCapture.emitEnded();
+
+    await vi.waitFor(() => expect(stopMock).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(onStopped).toHaveBeenCalledTimes(1));
   });
 
   it("stops recording and emits the result", async () => {

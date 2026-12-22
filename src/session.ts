@@ -52,6 +52,7 @@ export function createRecorderSession(
   }
   function releaseCapture(): void {
     if (capture !== null) {
+      capture.videoTrack.removeEventListener("ended", handleStopRequest);
       capture.release();
       capture = null;
     }
@@ -93,6 +94,9 @@ export function createRecorderSession(
       }
     }
   }
+  function handleStopRequest(): void {
+    void stop();
+  }
   async function start(
     startOptions: RecorderStartOptions = {},
   ): Promise<boolean> {
@@ -104,7 +108,11 @@ export function createRecorderSession(
       });
       microphoneMuted = startOptions.microphoneMuted ?? false;
       applyMicrophoneMute();
-      activeRecording = await startRecorder(capture, { settings });
+      capture.videoTrack.addEventListener("ended", handleStopRequest);
+      activeRecording = await startRecorder(capture, {
+        settings,
+        onSizeLimit: handleStopRequest,
+      });
       stopping = false;
       paused = false;
       clock.start();
