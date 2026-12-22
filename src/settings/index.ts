@@ -1,0 +1,14 @@
+export {
+  AUTO_STOP_SIZE_RATIO,
+  DEFAULT_AUDIO_BITRATE_BPS,
+  DEFAULT_FALLBACK_VIDEO_BITRATE_BPS,
+  DEFAULT_FRAME_RATE_FPS,
+  DEFAULT_MAX_DURATION_MS,
+  DEFAULT_MAX_VIDEO_HEIGHT,
+  DEFAULT_MAX_VIDEO_WIDTH,
+  DEFAULT_RECORDER_SETTINGS,
+  DEFAULT_SIZE_BUDGET_BYTES,
+  DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS,
+} from "./defaults";
+export { resolveRecorderSettings } from "./resolveRecorderSettings";
+export type { RecorderSettings, RecorderSettingsOverrides } from "./types";
