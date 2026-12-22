@@ -32,17 +32,15 @@ export function createMediaRecorderRecording(
     getAutoStopSizeBytes(settings),
     options.onSizeLimit,
   );
-  const estimatedBytesPerSecond =
-    (settings.fallbackVideoBitrateBps + settings.audioBitrateBps) / 8;
-  const sizeIntervalId = window.setInterval(() => {
-    const bytes = (elapsed.getElapsedMs() / 1000) * estimatedBytesPerSecond;
-    notifySizeLimit(bytes);
-  }, 1000);
-  const clearTimers = () => window.clearInterval(sizeIntervalId);
+  let encodedBytes = 0;
   let stopPromise: Promise<RecordingResult> | null = null;
 
   recorder.ondataavailable = (event) => {
-    if (event.data.size > 0) chunks.push(event.data);
+    if (event.data.size > 0) {
+      chunks.push(event.data);
+      encodedBytes += event.data.size;
+      notifySizeLimit(encodedBytes);
+    }
   };
   recorder.onerror = () => {
     options.onError?.(new Error("Screen recording failed"));
@@ -54,7 +52,6 @@ export function createMediaRecorderRecording(
     stopPromise = new Promise((resolve, reject) => {
       const durationMs = Math.max(1, Math.round(elapsed.getElapsedMs()));
       recorder.onstop = () => {
-        clearTimers();
         resolve({
           blob: new Blob(chunks, { type: mimeType }),
           mimeType,
@@ -62,7 +59,6 @@ export function createMediaRecorderRecording(
         });
       };
       recorder.onerror = () => {
-        clearTimers();
         reject(new Error("Screen recording failed"));
       };
       recorder.stop();
@@ -71,7 +67,6 @@ export function createMediaRecorderRecording(
   };
 
   const cancel = async () => {
-    clearTimers();
     if (recorder.state !== "inactive") {
       recorder.ondataavailable = null;
       recorder.onstop = null;
