@@ -6,7 +6,7 @@ export type {
   ActiveRecording,
   RecorderOptions,
   RecordingResult,
-} from "./pipeline";
+} from "./recording";
 export { createRecorderSession } from "./session";
 export type {
   RecorderSession,

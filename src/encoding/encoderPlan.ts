@@ -1,6 +1,11 @@
 import type { AudioCodec, VideoCodec } from "mediabunny";
 
-import { DEFAULT_RECORDER_SETTINGS, type RecorderSettings } from "./settings";
+import { DEFAULT_RECORDER_SETTINGS, type RecorderSettings } from "../settings";
+import {
+  AUDIO_ENCODING,
+  createAudioQuality,
+  createVideoQuality,
+} from "./codecConfig";
 
 /** Codec and container pair selected for WebCodecs recording. */
 export interface EncoderPlan {
@@ -11,28 +16,6 @@ export interface EncoderPlan {
 
 type Mediabunny = typeof import("mediabunny");
 
-/** Computes even target dimensions within the configured video bounds. */
-export function getScaledVideoSize(
-  videoTrack: MediaStreamTrack,
-  settings: RecorderSettings = DEFAULT_RECORDER_SETTINGS,
-): {
-  width: number;
-  height: number;
-} {
-  const videoSettings = videoTrack.getSettings();
-  const sourceWidth = videoSettings.width ?? settings.maxVideoWidth;
-  const sourceHeight = videoSettings.height ?? settings.maxVideoHeight;
-  const scale = Math.min(
-    1,
-    settings.maxVideoWidth / sourceWidth,
-    settings.maxVideoHeight / sourceHeight,
-  );
-  return {
-    width: Math.max(2, Math.round((sourceWidth * scale) / 2) * 2),
-    height: Math.max(2, Math.round((sourceHeight * scale) / 2) * 2),
-  };
-}
-
 /** Picks the best supported WebCodecs container and codec pair. */
 export async function pickEncoderPlan(
   mediabunny: Mediabunny,
@@ -41,13 +24,8 @@ export async function pickEncoderPlan(
   hasAudio: boolean,
   settings: RecorderSettings = DEFAULT_RECORDER_SETTINGS,
 ): Promise<EncoderPlan | null> {
-  const videoQuality = new mediabunny.Quality({
-    quality: "high",
-    bitrateMode: "variable",
-  });
-  const audioQuality = new mediabunny.Quality({
-    bitrate: settings.audioBitrateBps,
-  });
+  const videoQuality = createVideoQuality(mediabunny);
+  const audioQuality = createAudioQuality(mediabunny, settings);
   const webmVideo = await mediabunny.getFirstEncodableVideoCodec(
     ["vp9", "vp8"],
     {
@@ -60,8 +38,7 @@ export async function pickEncoderPlan(
   let webmAudio: AudioCodec | null = null;
   if (hasAudio) {
     webmAudio = await mediabunny.getFirstEncodableAudioCodec(["opus"], {
-      numberOfChannels: 1,
-      sampleRate: 48000,
+      ...AUDIO_ENCODING,
       quality: audioQuality,
     });
   }
@@ -83,8 +60,7 @@ export async function pickEncoderPlan(
     let mp4Audio: AudioCodec | null = null;
     if (hasAudio) {
       mp4Audio = await mediabunny.getFirstEncodableAudioCodec(["aac"], {
-        numberOfChannels: 1,
-        sampleRate: 48000,
+        ...AUDIO_ENCODING,
         quality: audioQuality,
       });
     }

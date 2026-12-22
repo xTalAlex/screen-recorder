@@ -14,7 +14,7 @@ const pipelineMocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../src/capture", () => captureMocks);
-vi.mock("../src/pipeline", () => pipelineMocks);
+vi.mock("../src/recording", () => pipelineMocks);
 
 cleanupAfterEach();
 

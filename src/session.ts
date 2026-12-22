@@ -1,7 +1,7 @@
 import type { ScreenCapture } from "./capture";
 import { captureScreen, isCaptureCancelled } from "./capture";
-import type { ActiveRecording, RecordingResult } from "./pipeline";
-import { startRecorder } from "./pipeline";
+import type { ActiveRecording, RecordingResult } from "./recording";
+import { startRecorder } from "./recording";
 import { createRecordingClock } from "./recordingClock";
 import {
   resolveRecorderSettings,
