@@ -1,8 +1,8 @@
 import type { ScreenCapture } from "../../capture";
 import { getScaledVideoSize, pickEncoderPlan } from "../../encoding";
 import { resolveRecorderSettings } from "../../settings";
-import { createElapsedStopwatch } from "../elapsedTime";
-import type { ActiveRecording, RecorderOptions } from "../types";
+import { createElapsedStopwatch } from "../core/stopwatch";
+import type { ActiveRecording, RecorderOptions } from "../core/types";
 import { createRecordingOutput } from "./createRecordingOutput";
 import { createWebCodecsControls } from "./createWebCodecsControls";
 

@@ -5,8 +5,8 @@ import type {
   Output,
 } from "mediabunny";
 
-import type { ElapsedStopwatch } from "../elapsedTime";
-import type { ActiveRecording, RecordingResult } from "../types";
+import type { ElapsedStopwatch } from "../core/stopwatch";
+import type { ActiveRecording, RecordingResult } from "../core/types";
 
 /** Dependencies required to control a WebCodecs recording. */
 export interface WebCodecsControlDeps {
@@ -51,7 +51,7 @@ export function createWebCodecsControls(
           throw new Error("Screen recording produced no data");
         }
         const mimeType = await output.getMimeType();
-        const blob = new Blob([buffer], { type: mimeType });
+        const blob = new Blob([new Uint8Array(buffer)], { type: mimeType });
         const error = getError();
         if (error !== null) throw error;
         return { blob, mimeType, durationMs };

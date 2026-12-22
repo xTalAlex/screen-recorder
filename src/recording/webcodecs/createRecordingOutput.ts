@@ -10,8 +10,8 @@ import type {
 import type { ScreenCapture } from "../../capture";
 import type { EncoderPlan } from "../../encoding";
 import type { RecorderSettings } from "../../settings";
-import { createSizeLimitNotifier, getAutoStopSizeBytes } from "../sizeLimit";
-import type { RecorderOptions } from "../types";
+import { createSizeLimitNotifier, getAutoStopSizeBytes } from "../core/sizeLimit";
+import type { RecorderOptions } from "../core/types";
 import { createRecordingSources } from "./sources";
 
 type Mediabunny = typeof import("mediabunny");

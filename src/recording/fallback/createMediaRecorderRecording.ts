@@ -1,8 +1,8 @@
 import type { ScreenCapture } from "../../capture";
 import { resolveRecorderSettings } from "../../settings";
-import { createElapsedStopwatch } from "../elapsedTime";
-import { createSizeLimitNotifier, getAutoStopSizeBytes } from "../sizeLimit";
-import type { ActiveRecording, RecorderOptions, RecordingResult } from "../types";
+import { createElapsedStopwatch } from "../core/stopwatch";
+import { createSizeLimitNotifier, getAutoStopSizeBytes } from "../core/sizeLimit";
+import type { ActiveRecording, RecorderOptions, RecordingResult } from "../core/types";
 import { pickMediaRecorderMimeType } from "./pickMediaRecorderMimeType";
 
 /** Builds the MediaRecorder fallback for browsers without WebCodecs. */

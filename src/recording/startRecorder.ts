@@ -1,6 +1,6 @@
-import type { ScreenCapture } from "../capture";
 import { createMediaRecorderRecording } from "./fallback/createMediaRecorderRecording";
-import type { ActiveRecording, RecorderOptions } from "./types";
+import type { ScreenCapture } from "../capture";
+import type { ActiveRecording, RecorderOptions } from "./core/types";
 import { createWebCodecsRecording } from "./webcodecs/createWebCodecsRecording";
 
 /** Starts recording with WebCodecs when available, otherwise MediaRecorder. */
@@ -8,10 +8,15 @@ export async function startRecorder(
   capture: ScreenCapture,
   options: RecorderOptions = {},
 ): Promise<ActiveRecording> {
-  const hasWebCodecs =
+  let hasWebCodecs = false;
+  if (
     typeof globalThis !== "undefined" &&
-    "VideoEncoder" in globalThis &&
-    (capture.audioTrack === null || "AudioEncoder" in globalThis);
+    typeof globalThis.VideoEncoder === "function"
+  ) {
+    hasWebCodecs =
+      capture.audioTrack === null ||
+      typeof globalThis.AudioEncoder === "function";
+  }
   let recording: ActiveRecording | null = null;
 
   if (hasWebCodecs) {

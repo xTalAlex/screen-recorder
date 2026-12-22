@@ -1,4 +1,7 @@
-/** Measures elapsed time in milliseconds, excluding paused intervals. */
+/**
+ * Measures elapsed time for a single recording clip, excluding paused
+ * intervals. Unlike RecordingClock it has no ticker or duration limit.
+ */
 export interface ElapsedStopwatch {
   pause(): void;
   resume(): void;
