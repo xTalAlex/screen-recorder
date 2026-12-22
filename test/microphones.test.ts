@@ -9,13 +9,15 @@ cleanupAfterEach();
 
 describe("listMicrophones", () => {
   let enumerateDevicesMock: ReturnType<typeof vi.fn>;
+  let getUserMediaMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     enumerateDevicesMock = vi.fn();
+    getUserMediaMock = vi.fn();
     vi.stubGlobal("navigator", {
       mediaDevices: {
         enumerateDevices: enumerateDevicesMock,
-        getUserMedia: vi.fn(),
+        getUserMedia: getUserMediaMock,
       },
     });
   });
@@ -29,5 +31,37 @@ describe("listMicrophones", () => {
     await expect(listMicrophones()).resolves.toEqual([
       { deviceId: "mic-1", label: "USB Mic" },
     ]);
+    expect(getUserMediaMock).not.toHaveBeenCalled();
+  });
+
+  it("requests permission and reloads labels when they are hidden", async () => {
+    const stop = vi.fn();
+    enumerateDevicesMock
+      .mockResolvedValueOnce([
+        { kind: "audioinput", deviceId: "mic-1", label: "" },
+      ])
+      .mockResolvedValueOnce([
+        { kind: "audioinput", deviceId: "mic-1", label: "Built-in Mic" },
+      ]);
+    getUserMediaMock.mockResolvedValue({
+      getTracks: () => [{ stop }],
+    });
+
+    await expect(listMicrophones()).resolves.toEqual([
+      { deviceId: "mic-1", label: "Built-in Mic" },
+    ]);
+    expect(getUserMediaMock).toHaveBeenCalledWith({ audio: true });
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("uses a default label prefix for unlabeled devices", async () => {
+    enumerateDevicesMock.mockResolvedValue([
+      { kind: "audioinput", deviceId: "mic-1", label: "" },
+    ]);
+    getUserMediaMock.mockRejectedValue(new Error("denied"));
+
+    await expect(
+      listMicrophones({ defaultLabelPrefix: "Microfono" }),
+    ).resolves.toEqual([{ deviceId: "mic-1", label: "Microfono 1" }]);
   });
 });

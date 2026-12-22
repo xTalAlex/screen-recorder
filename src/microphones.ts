@@ -10,7 +10,7 @@ export interface ListMicrophonesOptions {
   defaultLabelPrefix?: string;
 }
 
-/** Lists available audio input devices. */
+/** Lists available microphones, requesting permission when labels are hidden. */
 export async function listMicrophones(
   options: ListMicrophonesOptions = {},
 ): Promise<MicrophoneDevice[]> {
@@ -22,7 +22,18 @@ export async function listMicrophones(
   ) {
     devices = await navigator.mediaDevices.enumerateDevices();
   }
-  const inputs = devices.filter((device) => device.kind === "audioinput");
+  let inputs = devices.filter((device) => device.kind === "audioinput");
+
+  if (inputs.some((device) => !device.label)) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      devices = await navigator.mediaDevices.enumerateDevices();
+      inputs = devices.filter((device) => device.kind === "audioinput");
+    } catch {
+      inputs = inputs.filter((device) => device.deviceId !== "default");
+    }
+  }
 
   return inputs.map((device, index) => ({
     deviceId: device.deviceId,
