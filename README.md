@@ -89,3 +89,24 @@ Lists available audio input devices. Requests microphone permission when labels 
 ### Exported defaults and types
 
 Settings defaults are exported as individual constants (`DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, ...), `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO` and `resolveRecorderSettings(overrides)`. TypeScript types include `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice` and `ListMicrophonesOptions`.
+
+## Browser support
+
+Modern Chromium-based browsers use the WebCodecs pipeline for the best size/quality ratio. Browsers without WebCodecs or with an unsupported codec combination fall back to `MediaRecorder` automatically. Screen capture itself requires `navigator.mediaDevices.getDisplayMedia`, so the recorder does not run in insecure contexts or on unsupported browsers.
+
+## Development
+
+```bash
+npm install
+npm test
+npm run typecheck
+npm run build
+```
+
+The package is ESM-only, built with [tsdown](https://tsdown.dev), and ships TypeScript declarations. `mediabunny` stays an external dependency and is only imported dynamically when a WebCodecs recording starts.
+
+Releases are published from CI when a `v*` tag is pushed (requires the `NPM_TOKEN` repository secret, or configure npm Trusted Publishing for this repository and remove the token env). The first manual publish can be done with `npm publish --access public`.
+
+## License
+
+MIT
