@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createRecordingClock } from "../src/recordingClock";
+import { createRecordingClock } from "../../src/clock";
 
-import { cleanupAfterEach } from "./helpers";
+import { cleanupAfterEach } from "../helpers";
 
 cleanupAfterEach();
 

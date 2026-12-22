@@ -1,4 +1,4 @@
-/** Tracks recording elapsed time excluding pauses. */
+/** Tracks elapsed recording time for the session ticker, excluding pauses. */
 export interface RecordingClock {
   start(): void;
   pause(): void;
