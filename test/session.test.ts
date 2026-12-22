@@ -37,17 +37,23 @@ function createRecordingResult(durationMs = 12_000) {
 }
 
 describe("createRecorderSession", () => {
+  let now = 0;
   let fakeCapture: ReturnType<typeof createFakeCapture>;
   let stopMock: ReturnType<typeof vi.fn>;
   let cancelMock: ReturnType<typeof vi.fn>;
+  let onElapsed: Mock<(ms: number) => void>;
   let onStopped: Mock<(result: ReturnType<typeof createRecordingResult>) => void>;
   let onError: Mock<(error: unknown) => void>;
   let session: ReturnType<typeof createRecorderSession>;
 
   beforeEach(() => {
+    now = 0;
+    vi.useFakeTimers();
+    vi.spyOn(performance, "now").mockImplementation(() => now);
     fakeCapture = createFakeCapture();
     stopMock = vi.fn().mockResolvedValue(createRecordingResult());
     cancelMock = vi.fn().mockResolvedValue(undefined);
+    onElapsed = vi.fn<(ms: number) => void>();
     onStopped = vi.fn<(result: ReturnType<typeof createRecordingResult>) => void>();
     onError = vi.fn<(error: unknown) => void>();
 
@@ -59,6 +65,7 @@ describe("createRecorderSession", () => {
     });
     session = createRecorderSession({
       maxDurationMs: MAX_DURATION_MS,
+      onElapsed,
       onStopped,
       onError,
     });
@@ -69,6 +76,7 @@ describe("createRecorderSession", () => {
       maxDurationMs: 500,
       sizeBudgetBytes: 1_000_000,
       frameRateFps: 24,
+      onElapsed,
       onStopped,
       onError,
     });
@@ -91,6 +99,25 @@ describe("createRecorderSession", () => {
       }),
     );
     customSession.dispose();
+  });
+
+  it("emits elapsed time and auto-stops at the maximum duration", async () => {
+    await session.start();
+    now = 1000;
+    vi.advanceTimersByTime(200);
+    expect(onElapsed).toHaveBeenLastCalledWith(1000);
+
+    stopMock.mockResolvedValue(createRecordingResult(MAX_DURATION_MS));
+    now = MAX_DURATION_MS;
+    vi.advanceTimersByTime(200);
+
+    await vi.waitFor(() => expect(stopMock).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() =>
+      expect(onStopped).toHaveBeenCalledWith(
+        expect.objectContaining({ durationMs: MAX_DURATION_MS }),
+      ),
+    );
+    expect(fakeCapture.capture.release).toHaveBeenCalledTimes(1);
   });
 
   it("stops recording and emits the result", async () => {

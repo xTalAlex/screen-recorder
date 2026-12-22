@@ -2,6 +2,7 @@ import type { ScreenCapture } from "./capture";
 import { captureScreen } from "./capture";
 import type { ActiveRecording, RecordingResult } from "./pipeline";
 import { startRecorder } from "./pipeline";
+import { createRecordingClock } from "./recordingClock";
 import {
   resolveRecorderSettings,
   type RecorderSettingsOverrides,
@@ -14,6 +15,7 @@ export interface RecorderStartOptions {
 
 /** Options for creating a recorder session and configuring its limits. */
 export interface RecorderSessionOptions extends RecorderSettingsOverrides {
+  onElapsed(ms: number): void;
   onStopped(result: RecordingResult): void;
   onError(error: unknown): void;
 }
@@ -33,6 +35,11 @@ export function createRecorderSession(
   let capture: ScreenCapture | null = null;
   let activeRecording: ActiveRecording | null = null;
   let stopping = false;
+  const clock = createRecordingClock({
+    maxDurationMs: settings.maxDurationMs,
+    onTick: (ms) => options.onElapsed(ms),
+    onMaxDuration: () => void stop(),
+  });
   function releaseCapture(): void {
     if (capture !== null) {
       capture.release();
@@ -42,6 +49,7 @@ export function createRecorderSession(
   async function stop(): Promise<void> {
     if (!stopping && activeRecording !== null) {
       stopping = true;
+      clock.stop();
       const currentRecording = activeRecording;
       activeRecording = null;
       try {
@@ -68,6 +76,7 @@ export function createRecorderSession(
       });
       activeRecording = await startRecorder(capture, { settings });
       stopping = false;
+      clock.start();
       started = true;
     } catch (error) {
       releaseCapture();
@@ -77,6 +86,7 @@ export function createRecorderSession(
     return started;
   }
   function dispose(): void {
+    clock.stop();
     void activeRecording?.cancel().catch(() => {});
     activeRecording = null;
     releaseCapture();
