@@ -1,0 +1,37 @@
+# Agent guidelines
+
+This repository is a dedicated package: readability is the priority.
+
+## Code rules
+
+- Keep every source and test file **under 100 lines**. When a file approaches the limit, extract cohesive responsibilities into dedicated modules.
+- Separate code (`src/`) and tests (`test/`) into subfolders grouped by topic (`capture/`, `recording/`, `session/`, `settings/`, ...).
+- Keep tests mirroring the source structure and split them by behavior when they grow too long.
+- Use concise, clear docblocks to explain non-obvious functions, helpers, and types. Avoid obvious comments.
+- Keep comments and documentation in English.
+- Keep the public API in `src/index.ts`; internal modules may be grouped through topic-level `index.ts` files.
+- Prefer small functions, explicit names, and single responsibilities.
+
+## Project conventions
+
+- Strict TypeScript, ESM modules.
+- No UI dependencies; the package must remain safe to import in SSR contexts.
+- `dist/` is generated and ignored: do not edit it by hand.
+
+## Documentation
+
+- Keep `README.md` in sync with the code. When a change affects the public API, options, defaults, lifecycle, limits, error handling, usage examples, browser support, or compatibility requirements, update the relevant README sections in the same change.
+- Make targeted, accurate README edits; do not rewrite unrelated documentation.
+- When adding browser or JavaScript APIs, verify that they do not increase the minimum browser versions required. Prefer feature detection with a fallback; otherwise align `browserslist`, `engines`, and the README browser support and requirements sections explicitly.
+- Keep `browserslist`, `engines`, and the README browser support and requirements sections aligned whenever capability checks, browser APIs, or the build target change.
+
+## Checks
+
+Run the following before considering a change complete:
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
