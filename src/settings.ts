@@ -1,0 +1,26 @@
+/** Default maximum recording duration: 10 minutes. */
+export const DEFAULT_MAX_DURATION_MS = 10 * 60 * 1000;
+
+/** Default nominal size budget for a 10-minute recording. */
+export const DEFAULT_SIZE_BUDGET_BYTES = 50 * 1024 * 1024;
+
+/** Ratio of the size budget that triggers the automatic stop. */
+export const AUTO_STOP_SIZE_RATIO = 0.9;
+
+/** Default capture frame rate. */
+export const DEFAULT_FRAME_RATE_FPS = 15;
+
+/** Default maximum captured video width in pixels. */
+export const DEFAULT_MAX_VIDEO_WIDTH = 1280;
+
+/** Default maximum captured video height in pixels. */
+export const DEFAULT_MAX_VIDEO_HEIGHT = 720;
+
+/** Default audio bitrate for Opus/AAC encoding: 48 kbps mono. */
+export const DEFAULT_AUDIO_BITRATE_BPS = 48_000;
+
+/** Default video bitrate for the MediaRecorder fallback. */
+export const DEFAULT_FALLBACK_VIDEO_BITRATE_BPS = 600_000;
+
+/** Default interval between forced keyframes in seconds. */
+export const DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS = 5;
