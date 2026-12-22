@@ -8,10 +8,11 @@ Browser screen and audio recorder with WebCodecs encoding, MediaRecorder fallbac
 - Mixes multiple audio tracks with a Web `AudioContext`.
 - Encodes with WebCodecs through [mediabunny](https://mediabunny.dev) (VP9/VP8 + Opus in WebM, AVC + AAC in MP4), loaded lazily only while recording.
 - Falls back to `MediaRecorder` when WebCodecs is unavailable.
-- Microphone selection and runtime mute, pause/resume, elapsed timer, maximum duration and output size limits.
-- Framework-agnostic core: no UI dependencies and safe to import during SSR (browser APIs are only touched at runtime).
+- Microphone selection and runtime mute, optional strict microphone mode, pause/resume, elapsed timer, maximum duration and output size limits.
+- Validated settings, explicit session lifecycle states and framework-agnostic core with no UI dependencies.
+- Safe to import during SSR (browser APIs are only touched at runtime).
 
-The package only records and encodes; UI, preview, upload and storage stay in the consuming application.
+The package only records and encodes; UI, preview, upload and storage stay in the consuming application. Recordings are accumulated in memory as a `Blob` before `onStopped`, so keep `sizeBudgetBytes` and `maxDurationMs` bounded for the target devices.
 
 ## Installation
 
@@ -54,13 +55,22 @@ await session.stop();
 session.dispose();
 ```
 
-`session.start()` resolves to `true` when capture started and `false` when the user cancelled the share picker. Calling `dispose()` cancels an active recording and releases all capture tracks.
+`session.start()` resolves to `true` when capture started and `false` when the user cancelled the share picker or the pending start was stopped/disposed before it completed. A session is a state machine: calling `start()` while starting, recording, paused, stopping or after `dispose()` rejects with an error; `stop()` during permission prompts cancels the pending start; `dispose()` is permanent and cancels any pending or active recording while releasing all capture tracks. After a normal `stop()`, the session returns to idle and can be started again.
+
+`session.start(options?)` accepts:
+
+| Option | Description |
+| --- | --- |
+| `microphoneDeviceId` | Select a specific microphone input. |
+| `microphoneMuted` | Start with the microphone track muted. |
+| `requireMicrophone` | Fail `start()` if microphone capture fails instead of continuing without it. |
+| `onMicrophoneError` | Called when optional microphone capture fails and recording continues. |
 
 ## API
 
 ### `createRecorderSession(options)`
 
-Creates a recorder session. Besides the callbacks below, all `RecorderSettings` fields can be passed as options.
+Creates a recorder session. Besides the callbacks below, all `RecorderSettings` fields can be passed as options; invalid numeric values (non-finite, zero/negative, or video dimensions below 2) throw a `RangeError`.
 
 | Option       | Default        | Description                                                                 |
 | ------------ | -------------- | --------------------------------------------------------------------------- |
@@ -68,7 +78,7 @@ Creates a recorder session. Besides the callbacks below, all `RecorderSettings` 
 | `onStopped`  | —              | Called with the recording result when `stop()` completes (required).        |
 | `onError`    | —              | Called when recording or encoding fails (required).                         |
 | `maxDurationMs` | 10 minutes  | Maximum recording duration; recording stops automatically.                  |
-| `sizeBudgetBytes` | 50 MB     | Nominal output size budget; recording stops at 90% of it.                   |
+| `sizeBudgetBytes` | 50 MB     | Output size budget; recording stops at 90% using actual encoded bytes. The fallback checks bytes per data chunk, so its limit may be approximate by up to one chunk interval. |
 | `frameRateFps` | 15           | Capture frame rate.                                                         |
 | `maxVideoWidth` | 1280        | Maximum encoded video width (aspect ratio preserved, even dimensions).      |
 | `maxVideoHeight` | 720        | Maximum encoded video height.                                               |
@@ -80,7 +90,7 @@ The returned session exposes `start(options?)`, `stop()`, `pause()`, `resume()`,
 
 ### `isRecordingSupported()`
 
-Returns whether the current browser exposes `getDisplayMedia` and a video encoder (`VideoEncoder` or `MediaRecorder`).
+Returns whether the current browser is in a secure context, exposes `getDisplayMedia` and has either `VideoEncoder` or a `MediaRecorder` with a supported MIME type.
 
 ### `listMicrophones(options?)`
 
@@ -92,7 +102,28 @@ Settings defaults are exported as individual constants (`DEFAULT_MAX_DURATION_MS
 
 ## Browser support
 
-Modern Chromium-based browsers use the WebCodecs pipeline for the best size/quality ratio. Browsers without WebCodecs or with an unsupported codec combination fall back to `MediaRecorder` automatically. Screen capture itself requires `navigator.mediaDevices.getDisplayMedia`, so the recorder does not run in insecure contexts or on unsupported browsers.
+The package targets desktop browsers (declared in `browserslist` and enforced by `eslint-plugin-compat`). Mobile browsers and in-app WebViews are listed for reference but are not supported because `getDisplayMedia` screen capture is unavailable or unreliable there. SSR imports are supported on Node.js 20+.
+
+### Compatibility requirements
+
+- A secure context (HTTPS or localhost) and a user gesture to open the screen-share picker.
+- `navigator.mediaDevices.getDisplayMedia` with screen video capture support.
+- Encoding via WebCodecs (`VideoEncoder`/`AudioEncoder` with a supported codec) or a `MediaRecorder` with a supported MIME type as fallback.
+- `AudioContext` when both system audio and microphone audio are captured and need mixing.
+
+| Browser | Minimum version | Blocking feature |
+| --- | --- | --- |
+| Chrome | 119 | `beforeunload prompt` |
+| Edge | 119 | `beforeunload prompt` |
+| Firefox | 116 | `enumerateDevices()` |
+| Safari | 14.1 | `AudioContext`, `MediaRecorder` |
+| Opera | 105 | `beforeunload prompt` |
+| Samsung Internet | No | `getDisplayMedia()` |
+| Opera Android | No | `getDisplayMedia()` |
+| WebView Android | No | `getDisplayMedia()` |
+| WebView iOS | No | `beforeunload prompt` |
+
+WebCodecs offers the best size/quality ratio through [mediabunny](https://mediabunny.dev). Browsers without WebCodecs or with an unsupported codec combination fall back to `MediaRecorder` automatically. System-audio capture and codec availability vary by browser and OS; the bundled unit suite mocks browser media APIs, so validate the target browser matrix with real recordings before release.
 
 ## Development
 
@@ -100,6 +131,7 @@ Modern Chromium-based browsers use the WebCodecs pipeline for the best size/qual
 npm install
 npm test
 npm run typecheck
+npm run lint
 npm run build
 ```
 
