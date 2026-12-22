@@ -7,6 +7,7 @@ import { cleanupAfterEach } from "./helpers";
 
 const captureMocks = vi.hoisted(() => ({
   captureScreen: vi.fn(),
+  isCaptureCancelled: vi.fn(),
 }));
 const pipelineMocks = vi.hoisted(() => ({
   startRecorder: vi.fn(),
@@ -80,6 +81,10 @@ describe("createRecorderSession", () => {
     onError = vi.fn<(error: unknown) => void>();
 
     captureMocks.captureScreen.mockResolvedValue(fakeCapture.capture);
+    captureMocks.isCaptureCancelled.mockImplementation(
+      (error: unknown) =>
+        (error as { name?: string } | null)?.name === "NotAllowedError",
+    );
     pipelineMocks.startRecorder.mockResolvedValue({
       mode: "webcodecs",
       stop: stopMock,
@@ -123,6 +128,7 @@ describe("createRecorderSession", () => {
           sizeBudgetBytes: 1_000_000,
           frameRateFps: 24,
         }),
+        onError: expect.any(Function),
         onSizeLimit: expect.any(Function),
       }),
     );
@@ -188,16 +194,33 @@ describe("createRecorderSession", () => {
     await vi.waitFor(() => expect(onStopped).toHaveBeenCalledTimes(1));
   });
 
-  it("stops recording and emits the result", async () => {
+  it("aborts and cancels when the recorder reports an error", async () => {
     await session.start();
+    const options = pipelineMocks.startRecorder.mock.calls.at(-1)?.[1];
+    const error = new Error("encoding failed");
+    options.onError(error);
 
-    await session.stop();
-
-    expect(stopMock).toHaveBeenCalledTimes(1);
-    expect(onStopped).toHaveBeenCalledWith(
-      expect.objectContaining({ durationMs: 12_000 }),
-    );
+    await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(error));
+    expect(cancelMock).toHaveBeenCalledTimes(1);
     expect(fakeCapture.capture.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns false when the share picker is cancelled", async () => {
+    const cancelError = new Error("cancelled");
+    cancelError.name = "NotAllowedError";
+    captureMocks.captureScreen.mockRejectedValueOnce(cancelError);
+
+    const started = await session.start();
+
+    expect(started).toBe(false);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("rethrows capture failures that are not cancellations", async () => {
+    captureMocks.captureScreen.mockRejectedValueOnce(new Error("boom"));
+
+    await expect(session.start()).rejects.toThrow("boom");
+    expect(onError).not.toHaveBeenCalled();
   });
 
   it("reports stop failures and releases capture", async () => {

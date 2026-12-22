@@ -1,5 +1,5 @@
 import type { ScreenCapture } from "./capture";
-import { captureScreen } from "./capture";
+import { captureScreen, isCaptureCancelled } from "./capture";
 import type { ActiveRecording, RecordingResult } from "./pipeline";
 import { startRecorder } from "./pipeline";
 import { createRecordingClock } from "./recordingClock";
@@ -46,16 +46,20 @@ export function createRecorderSession(
     onTick: (ms) => options.onElapsed(ms),
     onMaxDuration: () => void stop(),
   });
+  function handleBeforeUnload(event: BeforeUnloadEvent): void {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+  function setUnloadGuard(active: boolean): void {
+    if (active) {
+      window.addEventListener("beforeunload", handleBeforeUnload);
+    } else {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    }
+  }
   function applyMicrophoneMute(): void {
     const tracks = capture?.micStream?.getAudioTracks() ?? [];
     tracks.forEach((track) => (track.enabled = !microphoneMuted));
-  }
-  function releaseCapture(): void {
-    if (capture !== null) {
-      capture.videoTrack.removeEventListener("ended", handleStopRequest);
-      capture.release();
-      capture = null;
-    }
   }
   function pause(): void {
     if (!stopping && activeRecording !== null && !paused) {
@@ -75,10 +79,31 @@ export function createRecorderSession(
     microphoneMuted = muted;
     applyMicrophoneMute();
   }
+  function releaseCapture(): void {
+    if (capture !== null) {
+      capture.videoTrack.removeEventListener("ended", handleStopRequest);
+      capture.release();
+      capture = null;
+    }
+  }
+  async function abort(error: unknown): Promise<void> {
+    if (!stopping && activeRecording !== null) {
+      stopping = true;
+      clock.stop();
+      setUnloadGuard(false);
+      const currentRecording = activeRecording;
+      activeRecording = null;
+      await currentRecording.cancel().catch(() => {});
+      releaseCapture();
+      options.onError(error);
+      stopping = false;
+    }
+  }
   async function stop(): Promise<void> {
     if (!stopping && activeRecording !== null) {
       stopping = true;
       clock.stop();
+      setUnloadGuard(false);
       const currentRecording = activeRecording;
       activeRecording = null;
       try {
@@ -111,21 +136,26 @@ export function createRecorderSession(
       capture.videoTrack.addEventListener("ended", handleStopRequest);
       activeRecording = await startRecorder(capture, {
         settings,
+        onError: (error: unknown) => void abort(error),
         onSizeLimit: handleStopRequest,
       });
       stopping = false;
       paused = false;
       clock.start();
+      setUnloadGuard(true);
       started = true;
     } catch (error) {
       releaseCapture();
       activeRecording = null;
-      throw error;
+      if (!isCaptureCancelled(error)) {
+        throw error;
+      }
     }
     return started;
   }
   function dispose(): void {
     clock.stop();
+    setUnloadGuard(false);
     void activeRecording?.cancel().catch(() => {});
     activeRecording = null;
     releaseCapture();
