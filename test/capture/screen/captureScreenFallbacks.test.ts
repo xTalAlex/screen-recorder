@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureScreen } from "../../src/capture";
+import { captureScreen } from "../../../src/capture";
 
 import {
   createFakeMediaStream,

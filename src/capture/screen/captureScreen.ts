@@ -1,6 +1,6 @@
-import { DEFAULT_FRAME_RATE_FPS } from "../settings";
+import { DEFAULT_FRAME_RATE_FPS } from "../../settings";
 import { mixAudioTracks } from "./audioMixer";
-import type { CaptureOptions, ScreenCapture } from "./types";
+import type { CaptureOptions, ScreenCapture } from "../types";
 
 /** Builds microphone constraints with the optional device selection. */
 function buildMicrophoneConstraints(deviceId?: string): MediaTrackConstraints {

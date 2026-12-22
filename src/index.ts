@@ -1,4 +1,4 @@
-export { isRecordingSupported } from "./capture";
+export { isRecordingSupported } from "./support";
 export type { CaptureOptions, ScreenCapture } from "./capture";
 export { listMicrophones } from "./microphones";
 export type { ListMicrophonesOptions, MicrophoneDevice } from "./microphones";
