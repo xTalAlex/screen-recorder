@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { listMicrophones } from "../src/microphones";
+import { listMicrophones } from "../../src/microphones";
 
-import { cleanupAfterEach } from "./helpers";
+import { cleanupAfterEach } from "../helpers";
 
 cleanupAfterEach();
 
