@@ -3,16 +3,16 @@ import type { SessionRuntime } from "./runtime";
 
 /** Pauses an active recording and its elapsed clock. */
 export function pauseSession(runtime: SessionRuntime): void {
-  if (runtime.stopping || runtime.recording === null || runtime.paused) return;
-  runtime.paused = true;
+  if (runtime.status !== "recording" || runtime.recording === null) return;
+  runtime.status = "paused";
   runtime.clock.pause();
   runtime.recording.pause();
 }
 
 /** Resumes a paused recording and its elapsed clock. */
 export function resumeSession(runtime: SessionRuntime): void {
-  if (runtime.stopping || runtime.recording === null || !runtime.paused) return;
-  runtime.paused = false;
+  if (runtime.status !== "paused" || runtime.recording === null) return;
+  runtime.status = "recording";
   runtime.clock.resume();
   runtime.recording.resume();
 }
@@ -22,12 +22,15 @@ export function setMicrophoneMuted(
   runtime: SessionRuntime,
   muted: boolean,
 ): void {
+  if (runtime.status === "disposed") return;
   runtime.microphoneMuted = muted;
   applyMicrophoneMute(runtime);
 }
 
-/** Stops timers and cancels any active recording without reporting a result. */
+/** Permanently disposes the session, cancelling recording and capture. */
 export function disposeSession(runtime: SessionRuntime): void {
+  if (runtime.status === "disposed") return;
+  runtime.status = "disposed";
   runtime.clock.stop();
   runtime.unloadGuard.deactivate();
   void runtime.recording?.cancel().catch(() => {});

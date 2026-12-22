@@ -20,8 +20,7 @@ export function createRecorderSession(
   const runtime: SessionRuntime = {
     capture: null,
     recording: null,
-    stopping: false,
-    paused: false,
+    status: "idle",
     microphoneMuted: false,
     clock: createRecordingClock({
       maxDurationMs: settings.maxDurationMs,

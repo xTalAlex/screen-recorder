@@ -52,16 +52,19 @@ describe("recorder session stop and dispose", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.resetAllMocks();
   });
 
   it("reports stop failures and releases capture", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     const stopError = new Error("stop failed");
     stopMock.mockRejectedValueOnce(stopError);
     await session.start();
 
     await session.stop();
 
+    expect(consoleError).toHaveBeenCalledWith("Recording stop failed", stopError);
     expect(onError).toHaveBeenCalledWith(stopError);
     expect(fakeCapture.capture.release).toHaveBeenCalledTimes(1);
     expect(onStopped).not.toHaveBeenCalled();
@@ -75,5 +78,12 @@ describe("recorder session stop and dispose", () => {
     expect(cancelMock).toHaveBeenCalledTimes(1);
     expect(fakeCapture.capture.release).toHaveBeenCalledTimes(1);
     expect(onStopped).not.toHaveBeenCalled();
+  });
+
+  it("allows restarting after a completed stop", async () => {
+    await session.start();
+    await session.stop();
+    await expect(session.start()).resolves.toBe(true);
+    expect(pipelineMocks.startRecorder).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,4 +1,4 @@
-import { captureScreen, isCaptureCancelled } from "../../capture";
+import { type CaptureOptions, captureScreen, isCaptureCancelled } from "../../capture";
 import { startRecorder } from "../../recording";
 import type { RecorderSettings } from "../../settings";
 import type { RecorderStartOptions } from "../types";
@@ -12,30 +12,61 @@ export async function startRecording(
   settings: RecorderSettings,
   startOptions: RecorderStartOptions,
 ): Promise<boolean> {
+  if (runtime.status === "disposed") {
+    throw new Error("Recorder session has been disposed");
+  }
+  if (runtime.status !== "idle") {
+    throw new Error("Recorder session is already active");
+  }
+  runtime.status = "starting";
+
   try {
-    const capture = await captureScreen({
+    const captureOptions: CaptureOptions = {
       microphoneDeviceId: startOptions.microphoneDeviceId,
       frameRateFps: settings.frameRateFps,
-    });
+    };
+    if (startOptions.requireMicrophone !== undefined) {
+      captureOptions.requireMicrophone = startOptions.requireMicrophone;
+    }
+    if (startOptions.onMicrophoneError !== undefined) {
+      captureOptions.onMicrophoneError = startOptions.onMicrophoneError;
+    }
+    const capture = await captureScreen(captureOptions);
     runtime.capture = capture;
+
+    if (runtime.status !== "starting") {
+      releaseCapture(runtime);
+      return false;
+    }
+
     runtime.microphoneMuted = startOptions.microphoneMuted ?? false;
     applyMicrophoneMute(runtime);
     runtime.onTrackEnded = () => void stopSession(runtime);
     capture.videoTrack.addEventListener("ended", runtime.onTrackEnded);
-    runtime.recording = await startRecorder(capture, {
+
+    const recording = await startRecorder(capture, {
       settings,
       onError: (error) => void abortSession(runtime, error),
       onSizeLimit: () => void stopSession(runtime),
     });
-    runtime.stopping = false;
-    runtime.paused = false;
+
+    if (runtime.status !== "starting") {
+      await recording.cancel().catch(() => {});
+      releaseCapture(runtime);
+      return false;
+    }
+
+    runtime.recording = recording;
+    runtime.status = "recording";
     runtime.clock.start();
     runtime.unloadGuard.activate();
     return true;
   } catch (error) {
+    const cancelling = runtime.status !== "starting";
     releaseCapture(runtime);
     runtime.recording = null;
-    if (isCaptureCancelled(error)) return false;
+    if (!cancelling) runtime.status = "idle";
+    if (cancelling || isCaptureCancelled(error)) return false;
     throw error;
   }
 }
