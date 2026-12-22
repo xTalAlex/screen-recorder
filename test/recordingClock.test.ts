@@ -34,4 +34,24 @@ describe("recording clock", () => {
     expect(clock.getElapsedMs()).toBe(1000);
     clock.stop();
   });
+
+  it("excludes paused time", () => {
+    const onTick = vi.fn();
+    const clock = createRecordingClock({
+      maxDurationMs: 10_000,
+      onTick,
+      onMaxDuration: vi.fn(),
+    });
+
+    clock.start();
+    vi.advanceTimersByTime(500);
+    clock.pause();
+    vi.advanceTimersByTime(2000);
+    clock.resume();
+    vi.advanceTimersByTime(500);
+
+    expect(clock.getElapsedMs()).toBe(1000);
+    expect(onTick).toHaveBeenLastCalledWith(1000);
+    clock.stop();
+  });
 });
