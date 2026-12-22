@@ -5,6 +5,10 @@ import type { RecorderSettingsOverrides } from "../settings";
 export interface RecorderStartOptions {
   microphoneDeviceId?: string;
   microphoneMuted?: boolean;
+  /** Fails start when microphone capture is unavailable. */
+  requireMicrophone?: boolean;
+  /** Called when optional microphone capture fails and recording continues. */
+  onMicrophoneError?: (error: unknown) => void;
 }
 
 /** Options for creating a recorder session and configuring its limits. */

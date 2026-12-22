@@ -59,6 +59,14 @@ describe("captureScreen options and fallbacks", () => {
     expect(AudioContextStub).not.toHaveBeenCalled();
   });
 
+  it("fails clearly when screen capture is unsupported", async () => {
+    vi.stubGlobal("navigator", { mediaDevices: {} });
+
+    await expect(captureScreen()).rejects.toThrow(
+      "Screen capture is not supported by this browser",
+    );
+  });
+
   it("returns a null audio track when no audio is shared", async () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");

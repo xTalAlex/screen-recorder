@@ -17,6 +17,13 @@ function buildMicrophoneConstraints(deviceId?: string): MediaTrackConstraints {
 export async function captureScreen(
   options: CaptureOptions = {},
 ): Promise<ScreenCapture> {
+  if (
+    typeof navigator === "undefined" ||
+    typeof navigator.mediaDevices?.getDisplayMedia !== "function"
+  ) {
+    throw new Error("Screen capture is not supported by this browser");
+  }
+
   const frameRateFps = options.frameRateFps ?? DEFAULT_FRAME_RATE_FPS;
   const screenStream = await navigator.mediaDevices.getDisplayMedia({
     video: {
@@ -30,7 +37,12 @@ export async function captureScreen(
     micStream = await navigator.mediaDevices.getUserMedia({
       audio: buildMicrophoneConstraints(options.microphoneDeviceId),
     });
-  } catch {
+  } catch (error) {
+    if (options.requireMicrophone) {
+      screenStream.getTracks().forEach((track) => track.stop());
+      throw error;
+    }
+    options.onMicrophoneError?.(error);
     micStream = null;
   }
 
