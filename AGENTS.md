@@ -34,5 +34,6 @@ Run the following before considering a change complete:
 npm test
 npm run typecheck
 npm run lint
+npm run format:check
 npm run build
 ```

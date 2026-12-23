@@ -56,7 +56,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "mediabunny": "^1.66.8"
@@ -68,6 +70,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-compat": "^7.0.2",
     "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
     "tsdown": "^0.23.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

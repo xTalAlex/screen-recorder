@@ -129,6 +129,7 @@ WebCodecs offers the best size/quality ratio through [mediabunny](https://mediab
 
 ```bash
 npm install
+npm run format:check
 npm test
 npm run typecheck
 npm run lint
