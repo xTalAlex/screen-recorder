@@ -1,0 +1,24 @@
+import { releaseCapture, type SessionState } from "../state";
+import { claimRecording, releaseClaim } from "./claim";
+
+/** Cancels a failed recording and reports the error to the session callbacks. */
+export async function failSession(
+  state: SessionState,
+  error: unknown,
+): Promise<void> {
+  if (state.status === "beginning") {
+    state.status = "idle";
+    state.onError(error);
+  } else {
+    const recording = claimRecording(state);
+    if (recording !== null) {
+      try {
+        await recording.cancel().catch(() => {});
+        releaseCapture(state);
+        if (state.status !== "disposed") state.onError(error);
+      } finally {
+        releaseClaim(state);
+      }
+    }
+  }
+}

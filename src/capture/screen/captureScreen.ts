@@ -1,17 +1,7 @@
-import { DEFAULT_FRAME_RATE_FPS } from "../../settings";
-import { mixAudioTracks } from "./audioMixer";
-import type { CaptureOptions, ScreenCapture } from "../types";
-
-/** Builds microphone constraints with the optional device selection. */
-function buildMicrophoneConstraints(deviceId?: string): MediaTrackConstraints {
-  const constraints: MediaTrackConstraints = {
-    echoCancellation: true,
-    noiseSuppression: true,
-    autoGainControl: true,
-  };
-  if (deviceId) constraints.deviceId = { exact: deviceId };
-  return constraints;
-}
+import { requestMicrophone } from "../microphones";
+import { mixAudioTracks } from "../audio";
+import { requestScreen } from "./requestScreen";
+import type { CaptureOptions, ScreenCapture } from "./types";
 
 /** Requests screen + microphone capture and mixes the available audio tracks. */
 export async function captureScreen(
@@ -24,26 +14,16 @@ export async function captureScreen(
     throw new Error("Screen capture is not supported by this browser");
   }
 
-  const frameRateFps = options.frameRateFps ?? DEFAULT_FRAME_RATE_FPS;
-  const screenStream = await navigator.mediaDevices.getDisplayMedia({
-    video: {
-      frameRate: { ideal: frameRateFps, max: frameRateFps * 2 },
-    },
-    audio: true,
-  });
-
+  const screenStream = await requestScreen(options.frameRateFps);
   let micStream: MediaStream | null = null;
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({
-      audio: buildMicrophoneConstraints(options.microphoneDeviceId),
-    });
+    micStream = await requestMicrophone(options.microphoneDeviceId);
   } catch (error) {
     if (options.requireMicrophone) {
       screenStream.getTracks().forEach((track) => track.stop());
       throw error;
     }
     options.onMicrophoneError?.(error);
-    micStream = null;
   }
 
   const audioTracks = [

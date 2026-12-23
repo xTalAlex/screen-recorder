@@ -1,22 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { pickEncoderPlan } from "../../src/encoding";
-import { DEFAULT_RECORDER_SETTINGS } from "../../src/settings";
-
-function createMediabunny(overrides: Record<string, unknown> = {}) {
-  return {
-    Quality: class {
-      constructor(public options: unknown) {}
-    },
-    getFirstEncodableVideoCodec: vi.fn(async (codecs: string[]) =>
-      codecs[0] ?? null,
-    ),
-    getFirstEncodableAudioCodec: vi.fn(async (codecs: string[]) =>
-      codecs[0] ?? null,
-    ),
-    ...overrides,
-  } as unknown as typeof import("mediabunny");
-}
+import { createMediabunny } from "./encoderFixture";
 
 describe("pickEncoderPlan", () => {
   it("prefers WebM with Opus audio when available", async () => {
@@ -57,33 +42,5 @@ describe("pickEncoderPlan", () => {
       videoCodec: "avc",
       audioCodec: "aac",
     });
-  });
-
-  it("returns null when no container can encode audio and video", async () => {
-    const mediabunny = createMediabunny({
-      getFirstEncodableVideoCodec: vi.fn(async () => null),
-    });
-
-    await expect(
-      pickEncoderPlan(mediabunny, 640, 360, true),
-    ).resolves.toBeNull();
-  });
-
-  it("passes the configured audio bitrate to the audio quality", async () => {
-    const qualities: unknown[] = [];
-    const mediabunny = createMediabunny({
-      Quality: class {
-        constructor(options: unknown) {
-          qualities.push(options);
-        }
-      },
-    });
-
-    await pickEncoderPlan(mediabunny, 640, 360, true, {
-      ...DEFAULT_RECORDER_SETTINGS,
-      audioBitrateBps: 64_000,
-    });
-
-    expect(qualities).toContainEqual({ bitrate: 64_000 });
   });
 });

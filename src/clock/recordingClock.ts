@@ -1,11 +1,5 @@
-/** Tracks elapsed recording time for the session ticker, excluding pauses. */
-export interface RecordingClock {
-  start(): void;
-  pause(): void;
-  resume(): void;
-  stop(): void;
-  getElapsedMs(): number;
-}
+import { computeElapsedMs } from "./elapsedTime";
+import type { RecordingClock } from "./types";
 
 /** Creates a clock that ticks every 200ms and stops at the max duration. */
 export function createRecordingClock(options: {
@@ -18,15 +12,8 @@ export function createRecordingClock(options: {
   let pausedTotalMs = 0;
   let timerId: number | null = null;
 
-  function getElapsedMs(): number {
-    let elapsed = 0;
-    if (startPerf !== null) {
-      const now = performance.now();
-      elapsed = now - startPerf - pausedTotalMs;
-      if (pauseStartPerf !== null) elapsed -= now - pauseStartPerf;
-    }
-    return Math.max(0, elapsed);
-  }
+  const getElapsedMs = (): number =>
+    computeElapsedMs(startPerf, pauseStartPerf, pausedTotalMs);
 
   function clearTimer(): void {
     if (timerId !== null) window.clearInterval(timerId);

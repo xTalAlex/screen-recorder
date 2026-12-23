@@ -6,51 +6,19 @@ import {
   AUTO_STOP_SIZE_RATIO,
   DEFAULT_SIZE_BUDGET_BYTES,
 } from "../../../src/settings";
-
+import { createFakeCapture } from "./fixture";
 import {
-  createFakeCapture,
-  encoderPlanMocks,
-  fakeMediabunnyModule,
-  mediabunnyState,
-} from "./fixture";
+  getVideoPacketHandler,
+  resetWebCodecsFixture,
+} from "./webcodecsTestHelpers";
 
-vi.mock("../../../src/encoding", async () => {
-  const fixture = await import("./fixture");
-  return fixture.encoderPlanMocks;
-});
-vi.mock("mediabunny", async () => {
-  const fixture = await import("./fixture");
-  return fixture.fakeMediabunnyModule;
-});
-
-type PacketHandler = (packet: { byteLength: number }) => void;
-
-function getVideoPacketHandler(): PacketHandler {
-  return mediabunnyState.videoConfig?.onEncodedPacket as PacketHandler;
-}
+vi.mock("../../../src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
+vi.mock("mediabunny", async () => (await import("./fakeMediabunnyModule")).fakeMediabunnyModule);
 
 describe("WebCodecs recording size limit", () => {
-  beforeEach(() => {
-    mediabunnyState.buffer = new ArrayBuffer(8);
-    mediabunnyState.videoConfig = null;
-    mediabunnyState.output.start.mockResolvedValue(undefined);
-    mediabunnyState.output.finalize.mockResolvedValue(undefined);
-    mediabunnyState.output.getMimeType.mockResolvedValue("video/webm");
-    mediabunnyState.output.cancel.mockResolvedValue(undefined);
-    encoderPlanMocks.getScaledVideoSize.mockReturnValue({
-      width: 1280,
-      height: 720,
-    });
-    encoderPlanMocks.pickEncoderPlan.mockResolvedValue({
-      container: "webm",
-      videoCodec: "vp9",
-      audioCodec: null,
-    });
-  });
+  beforeEach(resetWebCodecsFixture);
 
-  afterEach(() => {
-    vi.resetAllMocks();
-  });
+  afterEach(() => vi.resetAllMocks());
 
   it("notifies the size limit only once", async () => {
     const onSizeLimit = vi.fn();

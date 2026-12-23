@@ -1,7 +1,7 @@
 export { isRecordingSupported } from "./support";
-export type { CaptureOptions, ScreenCapture } from "./capture";
-export { listMicrophones } from "./microphones";
-export type { ListMicrophonesOptions, MicrophoneDevice } from "./microphones";
+export type { CaptureOptions, ScreenCapture } from "./capture/screen";
+export { listMicrophones } from "./capture/microphones";
+export type { ListMicrophonesOptions, MicrophoneDevice } from "./capture/microphones";
 export type {
   ActiveRecording,
   RecorderOptions,

@@ -1,27 +1,19 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureScreen } from "../../../src/capture";
-
+import { captureScreen } from "../../../src/capture/screen";
 import {
   createFakeMediaStream,
   createFakeTrack,
   stubMediaStream,
-} from "./helpers";
+} from "./helpers/helpers";
+import { installNavigatorMock } from "./helpers/navigatorMock";
 
 describe("captureScreen microphone handling", () => {
-  let getDisplayMediaMock: ReturnType<typeof vi.fn>;
-  let getUserMediaMock: ReturnType<typeof vi.fn>;
+  let media: ReturnType<typeof installNavigatorMock>;
 
   beforeEach(() => {
-    getDisplayMediaMock = vi.fn();
-    getUserMediaMock = vi.fn();
-    vi.stubGlobal("navigator", {
-      mediaDevices: {
-        getDisplayMedia: getDisplayMediaMock,
-        getUserMedia: getUserMediaMock,
-      },
-    });
+    media = installNavigatorMock();
   });
 
   afterEach(() => {
@@ -32,11 +24,11 @@ describe("captureScreen microphone handling", () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
     const screenAudio = createFakeTrack("audio");
-    getDisplayMediaMock.mockResolvedValue(
+    media.getDisplayMedia.mockResolvedValue(
       createFakeMediaStream([screenVideo, screenAudio]),
     );
     const denied = new Error("mic denied");
-    getUserMediaMock.mockRejectedValue(denied);
+    media.getUserMedia.mockRejectedValue(denied);
 
     await expect(captureScreen({ requireMicrophone: true })).rejects.toBe(
       denied,
@@ -49,11 +41,11 @@ describe("captureScreen microphone handling", () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
     const screenAudio = createFakeTrack("audio");
-    getDisplayMediaMock.mockResolvedValue(
+    media.getDisplayMedia.mockResolvedValue(
       createFakeMediaStream([screenVideo, screenAudio]),
     );
     const denied = new Error("mic denied");
-    getUserMediaMock.mockRejectedValue(denied);
+    media.getUserMedia.mockRejectedValue(denied);
     const onMicrophoneError = vi.fn();
 
     const capture = await captureScreen({ onMicrophoneError });

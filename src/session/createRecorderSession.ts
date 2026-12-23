@@ -1,15 +1,12 @@
 import { createRecordingClock } from "../clock";
 import { resolveRecorderSettings } from "../settings";
 import { createUnloadGuard } from "./unloadGuard";
-import {
-  disposeSession,
-  pauseSession,
-  resumeSession,
-  setMicrophoneMuted,
-} from "./lifecycle/controls";
-import type { SessionRuntime } from "./lifecycle/runtime";
-import { startRecording } from "./lifecycle/startRecording";
-import { stopSession } from "./lifecycle/stopRecording";
+import { beginSession } from "./lifecycle/begin/beginSession";
+import { endSession } from "./lifecycle/end/endSession";
+import { disposeSession } from "./lifecycle/controls/dispose";
+import { setMicrophoneMuted } from "./lifecycle/controls/mute";
+import { pauseSession, resumeSession } from "./lifecycle/controls/pause";
+import type { SessionState } from "./lifecycle/state";
 import type { RecorderSession, RecorderSessionOptions } from "./types";
 
 /** Creates a recorder session that manages capture, encoding and lifecycle. */
@@ -17,7 +14,7 @@ export function createRecorderSession(
   options: RecorderSessionOptions,
 ): RecorderSession {
   const settings = resolveRecorderSettings(options);
-  const runtime: SessionRuntime = {
+  const state: SessionState = {
     capture: null,
     recording: null,
     status: "idle",
@@ -25,7 +22,7 @@ export function createRecorderSession(
     clock: createRecordingClock({
       maxDurationMs: settings.maxDurationMs,
       onTick: (ms) => options.onElapsed(ms),
-      onMaxDuration: () => void stopSession(runtime),
+      onMaxDuration: () => void endSession(state),
     }),
     unloadGuard: createUnloadGuard(),
     onTrackEnded: () => {},
@@ -34,12 +31,11 @@ export function createRecorderSession(
   };
 
   return {
-    start: (startOptions = {}) =>
-      startRecording(runtime, settings, startOptions),
-    stop: () => stopSession(runtime),
-    pause: () => pauseSession(runtime),
-    resume: () => resumeSession(runtime),
-    setMicrophoneMuted: (muted) => setMicrophoneMuted(runtime, muted),
-    dispose: () => disposeSession(runtime),
+    start: (startOptions = {}) => beginSession(state, settings, startOptions),
+    stop: () => endSession(state),
+    pause: () => pauseSession(state),
+    resume: () => resumeSession(state),
+    setMicrophoneMuted: (muted) => setMicrophoneMuted(state, muted),
+    dispose: () => disposeSession(state),
   };
 }

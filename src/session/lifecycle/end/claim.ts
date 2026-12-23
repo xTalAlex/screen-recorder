@@ -1,0 +1,20 @@
+import type { ActiveRecording } from "../../../recording";
+import type { SessionState } from "../state";
+
+/** Claims the active recording so concurrent stops or failures cannot take it twice. */
+export function claimRecording(state: SessionState): ActiveRecording | null {
+  let recording: ActiveRecording | null = null;
+  if (state.status === "recording" || state.status === "paused") {
+    state.status = "ending";
+    state.clock.stop();
+    state.unloadGuard.deactivate();
+    recording = state.recording;
+    state.recording = null;
+  }
+  return recording;
+}
+
+/** Releases the ending claim, returning the session to the idle state. */
+export function releaseClaim(state: SessionState): void {
+  if (state.status === "ending") state.status = "idle";
+}

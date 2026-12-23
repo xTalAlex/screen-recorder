@@ -1,0 +1,43 @@
+import type { ScreenCapture } from "../../capture/screen";
+import type { RecordingClock } from "../../clock";
+import type { ActiveRecording, RecordingResult } from "../../recording";
+import type { UnloadGuard } from "../unloadGuard";
+
+/** Current lifecycle state of a recorder session. */
+export type SessionStatus =
+  | "idle"
+  | "beginning"
+  | "recording"
+  | "paused"
+  | "ending"
+  | "disposed";
+
+/** Mutable state shared by the session lifecycle actions. */
+export interface SessionState {
+  capture: ScreenCapture | null;
+  recording: ActiveRecording | null;
+  status: SessionStatus;
+  microphoneMuted: boolean;
+  clock: RecordingClock;
+  unloadGuard: UnloadGuard;
+  onTrackEnded: () => void;
+  onStopped(result: RecordingResult): void;
+  onError(error: unknown): void;
+}
+
+/** Applies the stored mute state to the captured microphone track. */
+export function applyMicrophoneMute(state: SessionState): void {
+  const tracks = state.capture?.micStream?.getAudioTracks() ?? [];
+  tracks.forEach((track) => {
+    track.enabled = !state.microphoneMuted;
+  });
+}
+
+/** Stops capture tracks and removes the screen-share listener. */
+export function releaseCapture(state: SessionState): void {
+  if (state.capture !== null) {
+    state.capture.videoTrack.removeEventListener("ended", state.onTrackEnded);
+    state.capture.release();
+    state.capture = null;
+  }
+}

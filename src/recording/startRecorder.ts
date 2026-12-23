@@ -1,6 +1,6 @@
-import { createMediaRecorderRecording } from "./fallback/createMediaRecorderRecording";
-import type { ScreenCapture } from "../capture";
-import type { ActiveRecording, RecorderOptions } from "./core/types";
+import { createMediaRecorderRecording } from "./media-recorder/createMediaRecorderRecording";
+import type { ScreenCapture } from "../capture/screen";
+import type { ActiveRecording, RecorderOptions } from "./types";
 import { createWebCodecsRecording } from "./webcodecs/createWebCodecsRecording";
 
 /** Starts recording with WebCodecs when available, otherwise MediaRecorder. */

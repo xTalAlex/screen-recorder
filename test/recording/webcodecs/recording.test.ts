@@ -2,45 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createWebCodecsRecording } from "../../../src/recording/webcodecs/createWebCodecsRecording";
+import { fakeMediabunnyModule } from "./fakeMediabunnyModule";
+import { createFakeCapture, encoderPlanMocks, mediabunnyState } from "./fixture";
+import { resetWebCodecsFixture } from "./webcodecsTestHelpers";
 
-import {
-  createFakeCapture,
-  encoderPlanMocks,
-  fakeMediabunnyModule,
-  mediabunnyState,
-} from "./fixture";
-
-vi.mock("../../../src/encoding", async () => {
-  const fixture = await import("./fixture");
-  return fixture.encoderPlanMocks;
-});
-vi.mock("mediabunny", async () => {
-  const fixture = await import("./fixture");
-  return fixture.fakeMediabunnyModule;
-});
+vi.mock("../../../src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
+vi.mock("mediabunny", async () => (await import("./fakeMediabunnyModule")).fakeMediabunnyModule);
 
 describe("createWebCodecsRecording", () => {
-  beforeEach(() => {
-    mediabunnyState.buffer = new ArrayBuffer(8);
-    mediabunnyState.videoConfig = null;
-    mediabunnyState.output.start.mockResolvedValue(undefined);
-    mediabunnyState.output.finalize.mockResolvedValue(undefined);
-    mediabunnyState.output.getMimeType.mockResolvedValue("video/webm");
-    mediabunnyState.output.cancel.mockResolvedValue(undefined);
-    encoderPlanMocks.getScaledVideoSize.mockReturnValue({
-      width: 1280,
-      height: 720,
-    });
-    encoderPlanMocks.pickEncoderPlan.mockResolvedValue({
-      container: "webm",
-      videoCodec: "vp9",
-      audioCodec: null,
-    });
-  });
+  beforeEach(resetWebCodecsFixture);
 
-  afterEach(() => {
-    vi.resetAllMocks();
-  });
+  afterEach(() => vi.resetAllMocks());
 
   it("returns null when no encoder plan is available", async () => {
     encoderPlanMocks.pickEncoderPlan.mockResolvedValue(null);

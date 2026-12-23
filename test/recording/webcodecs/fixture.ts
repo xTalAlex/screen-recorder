@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import type { ScreenCapture } from "../../../src/capture";
+import type { ScreenCapture } from "../../../src/capture/screen";
 
 /** Mutable state shared with the fake mediabunny classes. */
 export const mediabunnyState = {
@@ -34,38 +34,6 @@ export const encoderPlanMocks = {
   pickEncoderPlan: vi.fn(),
   createAudioQuality: vi.fn(() => ({})),
   createVideoQuality: vi.fn(() => ({})),
-};
-
-export const fakeMediabunnyModule = {
-  BufferTarget: vi.fn(function FakeBufferTarget() {
-    return {
-      get buffer() {
-        return mediabunnyState.buffer;
-      },
-    };
-  }),
-  Output: vi.fn(function FakeOutput() {
-    return mediabunnyState.output;
-  }),
-  WebMOutputFormat: vi.fn(function FakeFormat() {
-    return {};
-  }),
-  Mp4OutputFormat: vi.fn(function FakeFormat() {
-    return {};
-  }),
-  MediaStreamVideoTrackSource: vi.fn(function FakeVideoSource(
-    _track: unknown,
-    config: Record<string, unknown>,
-  ) {
-    mediabunnyState.videoConfig = config;
-    return mediabunnyState.videoSource;
-  }),
-  MediaStreamAudioTrackSource: vi.fn(function FakeAudioSource() {
-    return mediabunnyState.audioSource;
-  }),
-  Quality: vi.fn(function FakeQuality() {
-    return {};
-  }),
 };
 
 /** Creates a minimal screen capture stub for recording tests. */

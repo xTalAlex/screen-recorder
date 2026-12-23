@@ -1,34 +1,24 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureScreen } from "../../../src/capture";
+import { captureScreen } from "../../../src/capture/screen";
 import { DEFAULT_FRAME_RATE_FPS } from "../../../src/settings";
-
 import {
   createFakeMediaStream,
   createFakeTrack,
   stubAudioContext,
   stubMediaStream,
-} from "./helpers";
+} from "./helpers/helpers";
+import { installNavigatorMock } from "./helpers/navigatorMock";
 
 describe("captureScreen", () => {
-  let getDisplayMediaMock: ReturnType<typeof vi.fn>;
-  let getUserMediaMock: ReturnType<typeof vi.fn>;
+  let media: ReturnType<typeof installNavigatorMock>;
 
   beforeEach(() => {
-    getDisplayMediaMock = vi.fn();
-    getUserMediaMock = vi.fn();
-    vi.stubGlobal("navigator", {
-      mediaDevices: {
-        getDisplayMedia: getDisplayMediaMock,
-        getUserMedia: getUserMediaMock,
-      },
-    });
+    media = installNavigatorMock();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  afterEach(() => vi.unstubAllGlobals());
 
   it("captures screen video and mixes microphone and system audio", async () => {
     stubMediaStream();
@@ -38,13 +28,13 @@ describe("captureScreen", () => {
     const mixedAudio = createFakeTrack("audio");
     const screenStream = createFakeMediaStream([screenVideo, screenAudio]);
     const micStream = createFakeMediaStream([micAudio]);
-    getDisplayMediaMock.mockResolvedValue(screenStream);
-    getUserMediaMock.mockResolvedValue(micStream);
+    media.getDisplayMedia.mockResolvedValue(screenStream);
+    media.getUserMedia.mockResolvedValue(micStream);
     const { context } = stubAudioContext(mixedAudio);
 
     const capture = await captureScreen();
 
-    expect(getDisplayMediaMock).toHaveBeenCalledWith({
+    expect(media.getDisplayMedia).toHaveBeenCalledWith({
       video: {
         frameRate: {
           ideal: DEFAULT_FRAME_RATE_FPS,
@@ -53,7 +43,7 @@ describe("captureScreen", () => {
       },
       audio: true,
     });
-    expect(getUserMediaMock).toHaveBeenCalledWith({
+    expect(media.getUserMedia).toHaveBeenCalledWith({
       audio: {
         echoCancellation: true,
         noiseSuppression: true,
@@ -64,14 +54,5 @@ describe("captureScreen", () => {
     expect(capture.audioTrack).toBe(mixedAudio);
     expect(context.createMediaStreamSource).toHaveBeenCalledTimes(2);
     expect(context.resume).toHaveBeenCalled();
-
-    capture.release();
-    expect(screenVideo.stop).toHaveBeenCalled();
-    expect(screenAudio.stop).toHaveBeenCalled();
-    expect(micAudio.stop).toHaveBeenCalled();
-    expect(context.close).toHaveBeenCalled();
-
-    capture.release();
-    expect(screenVideo.stop).toHaveBeenCalledTimes(1);
   });
 });

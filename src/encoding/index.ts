@@ -1,5 +1,5 @@
 export { pickEncoderPlan } from "./encoderPlan";
-export type { EncoderPlan } from "./encoderPlan";
+export type { EncoderPlan } from "./types";
 export {
   AUDIO_ENCODING,
   createAudioQuality,
