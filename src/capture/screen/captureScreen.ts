@@ -2,6 +2,7 @@ import { requestMicrophone } from "@src/capture/microphones";
 import { mixAudioTracks } from "@src/capture/audio";
 import { requestScreen } from "@src/capture/screen/requestScreen";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
+import { createUnsupportedBrowserError } from "@src/support/errors";
 
 /** Requests screen + microphone capture and mixes the available audio tracks. */
 export async function captureScreen(options: CaptureOptions = {}): Promise<ScreenCapture> {
@@ -9,7 +10,7 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
     typeof navigator === "undefined" ||
     typeof navigator.mediaDevices?.getDisplayMedia !== "function"
   ) {
-    throw new Error("Screen capture is not supported by this browser");
+    throw createUnsupportedBrowserError("Screen capture is not supported by this browser");
   }
 
   const screenStream = await requestScreen(options.frameRateFps);
