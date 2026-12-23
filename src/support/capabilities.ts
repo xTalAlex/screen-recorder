@@ -11,9 +11,7 @@ function hasDisplayMedia(): boolean {
 /** Checks whether the WebCodecs video encoder is available. */
 function hasWebCodecs(): boolean {
   const scope =
-    typeof globalThis === "undefined"
-      ? undefined
-      : (globalThis as { VideoEncoder?: unknown });
+    typeof globalThis === "undefined" ? undefined : (globalThis as { VideoEncoder?: unknown });
   return typeof scope?.VideoEncoder === "function";
 }
 
@@ -28,9 +26,6 @@ function hasMediaRecorder(): boolean {
 
 /** Checks whether the browser can capture and encode a screen recording. */
 export function isRecordingSupported(): boolean {
-  const contextAllowed =
-    typeof globalThis === "undefined" || globalThis.isSecureContext !== false;
-  return (
-    contextAllowed && hasDisplayMedia() && (hasWebCodecs() || hasMediaRecorder())
-  );
+  const contextAllowed = typeof globalThis === "undefined" || globalThis.isSecureContext !== false;
+  return contextAllowed && hasDisplayMedia() && (hasWebCodecs() || hasMediaRecorder());
 }

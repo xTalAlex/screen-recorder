@@ -16,9 +16,7 @@ export function createFakeCapture() {
       listeners[type].push(listener);
     }),
     removeEventListener: vi.fn((type: string, listener: () => void) => {
-      listeners[type] = (listeners[type] ?? []).filter(
-        (item) => item !== listener,
-      );
+      listeners[type] = (listeners[type] ?? []).filter((item) => item !== listener);
     }),
   };
   return {

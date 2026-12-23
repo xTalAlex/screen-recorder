@@ -18,9 +18,7 @@ export function createMediaRecorderRecording(
   }
 
   const tracks =
-    capture.audioTrack === null
-      ? [capture.videoTrack]
-      : [capture.videoTrack, capture.audioTrack];
+    capture.audioTrack === null ? [capture.videoTrack] : [capture.videoTrack, capture.audioTrack];
   const stream = new MediaStream(tracks);
   const recorder = new MediaRecorder(stream, {
     mimeType,

@@ -10,9 +10,7 @@ describe("pickEncoderPlan fallbacks", () => {
       getFirstEncodableVideoCodec: vi.fn(async () => null),
     });
 
-    await expect(
-      pickEncoderPlan(mediabunny, 640, 360, true),
-    ).resolves.toBeNull();
+    await expect(pickEncoderPlan(mediabunny, 640, 360, true)).resolves.toBeNull();
   });
 
   it("passes the configured audio bitrate to the audio quality", async () => {

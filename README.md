@@ -59,12 +59,12 @@ session.dispose();
 
 `session.start(options?)` accepts:
 
-| Option | Description |
-| --- | --- |
-| `microphoneDeviceId` | Select a specific microphone input. |
-| `microphoneMuted` | Start with the microphone track muted. |
-| `requireMicrophone` | Fail `start()` if microphone capture fails instead of continuing without it. |
-| `onMicrophoneError` | Called when optional microphone capture fails and recording continues. |
+| Option               | Description                                                                  |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `microphoneDeviceId` | Select a specific microphone input.                                          |
+| `microphoneMuted`    | Start with the microphone track muted.                                       |
+| `requireMicrophone`  | Fail `start()` if microphone capture fails instead of continuing without it. |
+| `onMicrophoneError`  | Called when optional microphone capture fails and recording continues.       |
 
 ## API
 
@@ -72,19 +72,19 @@ session.dispose();
 
 Creates a recorder session. Besides the callbacks below, all `RecorderSettings` fields can be passed as options; invalid numeric values (non-finite, zero/negative, or video dimensions below 2) throw a `RangeError`.
 
-| Option       | Default        | Description                                                                 |
-| ------------ | -------------- | --------------------------------------------------------------------------- |
-| `onElapsed`  | —              | Called every 200 ms with elapsed recording time, excluding pauses (required). |
-| `onStopped`  | —              | Called with the recording result when `stop()` completes (required).        |
-| `onError`    | —              | Called when recording or encoding fails (required).                         |
-| `maxDurationMs` | 10 minutes  | Maximum recording duration; recording stops automatically.                  |
-| `sizeBudgetBytes` | 50 MB     | Output size budget; recording stops at 90% using actual encoded bytes. The fallback checks bytes per data chunk, so its limit may be approximate by up to one chunk interval. |
-| `frameRateFps` | 15           | Capture frame rate.                                                         |
-| `maxVideoWidth` | 1280        | Maximum encoded video width (aspect ratio preserved, even dimensions).      |
-| `maxVideoHeight` | 720        | Maximum encoded video height.                                               |
-| `audioBitrateBps` | 48000      | Audio bitrate for Opus/AAC encoding (48 kbps mono).                         |
-| `fallbackVideoBitrateBps` | 600000 | Video bitrate used by the `MediaRecorder` fallback.                         |
-| `videoKeyframeIntervalSeconds` | 5 | Forced keyframe interval for WebCodecs encoding.                            |
+| Option                         | Default    | Description                                                                                                                                                                   |
+| ------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onElapsed`                    | —          | Called every 200 ms with elapsed recording time, excluding pauses (required).                                                                                                 |
+| `onStopped`                    | —          | Called with the recording result when `stop()` completes (required).                                                                                                          |
+| `onError`                      | —          | Called when recording or encoding fails (required).                                                                                                                           |
+| `maxDurationMs`                | 10 minutes | Maximum recording duration; recording stops automatically.                                                                                                                    |
+| `sizeBudgetBytes`              | 50 MB      | Output size budget; recording stops at 90% using actual encoded bytes. The fallback checks bytes per data chunk, so its limit may be approximate by up to one chunk interval. |
+| `frameRateFps`                 | 15         | Capture frame rate.                                                                                                                                                           |
+| `maxVideoWidth`                | 1280       | Maximum encoded video width (aspect ratio preserved, even dimensions).                                                                                                        |
+| `maxVideoHeight`               | 720        | Maximum encoded video height.                                                                                                                                                 |
+| `audioBitrateBps`              | 48000      | Audio bitrate for Opus/AAC encoding (48 kbps mono).                                                                                                                           |
+| `fallbackVideoBitrateBps`      | 600000     | Video bitrate used by the `MediaRecorder` fallback.                                                                                                                           |
+| `videoKeyframeIntervalSeconds` | 5          | Forced keyframe interval for WebCodecs encoding.                                                                                                                              |
 
 The returned session exposes `start(options?)`, `stop()`, `pause()`, `resume()`, `setMicrophoneMuted(muted)` and `dispose()`.
 
@@ -111,17 +111,17 @@ The package targets desktop browsers (declared in `browserslist` and enforced by
 - Encoding via WebCodecs (`VideoEncoder`/`AudioEncoder` with a supported codec) or a `MediaRecorder` with a supported MIME type as fallback.
 - `AudioContext` when both system audio and microphone audio are captured and need mixing.
 
-| Browser | Minimum version | Blocking feature |
-| --- | --- | --- |
-| Chrome | 119 | `beforeunload prompt` |
-| Edge | 119 | `beforeunload prompt` |
-| Firefox | 116 | `enumerateDevices()` |
-| Safari | 14.1 | `AudioContext`, `MediaRecorder` |
-| Opera | 105 | `beforeunload prompt` |
-| Samsung Internet | No | `getDisplayMedia()` |
-| Opera Android | No | `getDisplayMedia()` |
-| WebView Android | No | `getDisplayMedia()` |
-| WebView iOS | No | `beforeunload prompt` |
+| Browser          | Minimum version | Blocking feature                |
+| ---------------- | --------------- | ------------------------------- |
+| Chrome           | 119             | `beforeunload prompt`           |
+| Edge             | 119             | `beforeunload prompt`           |
+| Firefox          | 116             | `enumerateDevices()`            |
+| Safari           | 14.1            | `AudioContext`, `MediaRecorder` |
+| Opera            | 105             | `beforeunload prompt`           |
+| Samsung Internet | No              | `getDisplayMedia()`             |
+| Opera Android    | No              | `getDisplayMedia()`             |
+| WebView Android  | No              | `getDisplayMedia()`             |
+| WebView iOS      | No              | `beforeunload prompt`           |
 
 WebCodecs offers the best size/quality ratio through [mediabunny](https://mediabunny.dev). Browsers without WebCodecs or with an unsupported codec combination fall back to `MediaRecorder` automatically. System-audio capture and codec availability vary by browser and OS; the bundled unit suite mocks browser media APIs, so validate the target browser matrix with real recordings before release.
 

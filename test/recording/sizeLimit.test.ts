@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  createSizeLimitNotifier,
-  getAutoStopSizeBytes,
-} from "@src/recording/sizeLimit";
+import { createSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/sizeLimit";
 import { resolveRecorderSettings } from "@src/settings";
 
 describe("recording size limit", () => {

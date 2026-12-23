@@ -28,21 +28,15 @@ describe("listMicrophones", () => {
       { kind: "videoinput", deviceId: "cam-1", label: "Camera" },
     ]);
 
-    await expect(listMicrophones()).resolves.toEqual([
-      { deviceId: "mic-1", label: "USB Mic" },
-    ]);
+    await expect(listMicrophones()).resolves.toEqual([{ deviceId: "mic-1", label: "USB Mic" }]);
     expect(getUserMediaMock).not.toHaveBeenCalled();
   });
 
   it("requests permission and reloads labels when they are hidden", async () => {
     const stop = vi.fn();
     enumerateDevicesMock
-      .mockResolvedValueOnce([
-        { kind: "audioinput", deviceId: "mic-1", label: "" },
-      ])
-      .mockResolvedValueOnce([
-        { kind: "audioinput", deviceId: "mic-1", label: "Built-in Mic" },
-      ]);
+      .mockResolvedValueOnce([{ kind: "audioinput", deviceId: "mic-1", label: "" }])
+      .mockResolvedValueOnce([{ kind: "audioinput", deviceId: "mic-1", label: "Built-in Mic" }]);
     getUserMediaMock.mockResolvedValue({
       getTracks: () => [{ stop }],
     });
@@ -53,5 +47,4 @@ describe("listMicrophones", () => {
     expect(getUserMediaMock).toHaveBeenCalledWith({ audio: true });
     expect(stop).toHaveBeenCalled();
   });
-
 });

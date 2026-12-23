@@ -6,9 +6,7 @@ import { createFakeCapture, createRecordingResult } from "./fakes";
 import { captureMocks, pipelineMocks } from "./sessionMocks";
 
 /** Configures mocked capture and recorder dependencies for a session test. */
-export function installSessionHarness(
-  settings: RecorderSettingsOverrides = {},
-) {
+export function installSessionHarness(settings: RecorderSettingsOverrides = {}) {
   const fakeCapture = createFakeCapture();
   const stopMock = vi.fn().mockResolvedValue(createRecordingResult());
   const cancelMock = vi.fn().mockResolvedValue(undefined);

@@ -2,10 +2,7 @@ import { releaseCapture, type SessionState } from "@src/session/lifecycle/state"
 import { claimRecording, releaseClaim } from "@src/session/lifecycle/end/claim";
 
 /** Cancels a failed recording and reports the error to the session callbacks. */
-export async function failSession(
-  state: SessionState,
-  error: unknown,
-): Promise<void> {
+export async function failSession(state: SessionState, error: unknown): Promise<void> {
   if (state.status === "beginning") {
     state.status = "idle";
     state.onError(error);

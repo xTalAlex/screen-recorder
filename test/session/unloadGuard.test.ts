@@ -1,10 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  createUnloadGuard,
-  type UnloadGuard,
-} from "@src/session/unloadGuard";
+import { createUnloadGuard, type UnloadGuard } from "@src/session/unloadGuard";
 
 describe("createUnloadGuard", () => {
   const guards: UnloadGuard[] = [];

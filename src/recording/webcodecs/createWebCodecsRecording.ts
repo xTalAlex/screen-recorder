@@ -17,13 +17,7 @@ export async function createWebCodecsRecording(
   const mediabunny: Mediabunny = await import("mediabunny");
   const { width, height } = getScaledVideoSize(capture.videoTrack, settings);
   const hasAudio = capture.audioTrack !== null;
-  const plan = await pickEncoderPlan(
-    mediabunny,
-    width,
-    height,
-    hasAudio,
-    settings,
-  );
+  const plan = await pickEncoderPlan(mediabunny, width, height, hasAudio, settings);
   let recording: ActiveRecording | null = null;
   if (plan !== null) {
     const output = await createRecordingOutput(mediabunny, capture, plan, {

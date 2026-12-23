@@ -27,9 +27,7 @@ describe("captureScreen release", () => {
     const screenAudio = createFakeTrack("audio");
     const micAudio = createFakeTrack("audio");
     const mixedAudio = createFakeTrack("audio");
-    media.getDisplayMedia.mockResolvedValue(
-      createFakeMediaStream([screenVideo, screenAudio]),
-    );
+    media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     media.getUserMedia.mockResolvedValue(createFakeMediaStream([micAudio]));
     const { context } = stubAudioContext(mixedAudio);
 

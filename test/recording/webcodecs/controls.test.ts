@@ -23,20 +23,14 @@ describe("WebCodecs recording controls", () => {
 
     expect(mediabunnyState.videoSource.close).toHaveBeenCalledTimes(1);
     expect(mediabunnyState.output.cancel).toHaveBeenCalledTimes(1);
-    await expect(recording?.stop()).rejects.toThrow(
-      "Screen recording was cancelled",
-    );
+    await expect(recording?.stop()).rejects.toThrow("Screen recording was cancelled");
   });
 
   it("cancels the output on setup failures without stopping capture tracks", async () => {
-    mediabunnyState.output.start.mockRejectedValueOnce(
-      new Error("start failed"),
-    );
+    mediabunnyState.output.start.mockRejectedValueOnce(new Error("start failed"));
     const capture = createFakeCapture();
 
-    await expect(createWebCodecsRecording(capture, {})).rejects.toThrow(
-      "start failed",
-    );
+    await expect(createWebCodecsRecording(capture, {})).rejects.toThrow("start failed");
 
     expect(mediabunnyState.output.cancel).toHaveBeenCalled();
     expect(capture.videoTrack.stop).not.toHaveBeenCalled();

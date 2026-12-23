@@ -1,7 +1,4 @@
-import {
-  DEFAULT_RECORDER_SETTINGS,
-  type RecorderSettings,
-} from "@src/settings";
+import { DEFAULT_RECORDER_SETTINGS, type RecorderSettings } from "@src/settings";
 
 /** Computes even target dimensions within the configured video bounds. */
 export function getScaledVideoSize(

@@ -2,15 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
-import {
-  AUTO_STOP_SIZE_RATIO,
-  DEFAULT_SIZE_BUDGET_BYTES,
-} from "@src/settings";
+import { AUTO_STOP_SIZE_RATIO, DEFAULT_SIZE_BUDGET_BYTES } from "@src/settings";
 import { createFakeCapture } from "./fixture";
-import {
-  getVideoPacketHandler,
-  resetWebCodecsFixture,
-} from "./webcodecsTestHelpers";
+import { getVideoPacketHandler, resetWebCodecsFixture } from "./webcodecsTestHelpers";
 
 vi.mock("@src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
 vi.mock("mediabunny", async () => (await import("./fakeMediabunnyModule")).fakeMediabunnyModule);
@@ -23,9 +17,7 @@ describe("WebCodecs recording size limit", () => {
   it("notifies the size limit only once", async () => {
     const onSizeLimit = vi.fn();
     await createWebCodecsRecording(createFakeCapture(), { onSizeLimit });
-    const autoStopBytes = Math.round(
-      DEFAULT_SIZE_BUDGET_BYTES * AUTO_STOP_SIZE_RATIO,
-    );
+    const autoStopBytes = Math.round(DEFAULT_SIZE_BUDGET_BYTES * AUTO_STOP_SIZE_RATIO);
     const onEncodedPacket = getVideoPacketHandler();
 
     onEncodedPacket({ byteLength: autoStopBytes });

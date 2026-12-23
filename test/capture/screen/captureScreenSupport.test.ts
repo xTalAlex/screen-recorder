@@ -2,11 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
-import {
-  createFakeMediaStream,
-  createFakeTrack,
-  stubMediaStream,
-} from "./helpers/helpers";
+import { createFakeMediaStream, createFakeTrack, stubMediaStream } from "./helpers/helpers";
 import { installNavigatorMock } from "./helpers/navigatorMock";
 
 describe("captureScreen support and audio fallback", () => {
@@ -24,9 +20,7 @@ describe("captureScreen support and audio fallback", () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
     const screenAudio = createFakeTrack("audio");
-    media.getDisplayMedia.mockResolvedValue(
-      createFakeMediaStream([screenVideo, screenAudio]),
-    );
+    media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     media.getUserMedia.mockRejectedValue(new Error("denied"));
     const AudioContextStub = vi.fn();
     vi.stubGlobal("AudioContext", AudioContextStub);

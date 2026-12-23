@@ -10,9 +10,7 @@ import type { SessionState } from "@src/session/lifecycle/state";
 import type { RecorderSession, RecorderSessionOptions } from "@src/session/types";
 
 /** Creates a recorder session that manages capture, encoding and lifecycle. */
-export function createRecorderSession(
-  options: RecorderSessionOptions,
-): RecorderSession {
+export function createRecorderSession(options: RecorderSessionOptions): RecorderSession {
   const settings = resolveRecorderSettings(options);
   const state: SessionState = {
     capture: null,

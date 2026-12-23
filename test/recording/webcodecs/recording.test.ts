@@ -41,8 +41,6 @@ describe("createWebCodecsRecording", () => {
     mediabunnyState.buffer = null;
     const recording = await createWebCodecsRecording(createFakeCapture(), {});
 
-    await expect(recording?.stop()).rejects.toThrow(
-      "Screen recording produced no data",
-    );
+    await expect(recording?.stop()).rejects.toThrow("Screen recording produced no data");
   });
 });

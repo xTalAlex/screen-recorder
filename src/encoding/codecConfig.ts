@@ -17,9 +17,6 @@ export function createVideoQuality(mediabunny: Mediabunny) {
 }
 
 /** Builds the audio quality config from the configured bitrate. */
-export function createAudioQuality(
-  mediabunny: Mediabunny,
-  settings: RecorderSettings,
-) {
+export function createAudioQuality(mediabunny: Mediabunny, settings: RecorderSettings) {
   return new mediabunny.Quality({ bitrate: settings.audioBitrateBps });
 }

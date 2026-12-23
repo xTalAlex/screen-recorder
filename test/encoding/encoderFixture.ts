@@ -6,12 +6,8 @@ export function createMediabunny(overrides: Record<string, unknown> = {}) {
     Quality: class {
       constructor(public options: unknown) {}
     },
-    getFirstEncodableVideoCodec: vi.fn(async (codecs: string[]) =>
-      codecs[0] ?? null,
-    ),
-    getFirstEncodableAudioCodec: vi.fn(async (codecs: string[]) =>
-      codecs[0] ?? null,
-    ),
+    getFirstEncodableVideoCodec: vi.fn(async (codecs: string[]) => codecs[0] ?? null),
+    getFirstEncodableAudioCodec: vi.fn(async (codecs: string[]) => codecs[0] ?? null),
     ...overrides,
   } as unknown as typeof import("mediabunny");
 }

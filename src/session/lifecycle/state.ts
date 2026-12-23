@@ -4,13 +4,7 @@ import type { ActiveRecording, RecordingResult } from "@src/recording";
 import type { UnloadGuard } from "@src/session/unloadGuard";
 
 /** Current lifecycle state of a recorder session. */
-export type SessionStatus =
-  | "idle"
-  | "beginning"
-  | "recording"
-  | "paused"
-  | "ending"
-  | "disposed";
+export type SessionStatus = "idle" | "beginning" | "recording" | "paused" | "ending" | "disposed";
 
 /** Mutable state shared by the session lifecycle actions. */
 export interface SessionState {

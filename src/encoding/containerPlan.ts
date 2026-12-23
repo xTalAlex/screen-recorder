@@ -1,11 +1,7 @@
 import type { AudioCodec, VideoCodec } from "mediabunny";
 
 import type { RecorderSettings } from "@src/settings";
-import {
-  AUDIO_ENCODING,
-  createAudioQuality,
-  createVideoQuality,
-} from "@src/encoding/codecConfig";
+import { AUDIO_ENCODING, createAudioQuality, createVideoQuality } from "@src/encoding/codecConfig";
 import type { EncoderPlan } from "@src/encoding/types";
 
 type Mediabunny = typeof import("mediabunny");

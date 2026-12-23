@@ -9,13 +9,8 @@ export async function startRecorder(
   options: RecorderOptions = {},
 ): Promise<ActiveRecording> {
   let hasWebCodecs = false;
-  if (
-    typeof globalThis !== "undefined" &&
-    typeof globalThis.VideoEncoder === "function"
-  ) {
-    hasWebCodecs =
-      capture.audioTrack === null ||
-      typeof globalThis.AudioEncoder === "function";
+  if (typeof globalThis !== "undefined" && typeof globalThis.VideoEncoder === "function") {
+    hasWebCodecs = capture.audioTrack === null || typeof globalThis.AudioEncoder === "function";
   }
   let recording: ActiveRecording | null = null;
 

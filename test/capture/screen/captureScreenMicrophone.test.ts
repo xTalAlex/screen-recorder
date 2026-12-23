@@ -2,11 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
-import {
-  createFakeMediaStream,
-  createFakeTrack,
-  stubMediaStream,
-} from "./helpers/helpers";
+import { createFakeMediaStream, createFakeTrack, stubMediaStream } from "./helpers/helpers";
 import { installNavigatorMock } from "./helpers/navigatorMock";
 
 describe("captureScreen microphone handling", () => {
@@ -24,15 +20,11 @@ describe("captureScreen microphone handling", () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
     const screenAudio = createFakeTrack("audio");
-    media.getDisplayMedia.mockResolvedValue(
-      createFakeMediaStream([screenVideo, screenAudio]),
-    );
+    media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     const denied = new Error("mic denied");
     media.getUserMedia.mockRejectedValue(denied);
 
-    await expect(captureScreen({ requireMicrophone: true })).rejects.toBe(
-      denied,
-    );
+    await expect(captureScreen({ requireMicrophone: true })).rejects.toBe(denied);
     expect(screenVideo.stop).toHaveBeenCalledTimes(1);
     expect(screenAudio.stop).toHaveBeenCalledTimes(1);
   });
@@ -41,9 +33,7 @@ describe("captureScreen microphone handling", () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
     const screenAudio = createFakeTrack("audio");
-    media.getDisplayMedia.mockResolvedValue(
-      createFakeMediaStream([screenVideo, screenAudio]),
-    );
+    media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     const denied = new Error("mic denied");
     media.getUserMedia.mockRejectedValue(denied);
     const onMicrophoneError = vi.fn();

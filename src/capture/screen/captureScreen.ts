@@ -4,9 +4,7 @@ import { requestScreen } from "@src/capture/screen/requestScreen";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
 
 /** Requests screen + microphone capture and mixes the available audio tracks. */
-export async function captureScreen(
-  options: CaptureOptions = {},
-): Promise<ScreenCapture> {
+export async function captureScreen(options: CaptureOptions = {}): Promise<ScreenCapture> {
   if (
     typeof navigator === "undefined" ||
     typeof navigator.mediaDevices?.getDisplayMedia !== "function"
@@ -26,10 +24,7 @@ export async function captureScreen(
     options.onMicrophoneError?.(error);
   }
 
-  const audioTracks = [
-    ...screenStream.getAudioTracks(),
-    ...(micStream?.getAudioTracks() ?? []),
-  ];
+  const audioTracks = [...screenStream.getAudioTracks(), ...(micStream?.getAudioTracks() ?? [])];
   const audio = mixAudioTracks(audioTracks);
   if (audio.context !== null) {
     await audio.context.resume().catch(() => {});

@@ -17,10 +17,7 @@ export function stopWebCodecsRecording(
     promise = state.cancelled
       ? Promise.reject(new Error("Screen recording was cancelled"))
       : (async () => {
-          const durationMs = Math.max(
-            1,
-            Math.round(deps.elapsed.getElapsedMs()),
-          );
+          const durationMs = Math.max(1, Math.round(deps.elapsed.getElapsedMs()));
           closeRecordingSources(deps);
           await deps.output.finalize();
           const buffer = deps.target.buffer;

@@ -12,8 +12,7 @@ export function createRecordingClock(options: {
   let pausedTotalMs = 0;
   let timerId: number | null = null;
 
-  const getElapsedMs = (): number =>
-    computeElapsedMs(startPerf, pauseStartPerf, pausedTotalMs);
+  const getElapsedMs = (): number => computeElapsedMs(startPerf, pauseStartPerf, pausedTotalMs);
 
   function clearTimer(): void {
     if (timerId !== null) window.clearInterval(timerId);
