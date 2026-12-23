@@ -6,7 +6,9 @@ import { endSession } from "@src/session/lifecycle/end/endSession";
 import { failSession } from "@src/session/lifecycle/end/failSession";
 import {
   applyMicrophoneMute,
+  getSessionStatus,
   releaseCapture,
+  setSessionStatus,
   type SessionState,
 } from "@src/session/lifecycle/state";
 import { buildCaptureOptions } from "@src/session/lifecycle/begin/captureOptions";
@@ -30,11 +32,11 @@ export async function startRecording(
       onError: (error) => void failSession(state, error),
       onSizeLimit: () => void endSession(state),
     });
-    if (state.status === "beginning") {
+    if (getSessionStatus(state) === "beginning") {
       state.recording = recording;
-      state.status = "recording";
       state.clock.start();
       state.unloadGuard.activate();
+      setSessionStatus(state, "recording");
       started = true;
     } else {
       await recording.cancel().catch(() => {});

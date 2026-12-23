@@ -15,6 +15,7 @@ export function installSessionHarness(settings: RecorderSettingsOverrides = {}) 
   const onElapsed = vi.fn();
   const onStopped = vi.fn();
   const onError = vi.fn();
+  const onStateChange = vi.fn();
   captureMocks.captureScreen.mockResolvedValue(fakeCapture.capture);
   captureMocks.isCaptureCancelled.mockReturnValue(false);
   pipelineMocks.startRecorder.mockResolvedValue({
@@ -29,6 +30,7 @@ export function installSessionHarness(settings: RecorderSettingsOverrides = {}) 
     onElapsed,
     onStopped,
     onError,
+    onStateChange,
   });
   return {
     fakeCapture,
@@ -39,6 +41,7 @@ export function installSessionHarness(settings: RecorderSettingsOverrides = {}) 
     onElapsed,
     onStopped,
     onError,
+    onStateChange,
     session,
   };
 }

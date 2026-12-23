@@ -1,6 +1,9 @@
 import type { RecordingResult } from "@src/recording";
 import type { RecorderSettingsOverrides } from "@src/settings";
 
+/** Lifecycle status of a recorder session. */
+export type SessionStatus = "idle" | "beginning" | "recording" | "paused" | "ending" | "disposed";
+
 /** Options passed when starting a recording session. */
 export interface RecorderStartOptions {
   microphoneDeviceId?: string;
@@ -16,6 +19,8 @@ export interface RecorderSessionOptions extends RecorderSettingsOverrides {
   onElapsed(ms: number): void;
   onStopped(result: RecordingResult): void;
   onError(error: unknown): void;
+  /** Called whenever the session lifecycle status changes. */
+  onStateChange?(status: SessionStatus): void;
 }
 
 /** Handle to a screen recording session. */
@@ -25,5 +30,6 @@ export interface RecorderSession {
   pause(): void;
   resume(): void;
   setMicrophoneMuted(muted: boolean): void;
+  getStatus(): SessionStatus;
   dispose(): void;
 }

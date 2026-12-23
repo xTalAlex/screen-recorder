@@ -55,7 +55,7 @@ await session.stop();
 session.dispose();
 ```
 
-`session.start()` resolves to `true` when capture started and `false` when the user cancelled the share picker or the pending start was stopped/disposed before it completed. A session is a state machine: calling `start()` while starting, recording, paused, stopping or after `dispose()` rejects with an error; `stop()` during permission prompts cancels the pending start; `dispose()` is permanent and cancels any pending or active recording while releasing all capture tracks. After a normal `stop()`, the session returns to idle and can be started again.
+`session.start()` resolves to `true` when capture started and `false` when the user cancelled the share picker or the pending start was stopped/disposed before it completed. A session is a state machine: calling `start()` while starting, recording, paused, stopping or after `dispose()` rejects with an error; `stop()` during permission prompts cancels the pending start; `dispose()` is permanent and cancels any pending or active recording while releasing all capture tracks. After a normal `stop()`, the session returns to idle and can be started again. `session.getStatus()` returns the current session status (`idle`, `beginning`, `recording`, `paused`, `ending`, `disposed`), and the optional `onStateChange(status)` callback is invoked whenever it changes.
 
 `session.start(options?)` accepts:
 
@@ -75,6 +75,7 @@ Creates a recorder session. Besides the callbacks below, all `RecorderSettings` 
 | Option                         | Default    | Description                                                                                                                                                                   |
 | ------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onElapsed`                    | —          | Called every 200 ms with elapsed recording time, excluding pauses (required).                                                                                                 |
+| `onStateChange`                | —          | Called when the session status changes; optional.                                                                                                                             |
 | `onStopped`                    | —          | Called with the recording result when `stop()` completes (required).                                                                                                          |
 | `onError`                      | —          | Called when recording or encoding fails (required).                                                                                                                           |
 | `maxDurationMs`                | 10 minutes | Maximum recording duration; recording stops automatically.                                                                                                                    |
@@ -86,7 +87,7 @@ Creates a recorder session. Besides the callbacks below, all `RecorderSettings` 
 | `fallbackVideoBitrateBps`      | 600000     | Video bitrate used by the `MediaRecorder` fallback.                                                                                                                           |
 | `videoKeyframeIntervalSeconds` | 5          | Forced keyframe interval for WebCodecs encoding.                                                                                                                              |
 
-The returned session exposes `start(options?)`, `stop()`, `pause()`, `resume()`, `setMicrophoneMuted(muted)` and `dispose()`.
+The returned session exposes `start(options?)`, `stop()`, `pause()`, `resume()`, `setMicrophoneMuted(muted)`, `getStatus()` and `dispose()`.
 
 ### `isRecordingSupported()`
 
@@ -98,7 +99,7 @@ Lists available audio input devices. Requests microphone permission when labels 
 
 ### Exported defaults and types
 
-Settings defaults are exported as individual constants (`DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, ...), `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO` and `resolveRecorderSettings(overrides)`. TypeScript types include `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice` and `ListMicrophonesOptions`.
+Settings defaults are exported as individual constants (`DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, ...), `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO` and `resolveRecorderSettings(overrides)`. TypeScript types include `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice` and `ListMicrophonesOptions`.
 
 ## Browser support
 

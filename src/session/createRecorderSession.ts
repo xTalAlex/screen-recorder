@@ -26,6 +26,7 @@ export function createRecorderSession(options: RecorderSessionOptions): Recorder
     onTrackEnded: () => {},
     onStopped: (result) => options.onStopped(result),
     onError: (error) => options.onError(error),
+    onStateChange: (status) => options.onStateChange?.(status),
   };
 
   return {
@@ -34,6 +35,7 @@ export function createRecorderSession(options: RecorderSessionOptions): Recorder
     pause: () => pauseSession(state),
     resume: () => resumeSession(state),
     setMicrophoneMuted: (muted) => setMicrophoneMuted(state, muted),
+    getStatus: () => state.status,
     dispose: () => disposeSession(state),
   };
 }
