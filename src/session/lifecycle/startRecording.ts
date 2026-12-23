@@ -19,6 +19,7 @@ export async function startRecording(
     throw new Error("Recorder session is already active");
   }
   runtime.status = "starting";
+  let started = false;
 
   try {
     const captureOptions: CaptureOptions = {
@@ -34,39 +35,39 @@ export async function startRecording(
     const capture = await captureScreen(captureOptions);
     runtime.capture = capture;
 
-    if (runtime.status !== "starting") {
+    if (runtime.status === "starting") {
+      runtime.microphoneMuted = startOptions.microphoneMuted ?? false;
+      applyMicrophoneMute(runtime);
+      runtime.onTrackEnded = () => void stopSession(runtime);
+      capture.videoTrack.addEventListener("ended", runtime.onTrackEnded);
+
+      const recording = await startRecorder(capture, {
+        settings,
+        onError: (error) => void abortSession(runtime, error),
+        onSizeLimit: () => void stopSession(runtime),
+      });
+
+      if (runtime.status === "starting") {
+        runtime.recording = recording;
+        runtime.status = "recording";
+        runtime.clock.start();
+        runtime.unloadGuard.activate();
+        started = true;
+      } else {
+        await recording.cancel().catch(() => {});
+        releaseCapture(runtime);
+      }
+    } else {
       releaseCapture(runtime);
-      return false;
     }
-
-    runtime.microphoneMuted = startOptions.microphoneMuted ?? false;
-    applyMicrophoneMute(runtime);
-    runtime.onTrackEnded = () => void stopSession(runtime);
-    capture.videoTrack.addEventListener("ended", runtime.onTrackEnded);
-
-    const recording = await startRecorder(capture, {
-      settings,
-      onError: (error) => void abortSession(runtime, error),
-      onSizeLimit: () => void stopSession(runtime),
-    });
-
-    if (runtime.status !== "starting") {
-      await recording.cancel().catch(() => {});
-      releaseCapture(runtime);
-      return false;
-    }
-
-    runtime.recording = recording;
-    runtime.status = "recording";
-    runtime.clock.start();
-    runtime.unloadGuard.activate();
-    return true;
   } catch (error) {
     const cancelling = runtime.status !== "starting";
     releaseCapture(runtime);
     runtime.recording = null;
     if (!cancelling) runtime.status = "idle";
-    if (cancelling || isCaptureCancelled(error)) return false;
-    throw error;
+    if (!cancelling && !isCaptureCancelled(error)) {
+      throw error;
+    }
   }
+  return started;
 }

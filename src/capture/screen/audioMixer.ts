@@ -5,24 +5,31 @@ interface MixedAudio {
 
 /** Mixes system and microphone audio tracks into a single track. */
 export function mixAudioTracks(tracks: MediaStreamTrack[]): MixedAudio {
-  if (tracks.length === 0) return { track: null, context: null };
-  if (tracks.length === 1) return { track: tracks[0], context: null };
+  let mixed: MixedAudio;
 
-  try {
-    const context = new AudioContext();
-    const destination = context.createMediaStreamDestination();
+  if (tracks.length === 0) {
+    mixed = { track: null, context: null };
+  } else if (tracks.length === 1) {
+    mixed = { track: tracks[0], context: null };
+  } else {
+    try {
+      const context = new AudioContext();
+      const destination = context.createMediaStreamDestination();
 
-    tracks.forEach((track) => {
-      const source = context.createMediaStreamSource(new MediaStream([track]));
-      source.connect(destination);
-    });
+      tracks.forEach((track) => {
+        const source = context.createMediaStreamSource(new MediaStream([track]));
+        source.connect(destination);
+      });
 
-    return {
-      track: destination.stream.getAudioTracks()[0] ?? null,
-      context,
-    };
-  } catch (error) {
-    console.warn("Failed to mix audio tracks, using first track", error);
-    return { track: tracks[0], context: null };
+      mixed = {
+        track: destination.stream.getAudioTracks()[0] ?? null,
+        context,
+      };
+    } catch (error) {
+      console.warn("Failed to mix audio tracks, using first track", error);
+      mixed = { track: tracks[0], context: null };
+    }
   }
+
+  return mixed;
 }

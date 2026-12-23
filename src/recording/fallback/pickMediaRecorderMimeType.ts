@@ -7,9 +7,11 @@ const MIME_TYPE_CANDIDATES = [
 
 /** Picks the best MIME type supported by MediaRecorder. */
 export function pickMediaRecorderMimeType(): string | null {
-  if (typeof MediaRecorder === "undefined") return null;
-  return (
-    MIME_TYPE_CANDIDATES.find((type) => MediaRecorder.isTypeSupported(type)) ??
-    null
-  );
+  let mimeType: string | null = null;
+  if (typeof MediaRecorder !== "undefined") {
+    mimeType =
+      MIME_TYPE_CANDIDATES.find((type) => MediaRecorder.isTypeSupported(type)) ??
+      null;
+  }
+  return mimeType;
 }

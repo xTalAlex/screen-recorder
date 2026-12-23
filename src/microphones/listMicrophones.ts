@@ -2,13 +2,13 @@ import type { ListMicrophonesOptions, MicrophoneDevice } from "./types";
 
 /** Reads audio input devices from the browser, if enumeration is available. */
 async function enumerateAudioInputs(): Promise<MediaDeviceInfo[]> {
+  let devices: MediaDeviceInfo[] = [];
   if (
-    typeof navigator === "undefined" ||
-    typeof navigator.mediaDevices?.enumerateDevices !== "function"
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.enumerateDevices === "function"
   ) {
-    return [];
+    devices = await navigator.mediaDevices.enumerateDevices();
   }
-  const devices = await navigator.mediaDevices.enumerateDevices();
   return devices.filter((device) => device.kind === "audioinput");
 }
 

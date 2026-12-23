@@ -13,14 +13,16 @@ export function createUnloadGuard(): UnloadGuard {
 
   return {
     activate() {
-      if (active) return;
-      active = true;
-      window.addEventListener("beforeunload", handleBeforeUnload);
+      if (!active) {
+        active = true;
+        window.addEventListener("beforeunload", handleBeforeUnload);
+      }
     },
     deactivate() {
-      if (!active) return;
-      active = false;
-      window.removeEventListener("beforeunload", handleBeforeUnload);
+      if (active) {
+        active = false;
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+      }
     },
   };
 }

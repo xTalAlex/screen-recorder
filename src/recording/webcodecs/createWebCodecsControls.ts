@@ -39,9 +39,7 @@ export function createWebCodecsControls(
           new Error("Screen recording was cancelled"),
         );
       }
-      return stopPromise;
-    }
-    if (stopPromise === null) {
+    } else if (stopPromise === null) {
       stopPromise = (async () => {
         const durationMs = Math.max(1, Math.round(elapsed.getElapsedMs()));
         closeSources();
@@ -61,28 +59,31 @@ export function createWebCodecsControls(
   };
 
   const cancel = async () => {
-    if (cancelled) return;
-    cancelled = true;
-    if (stopPromise === null) {
-      closeSources();
-      await output.cancel().catch(() => {});
+    if (!cancelled) {
+      cancelled = true;
+      if (stopPromise === null) {
+        closeSources();
+        await output.cancel().catch(() => {});
+      }
     }
   };
 
   const pause = (): void => {
-    if (cancelled || stopPromise !== null || paused) return;
-    paused = true;
-    elapsed.pause();
-    videoSource.pause();
-    audioSource?.pause();
+    if (!cancelled && stopPromise === null && !paused) {
+      paused = true;
+      elapsed.pause();
+      videoSource.pause();
+      audioSource?.pause();
+    }
   };
 
   const resume = (): void => {
-    if (cancelled || stopPromise !== null || !paused) return;
-    paused = false;
-    elapsed.resume();
-    videoSource.resume();
-    audioSource?.resume();
+    if (!cancelled && stopPromise === null && paused) {
+      paused = false;
+      elapsed.resume();
+      videoSource.resume();
+      audioSource?.resume();
+    }
   };
 
   return { stop, cancel, pause, resume };

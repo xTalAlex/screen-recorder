@@ -48,21 +48,22 @@ export function createMediaRecorderRecording(
   recorder.start(1000);
 
   const stop = (): Promise<RecordingResult> => {
-    if (stopPromise !== null) return stopPromise;
-    stopPromise = new Promise((resolve, reject) => {
-      const durationMs = Math.max(1, Math.round(elapsed.getElapsedMs()));
-      recorder.onstop = () => {
-        resolve({
-          blob: new Blob(chunks, { type: mimeType }),
-          mimeType,
-          durationMs,
-        });
-      };
-      recorder.onerror = () => {
-        reject(new Error("Screen recording failed"));
-      };
-      recorder.stop();
-    });
+    if (stopPromise === null) {
+      stopPromise = new Promise((resolve, reject) => {
+        const durationMs = Math.max(1, Math.round(elapsed.getElapsedMs()));
+        recorder.onstop = () => {
+          resolve({
+            blob: new Blob(chunks, { type: mimeType }),
+            mimeType,
+            durationMs,
+          });
+        };
+        recorder.onerror = () => {
+          reject(new Error("Screen recording failed"));
+        };
+        recorder.stop();
+      });
+    }
     return stopPromise;
   };
 
@@ -77,15 +78,17 @@ export function createMediaRecorderRecording(
   };
 
   const pause = (): void => {
-    if (recorder.state !== "recording") return;
-    elapsed.pause();
-    recorder.pause();
+    if (recorder.state === "recording") {
+      elapsed.pause();
+      recorder.pause();
+    }
   };
 
   const resume = (): void => {
-    if (recorder.state !== "paused") return;
-    elapsed.resume();
-    recorder.resume();
+    if (recorder.state === "paused") {
+      elapsed.resume();
+      recorder.resume();
+    }
   };
 
   return { mode: "mediarecorder", stop, cancel, pause, resume };

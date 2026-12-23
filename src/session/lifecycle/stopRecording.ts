@@ -4,14 +4,14 @@ import type { SessionRuntime } from "./runtime";
 
 /** Guards against concurrent stops and detaches the active recording. */
 function takeRecording(runtime: SessionRuntime): ActiveRecording | null {
-  if (runtime.status !== "recording" && runtime.status !== "paused") {
-    return null;
+  let recording: ActiveRecording | null = null;
+  if (runtime.status === "recording" || runtime.status === "paused") {
+    runtime.status = "stopping";
+    runtime.clock.stop();
+    runtime.unloadGuard.deactivate();
+    recording = runtime.recording;
+    runtime.recording = null;
   }
-  runtime.status = "stopping";
-  runtime.clock.stop();
-  runtime.unloadGuard.deactivate();
-  const recording = runtime.recording;
-  runtime.recording = null;
   return recording;
 }
 
@@ -23,20 +23,21 @@ function finishStop(runtime: SessionRuntime): void {
 export async function stopSession(runtime: SessionRuntime): Promise<void> {
   if (runtime.status === "starting") {
     runtime.status = "idle";
-    return;
-  }
-  const recording = takeRecording(runtime);
-  if (recording === null) return;
-  try {
-    const result = await recording.stop();
-    releaseCapture(runtime);
-    if (runtime.status !== "disposed") runtime.onStopped(result);
-  } catch (error) {
-    console.error("Recording stop failed", error);
-    releaseCapture(runtime);
-    if (runtime.status !== "disposed") runtime.onError(error);
-  } finally {
-    finishStop(runtime);
+  } else {
+    const recording = takeRecording(runtime);
+    if (recording !== null) {
+      try {
+        const result = await recording.stop();
+        releaseCapture(runtime);
+        if (runtime.status !== "disposed") runtime.onStopped(result);
+      } catch (error) {
+        console.error("Recording stop failed", error);
+        releaseCapture(runtime);
+        if (runtime.status !== "disposed") runtime.onError(error);
+      } finally {
+        finishStop(runtime);
+      }
+    }
   }
 }
 
@@ -48,15 +49,16 @@ export async function abortSession(
   if (runtime.status === "starting") {
     runtime.status = "idle";
     runtime.onError(error);
-    return;
-  }
-  const recording = takeRecording(runtime);
-  if (recording === null) return;
-  try {
-    await recording.cancel().catch(() => {});
-    releaseCapture(runtime);
-    if (runtime.status !== "disposed") runtime.onError(error);
-  } finally {
-    finishStop(runtime);
+  } else {
+    const recording = takeRecording(runtime);
+    if (recording !== null) {
+      try {
+        await recording.cancel().catch(() => {});
+        releaseCapture(runtime);
+        if (runtime.status !== "disposed") runtime.onError(error);
+      } finally {
+        finishStop(runtime);
+      }
+    }
   }
 }

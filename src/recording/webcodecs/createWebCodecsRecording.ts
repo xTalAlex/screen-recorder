@@ -24,18 +24,20 @@ export async function createWebCodecsRecording(
     hasAudio,
     settings,
   );
-  if (plan === null) return null;
-
-  const output = await createRecordingOutput(mediabunny, capture, plan, {
-    width,
-    height,
-    hasAudio,
-    settings,
-    recorderOptions: options,
-  });
-  const controls = createWebCodecsControls({
-    ...output,
-    elapsed: createElapsedStopwatch(),
-  });
-  return { mode: "webcodecs", ...controls };
+  let recording: ActiveRecording | null = null;
+  if (plan !== null) {
+    const output = await createRecordingOutput(mediabunny, capture, plan, {
+      width,
+      height,
+      hasAudio,
+      settings,
+      recorderOptions: options,
+    });
+    const controls = createWebCodecsControls({
+      ...output,
+      elapsed: createElapsedStopwatch(),
+    });
+    recording = { mode: "webcodecs", ...controls };
+  }
+  return recording;
 }

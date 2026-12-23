@@ -10,9 +10,11 @@ function hasDisplayMedia(): boolean {
 
 /** Checks whether the WebCodecs video encoder is available. */
 function hasWebCodecs(): boolean {
-  if (typeof globalThis === "undefined") return false;
-  if (typeof globalThis.VideoEncoder === "function") return true;
-  return false;
+  const scope =
+    typeof globalThis === "undefined"
+      ? undefined
+      : (globalThis as { VideoEncoder?: unknown });
+  return typeof scope?.VideoEncoder === "function";
 }
 
 /** Checks whether MediaRecorder can encode at least one supported format. */
@@ -26,11 +28,9 @@ function hasMediaRecorder(): boolean {
 
 /** Checks whether the browser can capture and encode a screen recording. */
 export function isRecordingSupported(): boolean {
-  if (
-    typeof globalThis !== "undefined" &&
-    globalThis.isSecureContext === false
-  ) {
-    return false;
-  }
-  return hasDisplayMedia() && (hasWebCodecs() || hasMediaRecorder());
+  const contextAllowed =
+    typeof globalThis === "undefined" || globalThis.isSecureContext !== false;
+  return (
+    contextAllowed && hasDisplayMedia() && (hasWebCodecs() || hasMediaRecorder())
+  );
 }

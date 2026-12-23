@@ -60,9 +60,10 @@ export async function createRecordingOutput(
   let encoderError: Error | null = null;
   const reportError = (error: unknown) => {
     const normalized = error instanceof Error ? error : new Error(String(error));
-    if (encoderError !== null) return;
-    encoderError = normalized;
-    recorderOptions.onError?.(normalized);
+    if (encoderError === null) {
+      encoderError = normalized;
+      recorderOptions.onError?.(normalized);
+    }
   };
 
   const { videoSource, audioSource } = createRecordingSources(

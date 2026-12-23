@@ -64,11 +64,12 @@ export async function captureScreen(
     videoTrack,
     audioTrack: audio.track,
     release() {
-      if (released) return;
-      released = true;
-      screenStream.getTracks().forEach((track) => track.stop());
-      micStream?.getTracks().forEach((track) => track.stop());
-      audio.context?.close().catch(() => {});
+      if (!released) {
+        released = true;
+        screenStream.getTracks().forEach((track) => track.stop());
+        micStream?.getTracks().forEach((track) => track.stop());
+        audio.context?.close().catch(() => {});
+      }
     },
   };
 }

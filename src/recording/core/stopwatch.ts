@@ -19,9 +19,10 @@ export function createElapsedStopwatch(): ElapsedStopwatch {
       if (pausedAt === null) pausedAt = performance.now();
     },
     resume() {
-      if (pausedAt === null) return;
-      pausedTotalMs += performance.now() - pausedAt;
-      pausedAt = null;
+      if (pausedAt !== null) {
+        pausedTotalMs += performance.now() - pausedAt;
+        pausedAt = null;
+      }
     },
     getElapsedMs() {
       const now = performance.now();

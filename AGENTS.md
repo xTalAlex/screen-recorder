@@ -11,6 +11,7 @@ This repository is a dedicated package: readability is the priority.
 - Keep comments and documentation in English.
 - Keep the public API in `src/index.ts`; internal modules may be grouped through topic-level `index.ts` files.
 - Prefer small functions, explicit names, and single responsibilities.
+- Do not use early returns: each function must have at most one `return`, at the end. Use structured conditionals or small helpers instead of guard returns.
 
 ## Project conventions
 

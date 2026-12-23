@@ -10,8 +10,9 @@ export function applyMicrophoneMute(runtime: SessionRuntime): void {
 
 /** Stops capture tracks and removes the screen-share listener. */
 export function releaseCapture(runtime: SessionRuntime): void {
-  if (runtime.capture === null) return;
-  runtime.capture.videoTrack.removeEventListener("ended", runtime.onTrackEnded);
-  runtime.capture.release();
-  runtime.capture = null;
+  if (runtime.capture !== null) {
+    runtime.capture.videoTrack.removeEventListener("ended", runtime.onTrackEnded);
+    runtime.capture.release();
+    runtime.capture = null;
+  }
 }
