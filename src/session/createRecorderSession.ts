@@ -1,13 +1,13 @@
-import { createRecordingClock } from "../clock";
-import { resolveRecorderSettings } from "../settings";
-import { createUnloadGuard } from "./unloadGuard";
-import { beginSession } from "./lifecycle/begin/beginSession";
-import { endSession } from "./lifecycle/end/endSession";
-import { disposeSession } from "./lifecycle/controls/dispose";
-import { setMicrophoneMuted } from "./lifecycle/controls/mute";
-import { pauseSession, resumeSession } from "./lifecycle/controls/pause";
-import type { SessionState } from "./lifecycle/state";
-import type { RecorderSession, RecorderSessionOptions } from "./types";
+import { createRecordingClock } from "@src/clock";
+import { resolveRecorderSettings } from "@src/settings";
+import { createUnloadGuard } from "@src/session/unloadGuard";
+import { beginSession } from "@src/session/lifecycle/begin/beginSession";
+import { endSession } from "@src/session/lifecycle/end/endSession";
+import { disposeSession } from "@src/session/lifecycle/controls/dispose";
+import { setMicrophoneMuted } from "@src/session/lifecycle/controls/mute";
+import { pauseSession, resumeSession } from "@src/session/lifecycle/controls/pause";
+import type { SessionState } from "@src/session/lifecycle/state";
+import type { RecorderSession, RecorderSessionOptions } from "@src/session/types";
 
 /** Creates a recorder session that manages capture, encoding and lifecycle. */
 export function createRecorderSession(

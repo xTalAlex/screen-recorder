@@ -1,5 +1,5 @@
-import { computeElapsedMs } from "./elapsedTime";
-import type { RecordingClock } from "./types";
+import { computeElapsedMs } from "@src/clock/elapsedTime";
+import type { RecordingClock } from "@src/clock/types";
 
 /** Creates a clock that ticks every 200ms and stops at the max duration. */
 export function createRecordingClock(options: {

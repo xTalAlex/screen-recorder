@@ -1,5 +1,5 @@
-import type { ActiveRecording, RecordingResult } from "../types";
-import type { MediaRecorderControlsDeps } from "./types";
+import type { ActiveRecording, RecordingResult } from "@src/recording/types";
+import type { MediaRecorderControlsDeps } from "@src/recording/media-recorder/types";
 
 /** Creates stop, cancel, pause and resume controls for MediaRecorder. */
 export function createMediaRecorderControls(

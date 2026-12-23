@@ -1,4 +1,4 @@
-import type { SessionState } from "../state";
+import type { SessionState } from "@src/session/lifecycle/state";
 
 /** Pauses an active recording and its elapsed clock. */
 export function pauseSession(state: SessionState): void {

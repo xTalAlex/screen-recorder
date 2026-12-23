@@ -1,4 +1,4 @@
-import { DEFAULT_FRAME_RATE_FPS } from "../../settings";
+import { DEFAULT_FRAME_RATE_FPS } from "@src/settings";
 
 /** Requests screen capture with the configured frame rate. */
 export async function requestScreen(

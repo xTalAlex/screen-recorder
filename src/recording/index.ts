@@ -1,7 +1,7 @@
-export { startRecorder } from "./startRecorder";
-export { pickMediaRecorderMimeType } from "./pickMediaRecorderMimeType";
+export { startRecorder } from "@src/recording/startRecorder";
+export { pickMediaRecorderMimeType } from "@src/recording/pickMediaRecorderMimeType";
 export type {
   ActiveRecording,
   RecorderOptions,
   RecordingResult,
-} from "./types";
+} from "@src/recording/types";

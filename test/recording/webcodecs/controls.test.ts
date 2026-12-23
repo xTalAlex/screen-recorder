@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createWebCodecsRecording } from "../../../src/recording/webcodecs/createWebCodecsRecording";
+import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
 import { createFakeCapture, mediabunnyState } from "./fixture";
 import { resetWebCodecsFixture } from "./webcodecsTestHelpers";
 
-vi.mock("../../../src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
+vi.mock("@src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
 vi.mock("mediabunny", async () => (await import("./fakeMediabunnyModule")).fakeMediabunnyModule);
 
 describe("WebCodecs recording controls", () => {

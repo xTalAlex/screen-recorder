@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { listMicrophones } from "../../../src/capture/microphones";
+import { listMicrophones } from "@src/capture/microphones";
 
 describe("listMicrophones", () => {
   let enumerateDevicesMock: ReturnType<typeof vi.fn>;

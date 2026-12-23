@@ -1,5 +1,5 @@
-import type { RecordingResult } from "../recording";
-import type { RecorderSettingsOverrides } from "../settings";
+import type { RecordingResult } from "@src/recording";
+import type { RecorderSettingsOverrides } from "@src/settings";
 
 /** Options passed when starting a recording session. */
 export interface RecorderStartOptions {

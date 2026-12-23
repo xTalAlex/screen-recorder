@@ -1,9 +1,9 @@
-import type { ActiveRecording } from "../types";
-import type { WebCodecsControlDeps, WebCodecsControlState } from "./types";
+import type { ActiveRecording } from "@src/recording/types";
+import type { WebCodecsControlDeps, WebCodecsControlState } from "@src/recording/webcodecs/types";
 import {
   closeRecordingSources,
   stopWebCodecsRecording,
-} from "./webCodecsStop";
+} from "@src/recording/webcodecs/webCodecsStop";
 
 /** Creates stop, cancel, pause and resume controls for a WebCodecs recording. */
 export function createWebCodecsControls(

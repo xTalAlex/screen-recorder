@@ -1,1 +1,1 @@
-export { isRecordingSupported } from "./capabilities";
+export { isRecordingSupported } from "@src/support/capabilities";

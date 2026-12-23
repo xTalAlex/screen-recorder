@@ -5,9 +5,9 @@ import type {
   Output,
 } from "mediabunny";
 
-import type { RecorderSettings } from "../../settings";
-import type { ElapsedStopwatch } from "../../clock";
-import type { RecorderOptions, RecordingResult } from "../types";
+import type { RecorderSettings } from "@src/settings";
+import type { ElapsedStopwatch } from "@src/clock";
+import type { RecorderOptions, RecordingResult } from "@src/recording/types";
 
 /** Active mediabunny output and sources plus any asynchronous encoder error. */
 export interface RecordingOutput {

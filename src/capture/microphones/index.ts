@@ -1,3 +1,3 @@
-export { listMicrophones } from "./listMicrophones";
-export { requestMicrophone } from "./requestMicrophone";
-export type { ListMicrophonesOptions, MicrophoneDevice } from "./types";
+export { listMicrophones } from "@src/capture/microphones/listMicrophones";
+export { requestMicrophone } from "@src/capture/microphones/requestMicrophone";
+export type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones/types";

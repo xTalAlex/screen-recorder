@@ -1,6 +1,6 @@
-import type { CaptureOptions } from "../../../capture/screen";
-import type { RecorderSettings } from "../../../settings";
-import type { RecorderStartOptions } from "../../types";
+import type { CaptureOptions } from "@src/capture/screen";
+import type { RecorderSettings } from "@src/settings";
+import type { RecorderStartOptions } from "@src/session/types";
 
 /** Builds capture options from recorder settings and start options. */
 export function buildCaptureOptions(

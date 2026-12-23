@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { pickEncoderPlan } from "../../src/encoding";
-import { DEFAULT_RECORDER_SETTINGS } from "../../src/settings";
+import { pickEncoderPlan } from "@src/encoding";
+import { DEFAULT_RECORDER_SETTINGS } from "@src/settings";
 import { createMediabunny } from "./encoderFixture";
 
 describe("pickEncoderPlan fallbacks", () => {

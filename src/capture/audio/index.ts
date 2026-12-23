@@ -1,1 +1,1 @@
-export { mixAudioTracks } from "./mixAudioTracks";
+export { mixAudioTracks } from "@src/capture/audio/mixAudioTracks";

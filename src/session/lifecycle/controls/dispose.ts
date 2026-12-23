@@ -1,4 +1,4 @@
-import { releaseCapture, type SessionState } from "../state";
+import { releaseCapture, type SessionState } from "@src/session/lifecycle/state";
 
 /** Permanently disposes the session, cancelling recording and capture. */
 export function disposeSession(state: SessionState): void {

@@ -4,14 +4,14 @@ import type {
   MediaStreamVideoTrackSource,
 } from "mediabunny";
 
-import type { ScreenCapture } from "../../../capture/screen";
+import type { ScreenCapture } from "@src/capture/screen";
 import {
   AUDIO_ENCODING,
   type EncoderPlan,
   createAudioQuality,
   createVideoQuality,
-} from "../../../encoding";
-import type { SourceConfig } from "../types";
+} from "@src/encoding";
+import type { SourceConfig } from "@src/recording/webcodecs/types";
 
 type Mediabunny = typeof import("mediabunny");
 

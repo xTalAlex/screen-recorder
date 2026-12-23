@@ -1,10 +1,10 @@
-import type { ScreenCapture } from "../../capture/screen";
-import { resolveRecorderSettings } from "../../settings";
-import { createElapsedStopwatch } from "../../clock";
-import { createSizeLimitNotifier, getAutoStopSizeBytes } from "../sizeLimit";
-import type { ActiveRecording, RecorderOptions } from "../types";
-import { createMediaRecorderControls } from "./createMediaRecorderControls";
-import { pickMediaRecorderMimeType } from "../pickMediaRecorderMimeType";
+import type { ScreenCapture } from "@src/capture/screen";
+import { resolveRecorderSettings } from "@src/settings";
+import { createElapsedStopwatch } from "@src/clock";
+import { createSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/sizeLimit";
+import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
+import { createMediaRecorderControls } from "@src/recording/media-recorder/createMediaRecorderControls";
+import { pickMediaRecorderMimeType } from "@src/recording/pickMediaRecorderMimeType";
 
 /** Builds the MediaRecorder fallback for browsers without WebCodecs. */
 export function createMediaRecorderRecording(

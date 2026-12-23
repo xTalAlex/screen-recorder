@@ -1,4 +1,4 @@
-import { pickMediaRecorderMimeType } from "../recording";
+import { pickMediaRecorderMimeType } from "@src/recording";
 
 /** Checks whether the browser can capture the screen. */
 function hasDisplayMedia(): boolean {

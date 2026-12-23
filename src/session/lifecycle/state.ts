@@ -1,7 +1,7 @@
-import type { ScreenCapture } from "../../capture/screen";
-import type { RecordingClock } from "../../clock";
-import type { ActiveRecording, RecordingResult } from "../../recording";
-import type { UnloadGuard } from "../unloadGuard";
+import type { ScreenCapture } from "@src/capture/screen";
+import type { RecordingClock } from "@src/clock";
+import type { ActiveRecording, RecordingResult } from "@src/recording";
+import type { UnloadGuard } from "@src/session/unloadGuard";
 
 /** Current lifecycle state of a recorder session. */
 export type SessionStatus =

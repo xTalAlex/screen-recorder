@@ -1,5 +1,5 @@
-import type { ActiveRecording } from "../../../recording";
-import type { SessionState } from "../state";
+import type { ActiveRecording } from "@src/recording";
+import type { SessionState } from "@src/session/lifecycle/state";
 
 /** Claims the active recording so concurrent stops or failures cannot take it twice. */
 export function claimRecording(state: SessionState): ActiveRecording | null {

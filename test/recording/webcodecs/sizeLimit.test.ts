@@ -1,18 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createWebCodecsRecording } from "../../../src/recording/webcodecs/createWebCodecsRecording";
+import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
 import {
   AUTO_STOP_SIZE_RATIO,
   DEFAULT_SIZE_BUDGET_BYTES,
-} from "../../../src/settings";
+} from "@src/settings";
 import { createFakeCapture } from "./fixture";
 import {
   getVideoPacketHandler,
   resetWebCodecsFixture,
 } from "./webcodecsTestHelpers";
 
-vi.mock("../../../src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
+vi.mock("@src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
 vi.mock("mediabunny", async () => (await import("./fakeMediabunnyModule")).fakeMediabunnyModule);
 
 describe("WebCodecs recording size limit", () => {

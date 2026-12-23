@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveRecorderSettings } from "../../src/settings";
+import { resolveRecorderSettings } from "@src/settings";
 
 describe("recorder settings validation", () => {
   it.each([

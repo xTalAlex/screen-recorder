@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureScreen } from "../../../src/capture/screen";
-import { DEFAULT_FRAME_RATE_FPS } from "../../../src/settings";
+import { captureScreen } from "@src/capture/screen";
+import { DEFAULT_FRAME_RATE_FPS } from "@src/settings";
 import {
   createFakeMediaStream,
   createFakeTrack,

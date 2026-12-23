@@ -1,4 +1,4 @@
-import type { RecorderSettings } from "./types";
+import type { RecorderSettings } from "@src/settings/types";
 
 /** Default maximum recording duration: 10 minutes. */
 export const DEFAULT_MAX_DURATION_MS = 10 * 60 * 1000;

@@ -1,6 +1,6 @@
-import { DEFAULT_RECORDER_SETTINGS, type RecorderSettings } from "../settings";
-import { pickContainerPlan } from "./containerPlan";
-import type { EncoderPlan } from "./types";
+import { DEFAULT_RECORDER_SETTINGS, type RecorderSettings } from "@src/settings";
+import { pickContainerPlan } from "@src/encoding/containerPlan";
+import type { EncoderPlan } from "@src/encoding/types";
 
 type Mediabunny = typeof import("mediabunny");
 

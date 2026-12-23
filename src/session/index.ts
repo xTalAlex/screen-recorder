@@ -1,6 +1,6 @@
-export { createRecorderSession } from "./createRecorderSession";
+export { createRecorderSession } from "@src/session/createRecorderSession";
 export type {
   RecorderSession,
   RecorderSessionOptions,
   RecorderStartOptions,
-} from "./types";
+} from "@src/session/types";

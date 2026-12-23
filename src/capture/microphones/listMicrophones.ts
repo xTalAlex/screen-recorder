@@ -1,4 +1,4 @@
-import type { ListMicrophonesOptions, MicrophoneDevice } from "./types";
+import type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones/types";
 
 /** Reads audio input devices from the browser, if enumeration is available. */
 async function enumerateAudioInputs(): Promise<MediaDeviceInfo[]> {

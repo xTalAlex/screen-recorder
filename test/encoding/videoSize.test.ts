@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getScaledVideoSize } from "../../src/encoding";
-import { DEFAULT_RECORDER_SETTINGS } from "../../src/settings";
+import { getScaledVideoSize } from "@src/encoding";
+import { DEFAULT_RECORDER_SETTINGS } from "@src/settings";
 
 function createTrack(width?: number, height?: number): MediaStreamTrack {
   return {

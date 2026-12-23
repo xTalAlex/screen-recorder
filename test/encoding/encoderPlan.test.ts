@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { pickEncoderPlan } from "../../src/encoding";
+import { pickEncoderPlan } from "@src/encoding";
 import { createMediabunny } from "./encoderFixture";
 
 describe("pickEncoderPlan", () => {

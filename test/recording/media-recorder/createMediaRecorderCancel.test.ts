@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createMediaRecorderRecording } from "../../../src/recording/media-recorder/createMediaRecorderRecording";
+import { createMediaRecorderRecording } from "@src/recording/media-recorder/createMediaRecorderRecording";
 import { FakeMediaRecorder, createCapture } from "./helpers";
 import { installMediaRecorderStubs } from "./stubs";
 

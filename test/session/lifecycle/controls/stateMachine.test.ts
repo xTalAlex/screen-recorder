@@ -5,8 +5,8 @@ import { installSessionHarness } from "../helpers/sessionHarness";
 import { captureMocks } from "../helpers/sessionMocks";
 import { createDeferred } from "../helpers/stateHelpers";
 
-vi.mock("../../../../src/capture/screen", async () => (await import("../helpers/sessionMocks")).captureMocks);
-vi.mock("../../../../src/recording", async () => (await import("../helpers/sessionMocks")).pipelineMocks);
+vi.mock("@src/capture/screen", async () => (await import("../helpers/sessionMocks")).captureMocks);
+vi.mock("@src/recording", async () => (await import("../helpers/sessionMocks")).pipelineMocks);
 
 describe("recorder session active state", () => {
   let harness: ReturnType<typeof installSessionHarness>;

@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installSessionHarness } from "../helpers/sessionHarness";
 
-vi.mock("../../../../src/capture/screen", async () => (await import("../helpers/sessionMocks")).captureMocks);
-vi.mock("../../../../src/recording", async () => (await import("../helpers/sessionMocks")).pipelineMocks);
+vi.mock("@src/capture/screen", async () => (await import("../helpers/sessionMocks")).captureMocks);
+vi.mock("@src/recording", async () => (await import("../helpers/sessionMocks")).pipelineMocks);
 
 const MAX_DURATION_MS = 10 * 60 * 1000;
 

@@ -1,10 +1,10 @@
-import type { ScreenCapture } from "../../capture/screen";
-import { getScaledVideoSize, pickEncoderPlan } from "../../encoding";
-import { resolveRecorderSettings } from "../../settings";
-import { createElapsedStopwatch } from "../../clock";
-import type { ActiveRecording, RecorderOptions } from "../types";
-import { createRecordingOutput } from "./output/createRecordingOutput";
-import { createWebCodecsControls } from "./createWebCodecsControls";
+import type { ScreenCapture } from "@src/capture/screen";
+import { getScaledVideoSize, pickEncoderPlan } from "@src/encoding";
+import { resolveRecorderSettings } from "@src/settings";
+import { createElapsedStopwatch } from "@src/clock";
+import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
+import { createRecordingOutput } from "@src/recording/webcodecs/output/createRecordingOutput";
+import { createWebCodecsControls } from "@src/recording/webcodecs/createWebCodecsControls";
 
 type Mediabunny = typeof import("mediabunny");
 

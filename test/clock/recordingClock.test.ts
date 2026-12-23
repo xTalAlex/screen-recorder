@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createRecordingClock } from "../../src/clock";
+import { createRecordingClock } from "@src/clock";
 
 describe("recording clock", () => {
   beforeEach(() => {

@@ -1,5 +1,5 @@
-import { releaseCapture, type SessionState } from "../state";
-import { claimRecording, releaseClaim } from "./claim";
+import { releaseCapture, type SessionState } from "@src/session/lifecycle/state";
+import { claimRecording, releaseClaim } from "@src/session/lifecycle/end/claim";
 
 /** Cancels a failed recording and reports the error to the session callbacks. */
 export async function failSession(

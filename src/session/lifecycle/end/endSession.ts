@@ -1,5 +1,5 @@
-import { releaseCapture, type SessionState } from "../state";
-import { claimRecording, releaseClaim } from "./claim";
+import { releaseCapture, type SessionState } from "@src/session/lifecycle/state";
+import { claimRecording, releaseClaim } from "@src/session/lifecycle/end/claim";
 
 /** Ends the active recording, releasing capture and reporting the result. */
 export async function endSession(state: SessionState): Promise<void> {

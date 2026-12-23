@@ -5,7 +5,7 @@ import {
   DEFAULT_MAX_DURATION_MS,
   DEFAULT_SIZE_BUDGET_BYTES,
   resolveRecorderSettings,
-} from "../../src/settings";
+} from "@src/settings";
 
 describe("recorder settings", () => {
   it("resolves default settings", () => {

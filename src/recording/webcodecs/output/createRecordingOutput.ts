@@ -1,12 +1,12 @@
 import type { EncodedPacket } from "mediabunny";
 
-import type { ScreenCapture } from "../../../capture/screen";
-import type { EncoderPlan } from "../../../encoding";
-import { createSizeLimitNotifier, getAutoStopSizeBytes } from "../../sizeLimit";
-import { createEncoderErrorTracker } from "./encoderErrorTracker";
-import { createMediabunnyOutput } from "./createMediabunnyOutput";
-import { createRecordingSources } from "./sources";
-import type { RecordingOutput, RecordingOutputOptions } from "../types";
+import type { ScreenCapture } from "@src/capture/screen";
+import type { EncoderPlan } from "@src/encoding";
+import { createSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/sizeLimit";
+import { createEncoderErrorTracker } from "@src/recording/webcodecs/output/encoderErrorTracker";
+import { createMediabunnyOutput } from "@src/recording/webcodecs/output/createMediabunnyOutput";
+import { createRecordingSources } from "@src/recording/webcodecs/output/sources";
+import type { RecordingOutput, RecordingOutputOptions } from "@src/recording/webcodecs/types";
 
 type Mediabunny = typeof import("mediabunny");
 

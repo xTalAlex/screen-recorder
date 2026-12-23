@@ -1,4 +1,4 @@
-import type { RecorderSettings } from "../settings";
+import type { RecorderSettings } from "@src/settings";
 
 type Mediabunny = typeof import("mediabunny");
 

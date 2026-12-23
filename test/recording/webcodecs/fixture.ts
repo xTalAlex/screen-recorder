@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import type { ScreenCapture } from "../../../src/capture/screen";
+import type { ScreenCapture } from "@src/capture/screen";
 
 /** Mutable state shared with the fake mediabunny classes. */
 export const mediabunnyState = {

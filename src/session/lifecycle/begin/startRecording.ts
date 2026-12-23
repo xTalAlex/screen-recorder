@@ -1,15 +1,15 @@
-import { captureScreen } from "../../../capture/screen";
-import { startRecorder } from "../../../recording";
-import type { RecorderSettings } from "../../../settings";
-import type { RecorderStartOptions } from "../../types";
-import { endSession } from "../end/endSession";
-import { failSession } from "../end/failSession";
+import { captureScreen } from "@src/capture/screen";
+import { startRecorder } from "@src/recording";
+import type { RecorderSettings } from "@src/settings";
+import type { RecorderStartOptions } from "@src/session/types";
+import { endSession } from "@src/session/lifecycle/end/endSession";
+import { failSession } from "@src/session/lifecycle/end/failSession";
 import {
   applyMicrophoneMute,
   releaseCapture,
   type SessionState,
-} from "../state";
-import { buildCaptureOptions } from "./captureOptions";
+} from "@src/session/lifecycle/state";
+import { buildCaptureOptions } from "@src/session/lifecycle/begin/captureOptions";
 
 /** Captures the screen and starts a recorder if the session is still beginning. */
 export async function startRecording(

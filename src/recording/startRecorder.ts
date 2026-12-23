@@ -1,7 +1,7 @@
-import { createMediaRecorderRecording } from "./media-recorder/createMediaRecorderRecording";
-import type { ScreenCapture } from "../capture/screen";
-import type { ActiveRecording, RecorderOptions } from "./types";
-import { createWebCodecsRecording } from "./webcodecs/createWebCodecsRecording";
+import { createMediaRecorderRecording } from "@src/recording/media-recorder/createMediaRecorderRecording";
+import type { ScreenCapture } from "@src/capture/screen";
+import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
+import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
 
 /** Starts recording with WebCodecs when available, otherwise MediaRecorder. */
 export async function startRecorder(

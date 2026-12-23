@@ -1,4 +1,4 @@
-import type { ElapsedStopwatch } from "../../clock";
+import type { ElapsedStopwatch } from "@src/clock";
 
 /** Runtime objects required to control a MediaRecorder recording. */
 export interface MediaRecorderControlsDeps {

@@ -1,7 +1,7 @@
-import { requestMicrophone } from "../microphones";
-import { mixAudioTracks } from "../audio";
-import { requestScreen } from "./requestScreen";
-import type { CaptureOptions, ScreenCapture } from "./types";
+import { requestMicrophone } from "@src/capture/microphones";
+import { mixAudioTracks } from "@src/capture/audio";
+import { requestScreen } from "@src/capture/screen/requestScreen";
+import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
 
 /** Requests screen + microphone capture and mixes the available audio tracks. */
 export async function captureScreen(

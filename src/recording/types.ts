@@ -1,4 +1,4 @@
-import type { RecorderSettingsOverrides } from "../settings";
+import type { RecorderSettingsOverrides } from "@src/settings";
 
 /** Result of a completed screen recording. */
 export interface RecordingResult {

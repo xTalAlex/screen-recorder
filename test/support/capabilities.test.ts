@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { isRecordingSupported } from "../../src/support";
+import { isRecordingSupported } from "@src/support";
 
 function stubMediaRecorder(supported: boolean): void {
   const MediaRecorderStub = Object.assign(vi.fn(), {

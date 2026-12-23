@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createSizeLimitNotifier,
   getAutoStopSizeBytes,
-} from "../../src/recording/sizeLimit";
-import { resolveRecorderSettings } from "../../src/settings";
+} from "@src/recording/sizeLimit";
+import { resolveRecorderSettings } from "@src/settings";
 
 describe("recording size limit", () => {
   it("computes the auto-stop threshold from the size budget", () => {

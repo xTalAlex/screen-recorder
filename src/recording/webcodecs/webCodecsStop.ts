@@ -1,5 +1,5 @@
-import type { RecordingResult } from "../types";
-import type { WebCodecsControlDeps, WebCodecsControlState } from "./types";
+import type { RecordingResult } from "@src/recording/types";
+import type { WebCodecsControlDeps, WebCodecsControlState } from "@src/recording/webcodecs/types";
 
 /** Closes the video and optional audio sources of a recording. */
 export function closeRecordingSources(deps: WebCodecsControlDeps): void {

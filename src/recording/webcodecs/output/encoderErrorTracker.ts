@@ -1,4 +1,4 @@
-import type { RecorderOptions } from "../../types";
+import type { RecorderOptions } from "@src/recording/types";
 
 /** Captures the first asynchronous encoder error and forwards it once. */
 export function createEncoderErrorTracker(options: RecorderOptions): {

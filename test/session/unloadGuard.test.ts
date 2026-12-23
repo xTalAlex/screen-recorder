@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createUnloadGuard,
   type UnloadGuard,
-} from "../../src/session/unloadGuard";
+} from "@src/session/unloadGuard";
 
 describe("createUnloadGuard", () => {
   const guards: UnloadGuard[] = [];

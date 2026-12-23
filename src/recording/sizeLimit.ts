@@ -1,4 +1,4 @@
-import { AUTO_STOP_SIZE_RATIO, type RecorderSettings } from "../settings";
+import { AUTO_STOP_SIZE_RATIO, type RecorderSettings } from "@src/settings";
 
 /** Computes the encoded byte threshold that triggers an automatic stop. */
 export function getAutoStopSizeBytes(settings: RecorderSettings): number {

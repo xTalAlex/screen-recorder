@@ -1,18 +1,18 @@
-export { isRecordingSupported } from "./support";
-export type { CaptureOptions, ScreenCapture } from "./capture/screen";
-export { listMicrophones } from "./capture/microphones";
-export type { ListMicrophonesOptions, MicrophoneDevice } from "./capture/microphones";
+export { isRecordingSupported } from "@src/support";
+export type { CaptureOptions, ScreenCapture } from "@src/capture/screen";
+export { listMicrophones } from "@src/capture/microphones";
+export type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones";
 export type {
   ActiveRecording,
   RecorderOptions,
   RecordingResult,
-} from "./recording";
-export { createRecorderSession } from "./session";
+} from "@src/recording";
+export { createRecorderSession } from "@src/session";
 export type {
   RecorderSession,
   RecorderSessionOptions,
   RecorderStartOptions,
-} from "./session";
+} from "@src/session";
 export {
   AUTO_STOP_SIZE_RATIO,
   DEFAULT_AUDIO_BITRATE_BPS,
@@ -25,5 +25,5 @@ export {
   DEFAULT_SIZE_BUDGET_BYTES,
   DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS,
   resolveRecorderSettings,
-} from "./settings";
-export type { RecorderSettings, RecorderSettingsOverrides } from "./settings";
+} from "@src/settings";
+export type { RecorderSettings, RecorderSettingsOverrides } from "@src/settings";

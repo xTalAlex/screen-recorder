@@ -1,5 +1,5 @@
-import { DEFAULT_RECORDER_SETTINGS } from "./defaults";
-import type { RecorderSettings, RecorderSettingsOverrides } from "./types";
+import { DEFAULT_RECORDER_SETTINGS } from "@src/settings/defaults";
+import type { RecorderSettings, RecorderSettingsOverrides } from "@src/settings/types";
 
 function assertMinimum(name: string, value: number, minimum: number): void {
   if (!Number.isFinite(value) || value < minimum) {

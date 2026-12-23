@@ -1,6 +1,6 @@
 import type { BufferTarget, Output } from "mediabunny";
 
-import type { EncoderPlan } from "../../../encoding";
+import type { EncoderPlan } from "@src/encoding";
 
 type Mediabunny = typeof import("mediabunny");
 
