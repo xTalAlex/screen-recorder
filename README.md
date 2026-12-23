@@ -137,7 +137,7 @@ npm run build
 
 The package is ESM-only, built with [tsdown](https://tsdown.dev), and ships TypeScript declarations. `mediabunny` stays an external dependency and is only imported dynamically when a WebCodecs recording starts.
 
-Releases are published from CI when a `v*` tag is pushed (requires the `NPM_TOKEN` repository secret, or configure npm Trusted Publishing for this repository and remove the token env). The first manual publish can be done with `npm publish --access public`.
+Releases are published from CI when a `v*` tag is pushed, using npm Trusted Publishing (OIDC) with no npm token secret. Configure the package's Trusted Publisher on npmjs.com for GitHub owner `xTalAlex`, repository `screen-recorder`, and workflow `publish.yml`; the first manual publish can be done with `npm login && npm publish --access public`.
 
 ## License
 
