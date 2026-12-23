@@ -4,7 +4,11 @@
   "version": "0.1.0",
   "description": "Browser screen and audio recorder with WebCodecs (mediabunny) encoding, MediaRecorder fallback, microphone selection, pause/resume and configurable limits.",
   "license": "MIT",
-  "author": "Alessandro Talamona",
+  "author": {
+    "name": "Alessandro Talamona",
+    "email": "info@talale.it",
+    "url": "https://talale.it"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xTalAlex/screen-recorder.git"
