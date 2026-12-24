@@ -1,25 +1,29 @@
 # @talale/screen-recorder
 
-Browser screen and audio recorder with WebCodecs encoding, MediaRecorder fallback and pause/resume.
+[![CI](https://github.com/xTalAlex/screen-recorder/actions/workflows/ci.yml/badge.svg)](https://github.com/xTalAlex/screen-recorder/actions/workflows/ci.yml)
 
-## Features
+**Headless screen recorder for the web** — capture screen and audio in the browser with your own UI.
 
-- Captures screen video plus system and microphone audio via `getDisplayMedia` / `getUserMedia`.
-- Mixes multiple audio tracks with a Web `AudioContext`.
-- Encodes with WebCodecs through [mediabunny](https://mediabunny.dev) (VP9/VP8 + Opus in WebM, AVC + AAC in MP4), loaded lazily only while recording.
-- Falls back to `MediaRecorder` when WebCodecs is unavailable.
-- Microphone selection and runtime mute, optional strict microphone mode, pause/resume, elapsed timer, maximum duration and output size limits.
-- Validated settings, explicit session lifecycle states and framework-agnostic core with no UI dependencies.
-- Structured `RecorderError` objects with stable codes across public APIs.
-- Safe to import during SSR (browser APIs are only touched at runtime).
+A small, framework-agnostic library that records the screen and audio, mixes the available tracks and returns a ready-to-use `Blob`. It ships no UI: you build the interface, the library handles capture, encoding and the recording lifecycle.
 
-The package only records and encodes; UI, preview, upload and storage stay in the consuming application. Recordings are accumulated in memory as a `Blob` before `onStopped`, so keep `sizeBudgetBytes` and `maxDurationMs` bounded for the target devices.
+## Why this package
+
+- **Screen + audio capture** — records screen video and mixes system audio and microphone input into a single output.
+- **WebCodecs encoding** — encodes with [mediabunny](https://mediabunny.dev) (VP9/VP8 + Opus in WebM, AVC + AAC in MP4) and falls back to `MediaRecorder` automatically.
+- **Microphone control** — choose an input device, mute/unmute at runtime and optionally require microphone capture.
+- **Recording controls** — pause/resume, elapsed timer, automatic stop on maximum duration and output size budget.
+- **Sensible defaults** — tuned for reasonable recording length and quality; frame rate, resolution, bitrates, keyframes and limits are all configurable.
+- **Headless by design** — no UI dependencies and no framework lock-in. Preview, upload and storage stay in your application.
+- **Structured errors** — every public API reports the same `RecorderError` shape with stable error codes.
+- **SSR-safe** — browser APIs are only touched at runtime, so importing during server rendering is safe.
 
 ## Installation
 
 ```bash
 npm install @talale/screen-recorder
 ```
+
+Works with any package manager (`pnpm add`, `yarn add`, `bun add`). The package is ESM-only and ships TypeScript declarations.
 
 ## Usage
 
@@ -28,59 +32,86 @@ import {
   createRecorderSession,
   isRecordingSupported,
   listMicrophones,
+  type RecorderError,
 } from "@talale/screen-recorder";
 
+if (!isRecordingSupported()) {
+  throw new Error("Screen recording is not supported in this browser");
+}
+
 const microphones = await listMicrophones();
-const supported = isRecordingSupported();
 
 const session = createRecorderSession({
   maxDurationMs: 10 * 60 * 1000,
   sizeBudgetBytes: 50 * 1024 * 1024,
-  onElapsed: (ms) => console.log(ms),
+  onElapsed: (ms) => console.log(`${Math.floor(ms / 1000)}s`),
   onStopped: (result) => {
     // result: { blob, mimeType, durationMs }
     console.log(result.mimeType, result.durationMs, result.blob.size);
   },
-  onError: (error) => console.error(error.code, error.message, error.cause),
+  onError: (error: RecorderError) => {
+    console.error(error.code, error.message, error.cause);
+  },
 });
 
-await session.start({
-  microphoneDeviceId: microphones[0]?.deviceId,
-  microphoneMuted: false,
-});
+try {
+  const started = await session.start({
+    microphoneDeviceId: microphones[0]?.deviceId,
+    microphoneMuted: false,
+  });
 
-session.pause();
-session.resume();
-session.setMicrophoneMuted(true);
-await session.stop();
-session.dispose();
+  if (started) {
+    session.pause();
+    session.resume();
+    session.setMicrophoneMuted(true);
+    await session.stop();
+  }
+} finally {
+  session.dispose();
+}
 ```
 
-`session.start()` resolves to `true` when capture started and `false` when the user cancelled the share picker or the pending start was stopped/disposed before it completed. A session is a state machine: calling `start()` while starting, recording, paused, stopping or after `dispose()` rejects with a `RecorderError`; real capture/starting failures reject with a `RecorderError`; `stop()` during permission prompts cancels the pending start; `dispose()` is permanent and cancels any pending or active recording while releasing all capture tracks. After a normal `stop()`, the session returns to idle and can be started again. `session.getStatus()` returns the current session status (`idle`, `beginning`, `recording`, `paused`, `ending`, `disposed`), and the optional `onStateChange(status)` callback is invoked whenever it changes.
+### What happens
 
-Errors reported by the session callbacks (`onError`, `onMicrophoneError`) and `start()` rejections use the plain `RecorderError` shape `{ code, message, cause? }`: `code` is one of `unsupported`, `permission-denied`, `cancelled` or `recording-failed`, and the original browser error is preserved in `cause`. User cancellation remains a `false` result, not an error. The same normalization is applied by `listMicrophones()` on rejection. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)` for consumers that need to reuse or customize the mapping.
+1. `start()` asks the browser for screen capture and, if available, a microphone track.
+2. Audio tracks from the screen and microphone are mixed with the Web Audio API when needed.
+3. Video and audio are encoded with WebCodecs through `mediabunny`, falling back to `MediaRecorder`.
+4. `stop()` finalizes the recording and delivers `{ blob, mimeType, durationMs }` to `onStopped`.
+5. `dispose()` releases capture tracks and listeners and cancels any pending or active recording.
 
-`session.start(options?)` accepts:
+Recordings are accumulated in memory as a `Blob` before `onStopped`, so keep `sizeBudgetBytes` and `maxDurationMs` bounded for the target devices.
 
-| Option               | Description                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `microphoneDeviceId` | Select a specific microphone input.                                                           |
-| `microphoneMuted`    | Start with the microphone track muted.                                                        |
-| `requireMicrophone`  | Fail `start()` if microphone capture fails instead of continuing without it.                  |
-| `onMicrophoneError`  | Called with a `RecorderError` when optional microphone capture fails and recording continues. |
+### Session lifecycle
+
+- `start()` moves the session through `beginning` to `recording`.
+  - Resolves to `true` when capture starts.
+  - Resolves to `false` when the user cancels the share picker or the pending start is stopped/disposed.
+  - Rejects with a `RecorderError` if capture fails or the session is not idle (for example, already recording or disposed).
+- `pause()` / `resume()` toggle between `recording` and `paused`.
+- `stop()` (or an automatic limit / ended screen track) moves through `ending` and reports the result via `onStopped` or failure via `onError`. After a normal stop, the session returns to `idle` and can be started again.
+- `stop()` during permission prompts cancels the pending start.
+- `dispose()` is permanent: it cancels any pending or active recording, releases all capture tracks and moves the session to `disposed`.
+- `getStatus()` returns the current status: `idle`, `beginning`, `recording`, `paused`, `ending` or `disposed`.
 
 ## API
 
 ### `createRecorderSession(options)`
 
-Creates a recorder session. Besides the callbacks below, all `RecorderSettings` fields can be passed as options; invalid numeric values (non-finite, zero/negative, or video dimensions below 2) throw a `RangeError`.
+Creates a recorder session. Callbacks are required unless marked optional; all numeric settings are optional and fall back to the defaults below. Invalid numeric values (non-finite, zero/negative, or video dimensions below 2) throw a `RangeError`.
+
+#### Callbacks
+
+| Option          | Required | Description                                                               |
+| --------------- | -------- | ------------------------------------------------------------------------- |
+| `onElapsed`     | yes      | Called every 200 ms with elapsed recording time, excluding pauses.        |
+| `onStopped`     | yes      | Called with the recording result when `stop()` completes.                 |
+| `onError`       | yes      | Called with a `RecorderError` when recording, encoding or stopping fails. |
+| `onStateChange` | no       | Called with the new status whenever the session lifecycle changes.        |
+
+#### Recording settings
 
 | Option                         | Default    | Description                                                                                                                                                                   |
 | ------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onElapsed`                    | —          | Called every 200 ms with elapsed recording time, excluding pauses (required).                                                                                                 |
-| `onStateChange`                | —          | Called when the session status changes; optional.                                                                                                                             |
-| `onStopped`                    | —          | Called with the recording result when `stop()` completes (required).                                                                                                          |
-| `onError`                      | —          | Called with a `RecorderError` when recording or encoding fails (required).                                                                                                    |
 | `maxDurationMs`                | 10 minutes | Maximum recording duration; recording stops automatically.                                                                                                                    |
 | `sizeBudgetBytes`              | 50 MB      | Output size budget; recording stops at 90% using actual encoded bytes. The fallback checks bytes per data chunk, so its limit may be approximate by up to one chunk interval. |
 | `frameRateFps`                 | 15         | Capture frame rate.                                                                                                                                                           |
@@ -90,7 +121,46 @@ Creates a recorder session. Besides the callbacks below, all `RecorderSettings` 
 | `fallbackVideoBitrateBps`      | 600000     | Video bitrate used by the `MediaRecorder` fallback.                                                                                                                           |
 | `videoKeyframeIntervalSeconds` | 5          | Forced keyframe interval for WebCodecs encoding.                                                                                                                              |
 
-The returned session exposes `start(options?)`, `stop()`, `pause()`, `resume()`, `setMicrophoneMuted(muted)`, `getStatus()` and `dispose()`.
+#### `start(options?)`
+
+| Option               | Description                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `microphoneDeviceId` | Select a specific microphone input.                                                           |
+| `microphoneMuted`    | Start with the microphone track muted.                                                        |
+| `requireMicrophone`  | Fail `start()` if microphone capture fails instead of continuing without it.                  |
+| `onMicrophoneError`  | Called with a `RecorderError` when optional microphone capture fails and recording continues. |
+
+#### Returned session
+
+| Method                      | Description                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `start(options?)`           | Requests capture and starts recording; resolves to `true`/`false` or rejects with `RecorderError`.    |
+| `stop()`                    | Stops recording and emits the result via `onStopped`; stop failures are reported via `onError`.       |
+| `pause()` / `resume()`      | Pauses or resumes an active recording and its elapsed clock.                                          |
+| `setMicrophoneMuted(muted)` | Mutes or unmutes the microphone track at runtime.                                                     |
+| `getStatus()`               | Returns the current session status: `idle`, `beginning`, `recording`, `paused`, `ending`, `disposed`. |
+| `dispose()`                 | Permanently cancels recording, releases capture tracks and unload guard.                              |
+
+### Errors
+
+Errors reported by session callbacks (`onError`, `onMicrophoneError`), `start()` rejections and `listMicrophones()` rejections all use the same plain shape:
+
+```ts
+interface RecorderError {
+  code: "unsupported" | "permission-denied" | "cancelled" | "recording-failed";
+  message: string;
+  cause?: unknown;
+}
+```
+
+| Code                | Meaning                                                     |
+| ------------------- | ----------------------------------------------------------- |
+| `unsupported`       | Screen capture or encoding is not supported by the browser. |
+| `permission-denied` | Permission was denied or blocked by browser security rules. |
+| `cancelled`         | The operation was aborted.                                  |
+| `recording-failed`  | Capture, encoding or stopping failed for another reason.    |
+
+`cause` preserves the original browser error. User cancellation of the share picker remains a `false` result from `start()`, not an error. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)`.
 
 ### `isRecordingSupported()`
 
@@ -98,11 +168,12 @@ Returns whether the current browser is in a secure context, exposes `getDisplayM
 
 ### `listMicrophones(options?)`
 
-Lists available audio input devices. Requests microphone permission when labels are hidden. Pass `defaultLabelPrefix` to customize unlabeled device names (default: `"Microphone"`).
+Lists available audio input devices. Requests microphone permission when labels are hidden. Pass `defaultLabelPrefix` to customize unlabeled device names (default: `"Microphone"`). Rejects with a `RecorderError` if device enumeration fails.
 
 ### Exported defaults and types
 
-Settings defaults are exported as individual constants (`DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, ...), `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO` and `resolveRecorderSettings(overrides)`. TypeScript types include `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice` and `ListMicrophonesOptions`.
+- **Defaults and helpers**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings(overrides)`.
+- **Types**: `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `CaptureOptions`, `ScreenCapture`.
 
 ## Browser support
 
