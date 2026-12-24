@@ -6,6 +6,7 @@ import type { RecordingResult } from "@src/recording/types";
 /** Mutable internal state owned by a recorder controller. */
 export interface ControllerState {
   status: RecorderControllerStatus;
+  recordingSupported: boolean | null;
   elapsedMs: number;
   result: RecordingResult | null;
   error: RecorderError | null;
@@ -15,6 +16,7 @@ export interface ControllerState {
 export function createControllerState(): ControllerState {
   return {
     status: "idle",
+    recordingSupported: null,
     elapsedMs: 0,
     result: null,
     error: null,
@@ -25,6 +27,7 @@ export function createControllerState(): ControllerState {
 export function createControllerSnapshot(state: ControllerState): RecorderSnapshot {
   return {
     status: state.status,
+    recordingSupported: state.recordingSupported,
     elapsedMs: state.elapsedMs,
     result: state.result,
     error: state.error,

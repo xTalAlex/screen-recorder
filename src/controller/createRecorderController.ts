@@ -1,5 +1,6 @@
 import { createSessionCallbacks } from "@src/controller/callbacks";
 import { createRecordingControls } from "@src/controller/actions/recordingActions";
+import { createSettingsControls } from "@src/controller/actions/settingsActions";
 import { createControllerState, createControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderController, RecorderControllerOptions } from "@src/controller/types";
@@ -15,6 +16,7 @@ export function createRecorderController(
     ...createSessionCallbacks(store),
   });
   const recording = createRecordingControls(store, session);
+  const settingsControls = createSettingsControls(store);
 
   function dispose(): void {
     if (!isControllerDisposed(store.state)) {
@@ -31,6 +33,7 @@ export function createRecorderController(
   return {
     getSnapshot: () => store.getSnapshot(),
     subscribe: (listener) => store.subscribe(listener),
+    checkBrowserSupport: () => settingsControls.checkBrowserSupport(),
     start: () => recording.start(),
     stop: () => recording.stop(),
     pause: () => recording.pause(),

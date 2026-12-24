@@ -108,9 +108,10 @@ const recorder = createRecorderController({
 
 const unsubscribe = recorder.subscribe(() => {
   const snapshot = recorder.getSnapshot();
-  console.log(snapshot.status, snapshot.elapsedMs);
+  console.log(snapshot.status, snapshot.recordingSupported, snapshot.elapsedMs);
 });
 
+recorder.checkBrowserSupport();
 await recorder.start();
 recorder.togglePause();
 await recorder.stop();
@@ -119,9 +120,9 @@ unsubscribe();
 recorder.dispose();
 ```
 
-`getSnapshot()` returns the current snapshot with `status` (`idle`, `requesting`, `recording`, `paused`, `stopping`, `stopped`, `error`, `disposed`), `elapsedMs`, `result` and `error` (`RecorderError | null`). Snapshots are stable between changes, and `subscribe(listener)` returns an unsubscribe function — compatible with vanilla JS, React (`useSyncExternalStore`), Vue, Alpine and others.
+`getSnapshot()` returns the current snapshot with `status` (`idle`, `requesting`, `recording`, `paused`, `stopping`, `stopped`, `error`, `disposed`), `recordingSupported` (`null` until `checkBrowserSupport()` is called), `elapsedMs`, `result` and `error` (`RecorderError | null`). Snapshots are stable between changes, and `subscribe(listener)` returns an unsubscribe function — compatible with vanilla JS, React (`useSyncExternalStore`), Vue, Alpine and others.
 
-`start()` resolves to `true` when capture starts and `false` on user cancellation; a real failure updates the snapshot to `error` and rejects with the same `RecorderError`. `discard()` only clears completed (`stopped` or `error`) results. `dispose()` moves the controller to `disposed` and clears listeners. The controller exposes `getSnapshot()`, `subscribe(listener)`, `start()`, `stop()`, `pause()`, `resume()`, `togglePause()`, `discard()` and `dispose()`. Browser APIs are only touched when methods are called, so creating a controller during SSR is safe.
+`start()` resolves to `true` when capture starts and `false` on user cancellation; a real failure updates the snapshot to `error` and rejects with the same `RecorderError`. `checkBrowserSupport()` updates `recordingSupported` and notifies subscribers only when the value changes. `discard()` only clears completed (`stopped` or `error`) results. `dispose()` moves the controller to `disposed` and clears listeners. The controller exposes `getSnapshot()`, `subscribe(listener)`, `checkBrowserSupport()`, `start()`, `stop()`, `pause()`, `resume()`, `togglePause()`, `discard()` and `dispose()`. Browser APIs are only touched when methods are called, so creating a controller during SSR is safe.
 
 ## API
 
@@ -175,16 +176,17 @@ Creates a recorder session. Callbacks are required unless marked optional; all n
 
 Creates an observable controller around a recorder session. Accepts all `RecorderSettings` overrides and returns:
 
-| Method                 | Description                                                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `getSnapshot()`        | Returns the current immutable snapshot; the reference is stable until the next change.                                            |
-| `subscribe(listener)`  | Registers a change listener and returns an unsubscribe function.                                                                  |
-| `start()`              | Requests capture and starts recording; resolves to `true`/`false` or rejects with the same `RecorderError` shown in the snapshot. |
-| `stop()`               | Stops the active recording; stop failures are reported in the snapshot error.                                                     |
-| `pause()` / `resume()` | Pauses or resumes an active recording.                                                                                            |
-| `togglePause()`        | Pauses a recording or resumes a paused one.                                                                                       |
-| `discard()`            | Clears a completed (`stopped` or `error`) result and returns to `idle`.                                                           |
-| `dispose()`            | Permanently cancels recording, clears listeners and moves to `disposed`.                                                          |
+| Method                  | Description                                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `getSnapshot()`         | Returns the current immutable snapshot; the reference is stable until the next change.                                            |
+| `subscribe(listener)`   | Registers a change listener and returns an unsubscribe function.                                                                  |
+| `checkBrowserSupport()` | Checks browser support, updates `recordingSupported` and notifies only when the value changes.                                    |
+| `start()`               | Requests capture and starts recording; resolves to `true`/`false` or rejects with the same `RecorderError` shown in the snapshot. |
+| `stop()`                | Stops the active recording; stop failures are reported in the snapshot error.                                                     |
+| `pause()` / `resume()`  | Pauses or resumes an active recording.                                                                                            |
+| `togglePause()`         | Pauses a recording or resumes a paused one.                                                                                       |
+| `discard()`             | Clears a completed (`stopped` or `error`) result and returns to `idle`.                                                           |
+| `dispose()`             | Permanently cancels recording, clears listeners and moves to `disposed`.                                                          |
 
 ### Errors
 

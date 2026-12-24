@@ -8,6 +8,7 @@ export type { RecorderControllerStatus } from "@src/controller/status";
 /** Immutable snapshot of the controller state. */
 export interface RecorderSnapshot {
   status: RecorderControllerStatus;
+  recordingSupported: boolean | null;
   elapsedMs: number;
   result: RecordingResult | null;
   error: RecorderError | null;
@@ -20,6 +21,7 @@ export interface RecorderControllerOptions extends RecorderSettingsOverrides {}
 export interface RecorderController {
   getSnapshot(): RecorderSnapshot;
   subscribe(listener: () => void): () => void;
+  checkBrowserSupport(): boolean | null;
   start(): Promise<boolean>;
   stop(): Promise<void>;
   pause(): void;

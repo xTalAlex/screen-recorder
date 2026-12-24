@@ -30,6 +30,7 @@ describe("createRecorderController", () => {
 
     expect(initial).toMatchObject({
       status: "idle",
+      recordingSupported: null,
       elapsedMs: 0,
       result: null,
       error: null,
