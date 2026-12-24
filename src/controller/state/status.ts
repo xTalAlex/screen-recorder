@@ -1,5 +1,5 @@
 import type { RecorderControllerStatus } from "@src/controller/types";
-import type { SessionStatus } from "@src/session/types";
+import type { SessionStatus } from "@src/session/status";
 
 /** Maps a session status into the controller lifecycle, preserving terminal outcomes. */
 export function mapSessionStatus(

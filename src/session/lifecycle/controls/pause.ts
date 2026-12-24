@@ -1,11 +1,12 @@
-import { setSessionStatus, type SessionState } from "@src/session/lifecycle/state";
+import { transitionSessionStatus } from "@src/session/status";
+import type { SessionState } from "@src/session/lifecycle/state";
 
 /** Pauses an active recording and its elapsed clock. */
 export function pauseSession(state: SessionState): void {
   if (state.status === "recording" && state.recording !== null) {
     state.clock.pause();
     state.recording.pause();
-    setSessionStatus(state, "paused");
+    transitionSessionStatus(state, "paused");
   }
 }
 
@@ -14,6 +15,6 @@ export function resumeSession(state: SessionState): void {
   if (state.status === "paused" && state.recording !== null) {
     state.clock.resume();
     state.recording.resume();
-    setSessionStatus(state, "recording");
+    transitionSessionStatus(state, "recording");
   }
 }

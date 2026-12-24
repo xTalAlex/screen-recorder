@@ -1,9 +1,9 @@
 import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording";
 import type { RecorderSettingsOverrides } from "@src/settings";
+import type { SessionStatus } from "@src/session/status";
 
-/** Lifecycle status of a recorder session. */
-export type SessionStatus = "idle" | "beginning" | "recording" | "paused" | "ending" | "disposed";
+export type { SessionStatus } from "@src/session/status";
 
 /** Options passed when starting a recording session. */
 export interface RecorderStartOptions {

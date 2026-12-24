@@ -1,9 +1,5 @@
-import {
-  getSessionStatus,
-  releaseCapture,
-  setSessionStatus,
-  type SessionState,
-} from "@src/session/lifecycle/state";
+import { getSessionStatus, transitionSessionStatus } from "@src/session/status";
+import { releaseCapture, type SessionState } from "@src/session/lifecycle/state";
 
 /** Permanently disposes the session, cancelling recording and capture. */
 export function disposeSession(state: SessionState): void {
@@ -13,6 +9,6 @@ export function disposeSession(state: SessionState): void {
     void state.recording?.cancel().catch(() => {});
     state.recording = null;
     releaseCapture(state);
-    setSessionStatus(state, "disposed");
+    transitionSessionStatus(state, "disposed");
   }
 }

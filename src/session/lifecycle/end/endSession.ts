@@ -1,16 +1,12 @@
 import { toRecorderError } from "@src/errors";
-import {
-  getSessionStatus,
-  releaseCapture,
-  setSessionStatus,
-  type SessionState,
-} from "@src/session/lifecycle/state";
+import { getSessionStatus, transitionSessionStatus } from "@src/session/status";
+import { releaseCapture, type SessionState } from "@src/session/lifecycle/state";
 import { claimRecording, releaseClaim } from "@src/session/lifecycle/end/claim";
 
 /** Ends the active recording, releasing capture and reporting the result. */
 export async function endSession(state: SessionState): Promise<void> {
   if (state.status === "beginning") {
-    setSessionStatus(state, "idle");
+    transitionSessionStatus(state, "idle");
   } else {
     const recording = claimRecording(state);
     if (recording !== null) {

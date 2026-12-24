@@ -2,12 +2,8 @@ import { isCaptureCancelled } from "@src/capture/screen";
 import { toRecorderError } from "@src/errors";
 import type { RecorderSettings } from "@src/settings";
 import type { RecorderStartOptions } from "@src/session/types";
-import {
-  getSessionStatus,
-  releaseCapture,
-  setSessionStatus,
-  type SessionState,
-} from "@src/session/lifecycle/state";
+import { getSessionStatus, transitionSessionStatus } from "@src/session/status";
+import { releaseCapture, type SessionState } from "@src/session/lifecycle/state";
 import { startRecording } from "@src/session/lifecycle/begin/startRecording";
 
 /** Captures the screen and starts the best available recorder. */
@@ -22,7 +18,7 @@ export async function beginSession(
   if (state.status !== "idle") {
     throw toRecorderError(new Error("Recorder session is already active"));
   }
-  setSessionStatus(state, "beginning");
+  transitionSessionStatus(state, "beginning");
   let started = false;
   if (getSessionStatus(state) === "beginning") {
     try {
@@ -31,7 +27,7 @@ export async function beginSession(
       const cancelling = getSessionStatus(state) !== "beginning";
       releaseCapture(state);
       state.recording = null;
-      if (!cancelling) setSessionStatus(state, "idle");
+      if (!cancelling) transitionSessionStatus(state, "idle");
       if (!cancelling && !isCaptureCancelled(error)) {
         throw toRecorderError(error);
       }

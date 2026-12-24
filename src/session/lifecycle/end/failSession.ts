@@ -1,17 +1,13 @@
 import { toRecorderError } from "@src/errors";
-import {
-  getSessionStatus,
-  releaseCapture,
-  setSessionStatus,
-  type SessionState,
-} from "@src/session/lifecycle/state";
+import { getSessionStatus, transitionSessionStatus } from "@src/session/status";
+import { releaseCapture, type SessionState } from "@src/session/lifecycle/state";
 import { claimRecording, releaseClaim } from "@src/session/lifecycle/end/claim";
 
 /** Cancels a failed recording and reports the error to the session callbacks. */
 export async function failSession(state: SessionState, error: unknown): Promise<void> {
   const recorderError = toRecorderError(error);
   if (state.status === "beginning") {
-    setSessionStatus(state, "idle");
+    transitionSessionStatus(state, "idle");
     state.onError(recorderError);
   } else {
     const recording = claimRecording(state);
