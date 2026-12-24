@@ -1,7 +1,7 @@
 {
   "name": "@talale/screen-recorder",
   "type": "module",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Browser screen and audio recorder with WebCodecs (mediabunny) encoding, MediaRecorder fallback, microphone selection, pause/resume and configurable limits.",
   "license": "MIT",
   "author": {
