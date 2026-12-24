@@ -120,9 +120,11 @@ unsubscribe();
 recorder.dispose();
 ```
 
-`getSnapshot()` returns the current snapshot with `status` (`idle`, `requesting`, `recording`, `paused`, `stopping`, `stopped`, `error`, `disposed`), `recordingSupported` (`null` until `checkBrowserSupport()` is called), `elapsedMs`, `result` and `error` (`RecorderError | null`). Snapshots are stable between changes, and `subscribe(listener)` returns an unsubscribe function — compatible with vanilla JS, React (`useSyncExternalStore`), Vue, Alpine and others.
+Controller options extend `RecorderSettingsOverrides` and accept `defaultMicrophoneLabelPrefix` and `listMicrophones` (custom loader, default `listMicrophones`).
 
-`start()` resolves to `true` when capture starts and `false` on user cancellation; a real failure updates the snapshot to `error` and rejects with the same `RecorderError`. `checkBrowserSupport()` updates `recordingSupported` and notifies subscribers only when the value changes. `discard()` only clears completed (`stopped` or `error`) results. `dispose()` moves the controller to `disposed` and clears listeners. The controller exposes `getSnapshot()`, `subscribe(listener)`, `checkBrowserSupport()`, `start()`, `stop()`, `pause()`, `resume()`, `togglePause()`, `discard()` and `dispose()`. Browser APIs are only touched when methods are called, so creating a controller during SSR is safe.
+`getSnapshot()` returns the current snapshot with `status` (`idle`, `requesting`, `recording`, `paused`, `stopping`, `stopped`, `error`, `disposed`), `recordingSupported` (`null` until `checkBrowserSupport()` is called), `elapsedMs`, `microphones`, `microphonesLoading`, `microphonesError`, `result` and `error` (`RecorderError | null`). Snapshots are stable between changes, and `subscribe(listener)` returns an unsubscribe function — compatible with vanilla JS, React (`useSyncExternalStore`), Vue, Alpine and others.
+
+`start()` resolves to `true` when capture starts and `false` on user cancellation; a real failure updates the snapshot to `error` and rejects with the same `RecorderError`. `checkBrowserSupport()` updates `recordingSupported` and notifies subscribers only when the value changes. `loadMicrophones()` updates `microphones` / `microphonesLoading`, records failures in `microphonesError` and rejects with the same `RecorderError` without clearing the previous list; stale concurrent responses and responses after `dispose()` are ignored. `discard()` only clears completed (`stopped` or `error`) results. `dispose()` moves the controller to `disposed` and clears listeners. The controller exposes `getSnapshot()`, `subscribe(listener)`, `checkBrowserSupport()`, `loadMicrophones()`, `start()`, `stop()`, `pause()`, `resume()`, `togglePause()`, `discard()` and `dispose()`. Browser APIs are only touched when methods are called, so creating a controller during SSR is safe.
 
 ## API
 
@@ -174,13 +176,14 @@ Creates a recorder session. Callbacks are required unless marked optional; all n
 
 ### `createRecorderController(options)`
 
-Creates an observable controller around a recorder session. Accepts all `RecorderSettings` overrides and returns:
+Creates an observable controller around a recorder session. Accepts all `RecorderSettings` overrides plus `defaultMicrophoneLabelPrefix` and `listMicrophones`, and returns:
 
 | Method                  | Description                                                                                                                       |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `getSnapshot()`         | Returns the current immutable snapshot; the reference is stable until the next change.                                            |
 | `subscribe(listener)`   | Registers a change listener and returns an unsubscribe function.                                                                  |
 | `checkBrowserSupport()` | Checks browser support, updates `recordingSupported` and notifies only when the value changes.                                    |
+| `loadMicrophones()`     | Loads audio inputs into `microphones`; failures are stored in `microphonesError` and reject with `RecorderError`.                 |
 | `start()`               | Requests capture and starts recording; resolves to `true`/`false` or rejects with the same `RecorderError` shown in the snapshot. |
 | `stop()`                | Stops the active recording; stop failures are reported in the snapshot error.                                                     |
 | `pause()` / `resume()`  | Pauses or resumes an active recording.                                                                                            |

@@ -1,5 +1,6 @@
 export { createRecorderController } from "@src/controller/createRecorderController";
 export type {
+  MicrophoneLister,
   RecorderController,
   RecorderControllerOptions,
   RecorderControllerStatus,

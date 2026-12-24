@@ -10,13 +10,17 @@ import { createRecorderSession } from "@src/session/createRecorderSession";
 export function createRecorderController(
   options: RecorderControllerOptions = {},
 ): RecorderController {
+  const { defaultMicrophoneLabelPrefix, listMicrophones, ...settings } = options;
   const store = createControllerStore(createControllerState());
   const session = createRecorderSession({
-    ...options,
+    ...settings,
     ...createSessionCallbacks(store),
   });
   const recording = createRecordingControls(store, session);
-  const settingsControls = createSettingsControls(store);
+  const settingsControls = createSettingsControls(store, {
+    defaultMicrophoneLabelPrefix,
+    listMicrophones,
+  });
 
   function dispose(): void {
     if (!isControllerDisposed(store.state)) {
@@ -24,6 +28,8 @@ export function createRecorderController(
       transitionControllerStatus(store.state, "disposed");
       session.dispose();
       store.state.elapsedMs = 0;
+      store.state.microphonesLoading = false;
+      store.state.microphonesError = null;
       store.state.result = null;
       store.state.error = null;
       store.emit();
@@ -34,6 +40,7 @@ export function createRecorderController(
     getSnapshot: () => store.getSnapshot(),
     subscribe: (listener) => store.subscribe(listener),
     checkBrowserSupport: () => settingsControls.checkBrowserSupport(),
+    loadMicrophones: () => settingsControls.loadMicrophones(),
     start: () => recording.start(),
     stop: () => recording.stop(),
     pause: () => recording.pause(),

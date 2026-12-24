@@ -32,6 +32,9 @@ describe("createRecorderController", () => {
       status: "idle",
       recordingSupported: null,
       elapsedMs: 0,
+      microphones: [],
+      microphonesLoading: false,
+      microphonesError: null,
       result: null,
       error: null,
     });

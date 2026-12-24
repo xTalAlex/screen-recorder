@@ -1,3 +1,4 @@
+import type { MicrophoneDevice } from "@src/capture/microphones/types";
 import type { RecorderControllerStatus } from "@src/controller/status";
 import type { RecorderSnapshot } from "@src/controller/types";
 import type { RecorderError } from "@src/errors";
@@ -8,6 +9,9 @@ export interface ControllerState {
   status: RecorderControllerStatus;
   recordingSupported: boolean | null;
   elapsedMs: number;
+  microphones: MicrophoneDevice[];
+  microphonesLoading: boolean;
+  microphonesError: RecorderError | null;
   result: RecordingResult | null;
   error: RecorderError | null;
 }
@@ -18,6 +22,9 @@ export function createControllerState(): ControllerState {
     status: "idle",
     recordingSupported: null,
     elapsedMs: 0,
+    microphones: [],
+    microphonesLoading: false,
+    microphonesError: null,
     result: null,
     error: null,
   };
@@ -29,6 +36,9 @@ export function createControllerSnapshot(state: ControllerState): RecorderSnapsh
     status: state.status,
     recordingSupported: state.recordingSupported,
     elapsedMs: state.elapsedMs,
+    microphones: state.microphones.slice(),
+    microphonesLoading: state.microphonesLoading,
+    microphonesError: state.microphonesError,
     result: state.result,
     error: state.error,
   };
