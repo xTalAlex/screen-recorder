@@ -3,17 +3,21 @@ import type { ControllerStore } from "@src/controller/state";
 import { isControllerDisposed } from "@src/controller/status";
 import type { RecorderControllerOptions } from "@src/controller/types";
 import { toRecorderError, type RecorderError } from "@src/errors";
+import type { RecorderSession } from "@src/session/types";
 import { isRecordingSupported } from "@src/support/capabilities";
 
 /** Capability and microphone actions exposed by the controller. */
 export interface SettingsControls {
   checkBrowserSupport(): boolean | null;
   loadMicrophones(): Promise<void>;
+  setSelectedMicrophoneId(deviceId: string): void;
+  setMicrophoneMuted(muted: boolean): void;
 }
 
 /** Creates support and microphone actions for a controller. */
 export function createSettingsControls(
   store: ControllerStore,
+  session: RecorderSession,
   options: RecorderControllerOptions,
 ): SettingsControls {
   const { state } = store;
@@ -63,5 +67,20 @@ export function createSettingsControls(
     }
   }
 
-  return { checkBrowserSupport, loadMicrophones };
+  function setSelectedMicrophoneId(deviceId: string): void {
+    if (!isControllerDisposed(state) && state.selectedMicrophoneId !== deviceId) {
+      state.selectedMicrophoneId = deviceId;
+      store.emit();
+    }
+  }
+
+  function setMicrophoneMuted(muted: boolean): void {
+    if (!isControllerDisposed(state) && state.microphoneMuted !== muted) {
+      state.microphoneMuted = muted;
+      session.setMicrophoneMuted(muted);
+      store.emit();
+    }
+  }
+
+  return { checkBrowserSupport, loadMicrophones, setSelectedMicrophoneId, setMicrophoneMuted };
 }

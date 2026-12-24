@@ -68,4 +68,16 @@ describe("createRecorderController microphones", () => {
     expect(listMicrophones).toHaveBeenCalledWith({ defaultLabelPrefix: "Mic" });
     expect(controller.getSnapshot().microphones).toEqual([{ deviceId: "mic-7", label: "Studio" }]);
   });
+
+  it("passes selected microphone and mute state to the session", async () => {
+    controller.setSelectedMicrophoneId("mic-2");
+    controller.setMicrophoneMuted(true);
+    expect(harness.session.setMicrophoneMuted).toHaveBeenCalledWith(true);
+
+    await controller.start();
+    expect(harness.session.start).toHaveBeenCalledWith({
+      microphoneDeviceId: "mic-2",
+      microphoneMuted: true,
+    });
+  });
 });

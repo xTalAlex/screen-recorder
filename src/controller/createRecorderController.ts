@@ -10,14 +10,25 @@ import { createRecorderSession } from "@src/session/createRecorderSession";
 export function createRecorderController(
   options: RecorderControllerOptions = {},
 ): RecorderController {
-  const { defaultMicrophoneLabelPrefix, listMicrophones, ...settings } = options;
-  const store = createControllerStore(createControllerState());
+  const {
+    defaultMicrophoneLabelPrefix,
+    listMicrophones,
+    selectedMicrophoneId,
+    microphoneMuted,
+    requireMicrophone,
+    onMicrophoneError,
+    ...settings
+  } = options;
+  const store = createControllerStore(
+    createControllerState({ selectedMicrophoneId, microphoneMuted }),
+  );
   const session = createRecorderSession({
     ...settings,
     ...createSessionCallbacks(store),
   });
-  const recording = createRecordingControls(store, session);
-  const settingsControls = createSettingsControls(store, {
+  const defaults = { requireMicrophone, onMicrophoneError };
+  const recording = createRecordingControls(store, session, defaults);
+  const settingsControls = createSettingsControls(store, session, {
     defaultMicrophoneLabelPrefix,
     listMicrophones,
   });
@@ -41,7 +52,9 @@ export function createRecorderController(
     subscribe: (listener) => store.subscribe(listener),
     checkBrowserSupport: () => settingsControls.checkBrowserSupport(),
     loadMicrophones: () => settingsControls.loadMicrophones(),
-    start: () => recording.start(),
+    setSelectedMicrophoneId: (deviceId) => settingsControls.setSelectedMicrophoneId(deviceId),
+    setMicrophoneMuted: (muted) => settingsControls.setMicrophoneMuted(muted),
+    start: (startOptions) => recording.start(startOptions),
     stop: () => recording.stop(),
     pause: () => recording.pause(),
     resume: () => recording.resume(),

@@ -3,6 +3,7 @@ export type {
   MicrophoneLister,
   RecorderController,
   RecorderControllerOptions,
+  RecorderControllerStartOptions,
   RecorderControllerStatus,
   RecorderSnapshot,
 } from "@src/controller/types";

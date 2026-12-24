@@ -1,11 +1,13 @@
+import type { StartDefaults } from "@src/controller/actions/startOptions";
 import { createStartAction } from "@src/controller/actions/startRecording";
 import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
+import type { RecorderControllerStartOptions } from "@src/controller/types";
 import type { RecorderSession } from "@src/session/types";
 
 /** Recording lifecycle actions exposed by the controller. */
 export interface RecordingControls {
-  start(): Promise<boolean>;
+  start(options?: RecorderControllerStartOptions): Promise<boolean>;
   stop(): Promise<void>;
   pause(): void;
   resume(): void;
@@ -17,9 +19,10 @@ export interface RecordingControls {
 export function createRecordingControls(
   store: ControllerStore,
   session: RecorderSession,
+  defaults: StartDefaults,
 ): RecordingControls {
   const { state } = store;
-  const start = createStartAction(store, session);
+  const start = createStartAction(store, session, defaults);
 
   async function stop(): Promise<void> {
     if (

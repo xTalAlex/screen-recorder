@@ -9,6 +9,8 @@ export interface ControllerState {
   status: RecorderControllerStatus;
   recordingSupported: boolean | null;
   elapsedMs: number;
+  microphoneMuted: boolean;
+  selectedMicrophoneId: string;
   microphones: MicrophoneDevice[];
   microphonesLoading: boolean;
   microphonesError: RecorderError | null;
@@ -16,12 +18,20 @@ export interface ControllerState {
   error: RecorderError | null;
 }
 
+/** Initial preferences accepted when creating controller state. */
+export interface ControllerInitialState {
+  selectedMicrophoneId?: string;
+  microphoneMuted?: boolean;
+}
+
 /** Creates the initial state of a recorder controller. */
-export function createControllerState(): ControllerState {
+export function createControllerState(initial: ControllerInitialState = {}): ControllerState {
   return {
     status: "idle",
     recordingSupported: null,
     elapsedMs: 0,
+    microphoneMuted: initial.microphoneMuted ?? false,
+    selectedMicrophoneId: initial.selectedMicrophoneId ?? "",
     microphones: [],
     microphonesLoading: false,
     microphonesError: null,
@@ -36,6 +46,8 @@ export function createControllerSnapshot(state: ControllerState): RecorderSnapsh
     status: state.status,
     recordingSupported: state.recordingSupported,
     elapsedMs: state.elapsedMs,
+    microphoneMuted: state.microphoneMuted,
+    selectedMicrophoneId: state.selectedMicrophoneId,
     microphones: state.microphones.slice(),
     microphonesLoading: state.microphonesLoading,
     microphonesError: state.microphonesError,

@@ -3,6 +3,7 @@ import type { RecorderControllerStatus } from "@src/controller/status";
 import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { RecorderSettingsOverrides } from "@src/settings/types";
+import type { RecorderStartOptions } from "@src/session/types";
 
 export type { RecorderControllerStatus } from "@src/controller/status";
 
@@ -14,6 +15,8 @@ export interface RecorderSnapshot {
   status: RecorderControllerStatus;
   recordingSupported: boolean | null;
   elapsedMs: number;
+  microphoneMuted: boolean;
+  selectedMicrophoneId: string;
   microphones: MicrophoneDevice[];
   microphonesLoading: boolean;
   microphonesError: RecorderError | null;
@@ -26,7 +29,18 @@ export interface RecorderControllerOptions extends RecorderSettingsOverrides {
   defaultMicrophoneLabelPrefix?: string;
   /** Custom microphone loader (default: listMicrophones). */
   listMicrophones?: MicrophoneLister;
+  /** Initial microphone device selection. */
+  selectedMicrophoneId?: string;
+  /** Initial microphone mute state. */
+  microphoneMuted?: boolean;
+  /** Default value for requireMicrophone when starting. */
+  requireMicrophone?: boolean;
+  /** Default callback when optional microphone capture fails. */
+  onMicrophoneError?: (error: RecorderError) => void;
 }
+
+/** Per-start options; microphone and mute overrides update controller state. */
+export type RecorderControllerStartOptions = RecorderStartOptions;
 
 /** Framework-agnostic store and actions for a screen recorder. */
 export interface RecorderController {
@@ -34,7 +48,9 @@ export interface RecorderController {
   subscribe(listener: () => void): () => void;
   checkBrowserSupport(): boolean | null;
   loadMicrophones(): Promise<void>;
-  start(): Promise<boolean>;
+  setSelectedMicrophoneId(deviceId: string): void;
+  setMicrophoneMuted(muted: boolean): void;
+  start(options?: RecorderControllerStartOptions): Promise<boolean>;
   stop(): Promise<void>;
   pause(): void;
   resume(): void;

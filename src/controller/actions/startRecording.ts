@@ -1,5 +1,7 @@
+import { buildStartOptions, type StartDefaults } from "@src/controller/actions/startOptions";
 import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
+import type { RecorderControllerStartOptions } from "@src/controller/types";
 import { toRecorderError } from "@src/errors";
 import type { RecorderSession } from "@src/session/types";
 
@@ -7,10 +9,11 @@ import type { RecorderSession } from "@src/session/types";
 export function createStartAction(
   store: ControllerStore,
   session: RecorderSession,
-): () => Promise<boolean> {
+  defaults: StartDefaults,
+): (options?: RecorderControllerStartOptions) => Promise<boolean> {
   const { state } = store;
 
-  return async function start(): Promise<boolean> {
+  return async function start(startOptions: RecorderControllerStartOptions = {}): Promise<boolean> {
     let started = false;
     const canStart =
       !isControllerDisposed(state) &&
@@ -20,9 +23,15 @@ export function createStartAction(
       state.elapsedMs = 0;
       state.error = null;
       transitionControllerStatus(state, "requesting");
+      if (startOptions.microphoneDeviceId !== undefined) {
+        state.selectedMicrophoneId = startOptions.microphoneDeviceId;
+      }
+      if (startOptions.microphoneMuted !== undefined) {
+        state.microphoneMuted = startOptions.microphoneMuted;
+      }
       store.emit();
       try {
-        started = await session.start();
+        started = await session.start(buildStartOptions(state, startOptions, defaults));
         if (!isControllerDisposed(state) && state.status === "requesting") {
           transitionControllerStatus(state, started ? "recording" : "idle");
           store.emit();

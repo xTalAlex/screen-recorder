@@ -30,7 +30,10 @@ describe("createRecorderController lifecycle", () => {
     const started = await controller.start();
 
     expect(started).toBe(true);
-    expect(harness.session.start).toHaveBeenCalledTimes(1);
+    expect(harness.session.start).toHaveBeenCalledWith({
+      microphoneDeviceId: undefined,
+      microphoneMuted: false,
+    });
     expect(controller.getSnapshot().status).toBe("recording");
 
     harness.session.pause.mockImplementation(() => {
