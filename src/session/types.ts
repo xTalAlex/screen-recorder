@@ -1,3 +1,4 @@
+import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording";
 import type { RecorderSettingsOverrides } from "@src/settings";
 
@@ -11,14 +12,14 @@ export interface RecorderStartOptions {
   /** Fails start when microphone capture is unavailable. */
   requireMicrophone?: boolean;
   /** Called when optional microphone capture fails and recording continues. */
-  onMicrophoneError?: (error: unknown) => void;
+  onMicrophoneError?: (error: RecorderError) => void;
 }
 
 /** Options for creating a recorder session and configuring its limits. */
 export interface RecorderSessionOptions extends RecorderSettingsOverrides {
   onElapsed(ms: number): void;
   onStopped(result: RecordingResult): void;
-  onError(error: unknown): void;
+  onError(error: RecorderError): void;
   /** Called whenever the session lifecycle status changes. */
   onStateChange?(status: SessionStatus): void;
 }

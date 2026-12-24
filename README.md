@@ -10,6 +10,7 @@ Browser screen and audio recorder with WebCodecs encoding, MediaRecorder fallbac
 - Falls back to `MediaRecorder` when WebCodecs is unavailable.
 - Microphone selection and runtime mute, optional strict microphone mode, pause/resume, elapsed timer, maximum duration and output size limits.
 - Validated settings, explicit session lifecycle states and framework-agnostic core with no UI dependencies.
+- Structured `RecorderError` objects with stable codes across public APIs.
 - Safe to import during SSR (browser APIs are only touched at runtime).
 
 The package only records and encodes; UI, preview, upload and storage stay in the consuming application. Recordings are accumulated in memory as a `Blob` before `onStopped`, so keep `sizeBudgetBytes` and `maxDurationMs` bounded for the target devices.
@@ -40,7 +41,7 @@ const session = createRecorderSession({
     // result: { blob, mimeType, durationMs }
     console.log(result.mimeType, result.durationMs, result.blob.size);
   },
-  onError: (error) => console.error(error),
+  onError: (error) => console.error(error.code, error.message, error.cause),
 });
 
 await session.start({
@@ -55,16 +56,18 @@ await session.stop();
 session.dispose();
 ```
 
-`session.start()` resolves to `true` when capture started and `false` when the user cancelled the share picker or the pending start was stopped/disposed before it completed. A session is a state machine: calling `start()` while starting, recording, paused, stopping or after `dispose()` rejects with an error; `stop()` during permission prompts cancels the pending start; `dispose()` is permanent and cancels any pending or active recording while releasing all capture tracks. After a normal `stop()`, the session returns to idle and can be started again. `session.getStatus()` returns the current session status (`idle`, `beginning`, `recording`, `paused`, `ending`, `disposed`), and the optional `onStateChange(status)` callback is invoked whenever it changes.
+`session.start()` resolves to `true` when capture started and `false` when the user cancelled the share picker or the pending start was stopped/disposed before it completed. A session is a state machine: calling `start()` while starting, recording, paused, stopping or after `dispose()` rejects with a `RecorderError`; real capture/starting failures reject with a `RecorderError`; `stop()` during permission prompts cancels the pending start; `dispose()` is permanent and cancels any pending or active recording while releasing all capture tracks. After a normal `stop()`, the session returns to idle and can be started again. `session.getStatus()` returns the current session status (`idle`, `beginning`, `recording`, `paused`, `ending`, `disposed`), and the optional `onStateChange(status)` callback is invoked whenever it changes.
+
+Errors reported by the session callbacks (`onError`, `onMicrophoneError`) and `start()` rejections use the plain `RecorderError` shape `{ code, message, cause? }`: `code` is one of `unsupported`, `permission-denied`, `cancelled` or `recording-failed`, and the original browser error is preserved in `cause`. User cancellation remains a `false` result, not an error. The same normalization is applied by `listMicrophones()` on rejection. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)` for consumers that need to reuse or customize the mapping.
 
 `session.start(options?)` accepts:
 
-| Option               | Description                                                                  |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `microphoneDeviceId` | Select a specific microphone input.                                          |
-| `microphoneMuted`    | Start with the microphone track muted.                                       |
-| `requireMicrophone`  | Fail `start()` if microphone capture fails instead of continuing without it. |
-| `onMicrophoneError`  | Called when optional microphone capture fails and recording continues.       |
+| Option               | Description                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `microphoneDeviceId` | Select a specific microphone input.                                                           |
+| `microphoneMuted`    | Start with the microphone track muted.                                                        |
+| `requireMicrophone`  | Fail `start()` if microphone capture fails instead of continuing without it.                  |
+| `onMicrophoneError`  | Called with a `RecorderError` when optional microphone capture fails and recording continues. |
 
 ## API
 
@@ -77,7 +80,7 @@ Creates a recorder session. Besides the callbacks below, all `RecorderSettings` 
 | `onElapsed`                    | —          | Called every 200 ms with elapsed recording time, excluding pauses (required).                                                                                                 |
 | `onStateChange`                | —          | Called when the session status changes; optional.                                                                                                                             |
 | `onStopped`                    | —          | Called with the recording result when `stop()` completes (required).                                                                                                          |
-| `onError`                      | —          | Called when recording or encoding fails (required).                                                                                                                           |
+| `onError`                      | —          | Called with a `RecorderError` when recording or encoding fails (required).                                                                                                    |
 | `maxDurationMs`                | 10 minutes | Maximum recording duration; recording stops automatically.                                                                                                                    |
 | `sizeBudgetBytes`              | 50 MB      | Output size budget; recording stops at 90% using actual encoded bytes. The fallback checks bytes per data chunk, so its limit may be approximate by up to one chunk interval. |
 | `frameRateFps`                 | 15         | Capture frame rate.                                                                                                                                                           |
@@ -99,7 +102,7 @@ Lists available audio input devices. Requests microphone permission when labels 
 
 ### Exported defaults and types
 
-Settings defaults are exported as individual constants (`DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, ...), `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO` and `resolveRecorderSettings(overrides)`. TypeScript types include `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice` and `ListMicrophonesOptions`.
+Settings defaults are exported as individual constants (`DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, ...), `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO` and `resolveRecorderSettings(overrides)`. TypeScript types include `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice` and `ListMicrophonesOptions`.
 
 ## Browser support
 

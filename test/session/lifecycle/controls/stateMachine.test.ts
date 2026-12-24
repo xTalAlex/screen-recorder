@@ -21,7 +21,10 @@ describe("recorder session active state", () => {
 
   it("rejects a second start while a session is active", async () => {
     await expect(harness.session.start()).resolves.toBe(true);
-    await expect(harness.session.start()).rejects.toThrow("already active");
+    await expect(harness.session.start()).rejects.toMatchObject({
+      code: "recording-failed",
+      message: "Recorder session is already active",
+    });
     expect(captureMocks.captureScreen).toHaveBeenCalledTimes(1);
   });
 
@@ -30,7 +33,10 @@ describe("recorder session active state", () => {
     captureMocks.captureScreen.mockReturnValueOnce(pending.promise);
     const first = harness.session.start();
 
-    await expect(harness.session.start()).rejects.toThrow("already active");
+    await expect(harness.session.start()).rejects.toMatchObject({
+      code: "recording-failed",
+      message: "Recorder session is already active",
+    });
     pending.resolve(harness.fakeCapture.capture);
     await expect(first).resolves.toBe(true);
   });

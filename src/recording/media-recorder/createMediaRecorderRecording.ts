@@ -5,7 +5,7 @@ import { createSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/si
 import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
 import { createMediaRecorderControls } from "@src/recording/media-recorder/createMediaRecorderControls";
 import { pickMediaRecorderMimeType } from "@src/recording/pickMediaRecorderMimeType";
-import { createUnsupportedBrowserError } from "@src/support/errors";
+import { createUnsupportedBrowserError } from "@src/errors";
 
 /** Builds the MediaRecorder fallback for browsers without WebCodecs. */
 export function createMediaRecorderRecording(

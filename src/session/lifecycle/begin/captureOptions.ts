@@ -1,4 +1,5 @@
 import type { CaptureOptions } from "@src/capture/screen";
+import { toRecorderError } from "@src/errors";
 import type { RecorderSettings } from "@src/settings";
 import type { RecorderStartOptions } from "@src/session/types";
 
@@ -14,8 +15,9 @@ export function buildCaptureOptions(
   if (startOptions.requireMicrophone !== undefined) {
     options.requireMicrophone = startOptions.requireMicrophone;
   }
-  if (startOptions.onMicrophoneError !== undefined) {
-    options.onMicrophoneError = startOptions.onMicrophoneError;
+  const onMicrophoneError = startOptions.onMicrophoneError;
+  if (onMicrophoneError !== undefined) {
+    options.onMicrophoneError = (error) => onMicrophoneError(toRecorderError(error));
   }
   return options;
 }

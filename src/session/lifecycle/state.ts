@@ -1,5 +1,6 @@
 import type { ScreenCapture } from "@src/capture/screen";
 import type { RecordingClock } from "@src/clock";
+import type { RecorderError } from "@src/errors";
 import type { ActiveRecording, RecordingResult } from "@src/recording";
 import type { SessionStatus } from "@src/session/types";
 import type { UnloadGuard } from "@src/session/unloadGuard";
@@ -14,7 +15,7 @@ export interface SessionState {
   unloadGuard: UnloadGuard;
   onTrackEnded: () => void;
   onStopped(result: RecordingResult): void;
-  onError(error: unknown): void;
+  onError(error: RecorderError): void;
   onStateChange(status: SessionStatus): void;
 }
 

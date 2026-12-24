@@ -47,4 +47,18 @@ describe("listMicrophones", () => {
     expect(getUserMediaMock).toHaveBeenCalledWith({ audio: true });
     expect(stop).toHaveBeenCalled();
   });
+
+  it("rejects enumeration failures with a structured error", async () => {
+    const error = new Error("Permission denied");
+    error.name = "NotAllowedError";
+    enumerateDevicesMock.mockRejectedValue(error);
+
+    const rejection = await listMicrophones().catch((caught) => caught);
+
+    expect(rejection).toMatchObject({
+      code: "permission-denied",
+      message: "Permission denied",
+      cause: error,
+    });
+  });
 });

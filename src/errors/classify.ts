@@ -1,4 +1,4 @@
-import type { RecorderError, RecorderErrorCode } from "@src/controller/types";
+import type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors/types";
 
 function getErrorName(error: unknown): string {
   const candidate = error as { name?: unknown } | null;
@@ -15,7 +15,7 @@ function getErrorMessage(error: unknown): string {
   return message;
 }
 
-/** Classifies raw capture/encoding errors into stable controller error codes. */
+/** Classifies raw capture/encoding errors into stable recorder error codes. */
 export function getRecorderErrorCode(error: unknown): RecorderErrorCode {
   const name = getErrorName(error);
   let code: RecorderErrorCode = "recording-failed";
@@ -29,10 +29,13 @@ export function getRecorderErrorCode(error: unknown): RecorderErrorCode {
   return code;
 }
 
-/** Wraps an unknown error into the plain shape exposed in snapshots. */
-export function toRecorderError(error: unknown): RecorderError {
+/** Wraps an unknown error into the plain shape exposed by recorder APIs. */
+export function toRecorderError(
+  error: unknown,
+  classify: RecorderErrorClassifier = getRecorderErrorCode,
+): RecorderError {
   return {
-    code: getRecorderErrorCode(error),
+    code: classify(error),
     message: getErrorMessage(error),
     cause: error,
   };

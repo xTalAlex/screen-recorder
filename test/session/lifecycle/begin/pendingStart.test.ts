@@ -41,7 +41,10 @@ describe("recorder session pending start", () => {
     pending.resolve(harness.fakeCapture.capture);
 
     await expect(startPromise).resolves.toBe(false);
-    await expect(harness.session.start()).rejects.toThrow("disposed");
+    await expect(harness.session.start()).rejects.toMatchObject({
+      code: "recording-failed",
+      message: "Recorder session has been disposed",
+    });
     expect(harness.fakeCapture.capture.release).toHaveBeenCalledTimes(1);
   });
 });

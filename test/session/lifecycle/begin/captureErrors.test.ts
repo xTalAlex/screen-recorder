@@ -32,10 +32,18 @@ describe("recorder session capture errors", () => {
     expect(harness.onError).not.toHaveBeenCalled();
   });
 
-  it("rethrows capture failures that are not cancellations", async () => {
-    captureMocks.captureScreen.mockRejectedValueOnce(new Error("boom"));
+  it("rejects capture failures with a structured RecorderError", async () => {
+    const error = new Error("boom");
+    error.name = "NotSupportedError";
+    captureMocks.captureScreen.mockRejectedValueOnce(error);
 
-    await expect(harness.session.start()).rejects.toThrow("boom");
+    const rejection = await harness.session.start().catch((caught) => caught);
+
+    expect(rejection).toMatchObject({
+      code: "unsupported",
+      message: "boom",
+      cause: error,
+    });
     expect(harness.onError).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import { isCaptureCancelled } from "@src/capture/screen";
+import { toRecorderError } from "@src/errors";
 import type { RecorderSettings } from "@src/settings";
 import type { RecorderStartOptions } from "@src/session/types";
 import {
@@ -16,10 +17,10 @@ export async function beginSession(
   startOptions: RecorderStartOptions,
 ): Promise<boolean> {
   if (state.status === "disposed") {
-    throw new Error("Recorder session has been disposed");
+    throw toRecorderError(new Error("Recorder session has been disposed"));
   }
   if (state.status !== "idle") {
-    throw new Error("Recorder session is already active");
+    throw toRecorderError(new Error("Recorder session is already active"));
   }
   setSessionStatus(state, "beginning");
   let started = false;
@@ -32,7 +33,7 @@ export async function beginSession(
       state.recording = null;
       if (!cancelling) setSessionStatus(state, "idle");
       if (!cancelling && !isCaptureCancelled(error)) {
-        throw error;
+        throw toRecorderError(error);
       }
     }
   }

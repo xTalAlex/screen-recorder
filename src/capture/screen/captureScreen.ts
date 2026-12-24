@@ -2,7 +2,7 @@ import { requestMicrophone } from "@src/capture/microphones";
 import { mixAudioTracks } from "@src/capture/audio";
 import { requestScreen } from "@src/capture/screen/requestScreen";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
-import { createUnsupportedBrowserError } from "@src/support/errors";
+import { createUnsupportedBrowserError } from "@src/errors";
 
 /** Requests screen + microphone capture and mixes the available audio tracks. */
 export async function captureScreen(options: CaptureOptions = {}): Promise<ScreenCapture> {

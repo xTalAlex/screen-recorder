@@ -1,9 +1,6 @@
+import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
-import type {
-  RecorderControllerStatus,
-  RecorderError,
-  RecorderSnapshot,
-} from "@src/controller/types";
+import type { RecorderControllerStatus, RecorderSnapshot } from "@src/controller/types";
 
 /** Mutable internal state owned by a recorder controller. */
 export interface ControllerState {

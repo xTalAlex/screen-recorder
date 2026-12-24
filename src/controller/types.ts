@@ -1,20 +1,10 @@
+import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { RecorderSettingsOverrides } from "@src/settings/types";
 
 /** High-level lifecycle status exposed by the recorder controller. */
 export type RecorderControllerStatus =
   "idle" | "requesting" | "recording" | "paused" | "stopping" | "stopped" | "error" | "disposed";
-
-/** Stable error codes for recorder controller failures. */
-export type RecorderErrorCode =
-  "unsupported" | "permission-denied" | "cancelled" | "recording-failed";
-
-/** Plain error object exposed in controller snapshots. */
-export interface RecorderError {
-  code: RecorderErrorCode;
-  message: string;
-  cause?: unknown;
-}
 
 /** Immutable snapshot of the controller state. */
 export interface RecorderSnapshot {

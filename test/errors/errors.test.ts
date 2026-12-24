@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getRecorderErrorCode, toRecorderError } from "@src/controller/errors";
+import { createUnsupportedBrowserError, getRecorderErrorCode, toRecorderError } from "@src/errors";
 
 function withName(name: string, message: string): Error {
   const error = new Error(message);
@@ -8,7 +8,7 @@ function withName(name: string, message: string): Error {
   return error;
 }
 
-describe("controller errors", () => {
+describe("recorder errors", () => {
   it("classifies errors by structured name", () => {
     expect(getRecorderErrorCode(withName("NotAllowedError", "Permission denied"))).toBe(
       "permission-denied",
@@ -20,7 +20,13 @@ describe("controller errors", () => {
     );
   });
 
-  it("classifies unknown failures and wraps their cause", () => {
+  it("tags unsupported browser errors", () => {
+    const error = createUnsupportedBrowserError("Unsupported");
+    expect(error.name).toBe("NotSupportedError");
+    expect(getRecorderErrorCode(error)).toBe("unsupported");
+  });
+
+  it("classifies unknown failures and supports custom classifiers", () => {
     const error = new Error("Encoder failed");
     expect(toRecorderError(error)).toEqual({
       code: "recording-failed",
@@ -32,5 +38,6 @@ describe("controller errors", () => {
       message: "plain failure",
       cause: "plain failure",
     });
+    expect(toRecorderError(error, () => "unsupported").code).toBe("unsupported");
   });
 });

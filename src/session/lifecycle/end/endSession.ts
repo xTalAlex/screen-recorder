@@ -1,3 +1,4 @@
+import { toRecorderError } from "@src/errors";
 import {
   getSessionStatus,
   releaseCapture,
@@ -18,9 +19,8 @@ export async function endSession(state: SessionState): Promise<void> {
         releaseCapture(state);
         if (getSessionStatus(state) !== "disposed") state.onStopped(result);
       } catch (error) {
-        console.error("Recording stop failed", error);
         releaseCapture(state);
-        if (getSessionStatus(state) !== "disposed") state.onError(error);
+        if (getSessionStatus(state) !== "disposed") state.onError(toRecorderError(error));
       } finally {
         releaseClaim(state);
       }

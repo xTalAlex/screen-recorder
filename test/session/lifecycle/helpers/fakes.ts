@@ -1,10 +1,11 @@
 import { vi, type Mock } from "vitest";
 
+import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording";
 
 export type ElapsedMock = Mock<(ms: number) => void>;
 export type StoppedMock = Mock<(result: RecordingResult) => void>;
-export type ErrorMock = Mock<(error: unknown) => void>;
+export type ErrorMock = Mock<(error: RecorderError) => void>;
 
 /** Creates a fake capture with controllable track-ended listeners. */
 export function createFakeCapture() {

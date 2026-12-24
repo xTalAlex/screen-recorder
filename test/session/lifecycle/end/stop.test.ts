@@ -29,8 +29,12 @@ describe("recorder session stop", () => {
 
     await harness.session.stop();
 
-    expect(consoleError).toHaveBeenCalledWith("Recording stop failed", stopError);
-    expect(harness.onError).toHaveBeenCalledWith(stopError);
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(harness.onError).toHaveBeenCalledWith({
+      code: "recording-failed",
+      message: "stop failed",
+      cause: stopError,
+    });
     expect(harness.fakeCapture.capture.release).toHaveBeenCalledTimes(1);
     expect(harness.onStopped).not.toHaveBeenCalled();
   });

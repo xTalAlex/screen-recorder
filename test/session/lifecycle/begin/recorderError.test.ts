@@ -26,7 +26,13 @@ describe("recorder session recorder errors", () => {
     const error = new Error("encoding failed");
     options.onError(error);
 
-    await vi.waitFor(() => expect(harness.onError).toHaveBeenCalledWith(error));
+    await vi.waitFor(() =>
+      expect(harness.onError).toHaveBeenCalledWith({
+        code: "recording-failed",
+        message: "encoding failed",
+        cause: error,
+      }),
+    );
     expect(harness.cancelMock).toHaveBeenCalledTimes(1);
     expect(harness.fakeCapture.capture.release).toHaveBeenCalledTimes(1);
   });

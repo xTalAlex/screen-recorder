@@ -1,3 +1,5 @@
+export { getRecorderErrorCode, toRecorderError } from "@src/errors";
+export type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors";
 export { isRecordingSupported } from "@src/support";
 export type { CaptureOptions, ScreenCapture } from "@src/capture/screen";
 export { listMicrophones } from "@src/capture/microphones";
