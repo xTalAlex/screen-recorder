@@ -20,6 +20,11 @@ export function createControllerState(): ControllerState {
   };
 }
 
+/** Checks whether the controller has been permanently disposed. */
+export function isControllerDisposed(state: ControllerState): boolean {
+  return state.status === "disposed";
+}
+
 /** Builds an immutable snapshot from mutable controller state. */
 export function createControllerSnapshot(state: ControllerState): RecorderSnapshot {
   return {

@@ -1,5 +1,12 @@
 import type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors/types";
 
+const RECORDER_ERROR_CODES = new Set<RecorderErrorCode>([
+  "unsupported",
+  "permission-denied",
+  "cancelled",
+  "recording-failed",
+]);
+
 function getErrorName(error: unknown): string {
   const candidate = error as { name?: unknown } | null;
   return typeof candidate?.name === "string" ? candidate.name : "";
@@ -13,6 +20,16 @@ function getErrorMessage(error: unknown): string {
     message = error;
   }
   return message;
+}
+
+/** Checks whether a value already follows the RecorderError shape. */
+export function isRecorderError(error: unknown): error is RecorderError {
+  const candidate = error as { code?: unknown; message?: unknown } | null;
+  return (
+    typeof candidate?.code === "string" &&
+    RECORDER_ERROR_CODES.has(candidate.code as RecorderErrorCode) &&
+    typeof candidate.message === "string"
+  );
 }
 
 /** Classifies raw capture/encoding errors into stable recorder error codes. */
@@ -34,9 +51,11 @@ export function toRecorderError(
   error: unknown,
   classify: RecorderErrorClassifier = getRecorderErrorCode,
 ): RecorderError {
-  return {
-    code: classify(error),
-    message: getErrorMessage(error),
-    cause: error,
-  };
+  return isRecorderError(error)
+    ? error
+    : {
+        code: classify(error),
+        message: getErrorMessage(error),
+        cause: error,
+      };
 }

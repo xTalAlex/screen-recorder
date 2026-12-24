@@ -1,0 +1,45 @@
+import { createSessionCallbacks } from "@src/controller/callbacks";
+import { createRecordingControls } from "@src/controller/actions/recordingActions";
+import {
+  createControllerState,
+  createControllerStore,
+  isControllerDisposed,
+} from "@src/controller/state";
+import type { RecorderController, RecorderControllerOptions } from "@src/controller/types";
+import { createRecorderSession } from "@src/session/createRecorderSession";
+
+/** Creates a framework-agnostic recorder controller with observable state. */
+export function createRecorderController(
+  options: RecorderControllerOptions = {},
+): RecorderController {
+  const store = createControllerStore(createControllerState());
+  const session = createRecorderSession({
+    ...options,
+    ...createSessionCallbacks(store),
+  });
+  const recording = createRecordingControls(store, session);
+
+  function dispose(): void {
+    if (!isControllerDisposed(store.state)) {
+      store.clearListeners();
+      store.state.status = "disposed";
+      session.dispose();
+      store.state.elapsedMs = 0;
+      store.state.result = null;
+      store.state.error = null;
+      store.emit();
+    }
+  }
+
+  return {
+    getSnapshot: () => store.getSnapshot(),
+    subscribe: (listener) => store.subscribe(listener),
+    start: () => recording.start(),
+    stop: () => recording.stop(),
+    pause: () => recording.pause(),
+    resume: () => recording.resume(),
+    togglePause: () => recording.togglePause(),
+    discard: () => recording.discard(),
+    dispose,
+  };
+}

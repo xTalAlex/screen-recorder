@@ -40,4 +40,9 @@ describe("recorder errors", () => {
     });
     expect(toRecorderError(error, () => "unsupported").code).toBe("unsupported");
   });
+
+  it("returns an existing RecorderError unchanged", () => {
+    const wrapped = toRecorderError(new Error("Encoder failed"));
+    expect(toRecorderError(wrapped)).toBe(wrapped);
+  });
 });

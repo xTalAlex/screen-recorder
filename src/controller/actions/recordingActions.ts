@@ -1,0 +1,65 @@
+import { createStartAction } from "@src/controller/actions/startRecording";
+import { isControllerDisposed, type ControllerStore } from "@src/controller/state";
+import type { RecorderSession } from "@src/session/types";
+
+/** Recording lifecycle actions exposed by the controller. */
+export interface RecordingControls {
+  start(): Promise<boolean>;
+  stop(): Promise<void>;
+  pause(): void;
+  resume(): void;
+  togglePause(): void;
+  discard(): void;
+}
+
+/** Creates start/stop/pause/discard actions for a controller. */
+export function createRecordingControls(
+  store: ControllerStore,
+  session: RecorderSession,
+): RecordingControls {
+  const { state } = store;
+  const start = createStartAction(store, session);
+
+  async function stop(): Promise<void> {
+    if (
+      !isControllerDisposed(state) &&
+      (state.status === "requesting" || state.status === "recording" || state.status === "paused")
+    ) {
+      await session.stop();
+    }
+  }
+
+  function pause(): void {
+    if (!isControllerDisposed(state) && state.status === "recording") {
+      session.pause();
+    }
+  }
+
+  function resume(): void {
+    if (!isControllerDisposed(state) && state.status === "paused") {
+      session.resume();
+    }
+  }
+
+  function togglePause(): void {
+    if (!isControllerDisposed(state)) {
+      if (state.status === "recording") {
+        pause();
+      } else if (state.status === "paused") {
+        resume();
+      }
+    }
+  }
+
+  function discard(): void {
+    if (!isControllerDisposed(state) && (state.status === "stopped" || state.status === "error")) {
+      state.result = null;
+      state.elapsedMs = 0;
+      state.error = null;
+      state.status = "idle";
+      store.emit();
+    }
+  }
+
+  return { start, stop, pause, resume, togglePause, discard };
+}

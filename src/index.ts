@@ -1,3 +1,10 @@
+export { createRecorderController } from "@src/controller";
+export type {
+  RecorderController,
+  RecorderControllerOptions,
+  RecorderControllerStatus,
+  RecorderSnapshot,
+} from "@src/controller";
 export { getRecorderErrorCode, toRecorderError } from "@src/errors";
 export type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors";
 export { isRecordingSupported } from "@src/support";

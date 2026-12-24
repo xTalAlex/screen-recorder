@@ -14,6 +14,7 @@ A small, framework-agnostic library that records the screen and audio, mixes the
 - **Recording controls** — pause/resume, elapsed timer, automatic stop on maximum duration and output size budget.
 - **Sensible defaults** — tuned for reasonable recording length and quality; frame rate, resolution, bitrates, keyframes and limits are all configurable.
 - **Headless by design** — no UI dependencies and no framework lock-in. Preview, upload and storage stay in your application.
+- **Optional observable controller** — lifecycle wiring and a stable snapshot store, useful for driving your own UI.
 - **Structured errors** — every public API reports the same `RecorderError` shape with stable error codes.
 - **SSR-safe** — browser APIs are only touched at runtime, so importing during server rendering is safe.
 
@@ -93,6 +94,35 @@ Recordings are accumulated in memory as a `Blob` before `onStopped`, so keep `si
 - `dispose()` is permanent: it cancels any pending or active recording, releases all capture tracks and moves the session to `disposed`.
 - `getStatus()` returns the current status: `idle`, `beginning`, `recording`, `paused`, `ending` or `disposed`.
 
+### High-level controller
+
+`createRecorderController` is an optional framework-agnostic observable store around the session. Use it when you want lifecycle wiring and a single snapshot to drive your UI; use `createRecorderSession` directly when you need full control.
+
+```ts
+import { createRecorderController } from "@talale/screen-recorder";
+
+const recorder = createRecorderController({
+  maxDurationMs: 10 * 60 * 1000,
+  sizeBudgetBytes: 50 * 1024 * 1024,
+});
+
+const unsubscribe = recorder.subscribe(() => {
+  const snapshot = recorder.getSnapshot();
+  console.log(snapshot.status, snapshot.elapsedMs);
+});
+
+await recorder.start();
+recorder.togglePause();
+await recorder.stop();
+recorder.discard();
+unsubscribe();
+recorder.dispose();
+```
+
+`getSnapshot()` returns the current snapshot with `status` (`idle`, `requesting`, `recording`, `paused`, `stopping`, `stopped`, `error`, `disposed`), `elapsedMs`, `result` and `error` (`RecorderError | null`). Snapshots are stable between changes, and `subscribe(listener)` returns an unsubscribe function — compatible with vanilla JS, React (`useSyncExternalStore`), Vue, Alpine and others.
+
+`start()` resolves to `true` when capture starts and `false` on user cancellation; a real failure updates the snapshot to `error` and rejects with the same `RecorderError`. `discard()` only clears completed (`stopped` or `error`) results. `dispose()` moves the controller to `disposed` and clears listeners. The controller exposes `getSnapshot()`, `subscribe(listener)`, `start()`, `stop()`, `pause()`, `resume()`, `togglePause()`, `discard()` and `dispose()`. Browser APIs are only touched when methods are called, so creating a controller during SSR is safe.
+
 ## API
 
 ### `createRecorderSession(options)`
@@ -141,9 +171,24 @@ Creates a recorder session. Callbacks are required unless marked optional; all n
 | `getStatus()`               | Returns the current session status: `idle`, `beginning`, `recording`, `paused`, `ending`, `disposed`. |
 | `dispose()`                 | Permanently cancels recording, releases capture tracks and unload guard.                              |
 
+### `createRecorderController(options)`
+
+Creates an observable controller around a recorder session. Accepts all `RecorderSettings` overrides and returns:
+
+| Method                 | Description                                                                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `getSnapshot()`        | Returns the current immutable snapshot; the reference is stable until the next change.                                            |
+| `subscribe(listener)`  | Registers a change listener and returns an unsubscribe function.                                                                  |
+| `start()`              | Requests capture and starts recording; resolves to `true`/`false` or rejects with the same `RecorderError` shown in the snapshot. |
+| `stop()`               | Stops the active recording; stop failures are reported in the snapshot error.                                                     |
+| `pause()` / `resume()` | Pauses or resumes an active recording.                                                                                            |
+| `togglePause()`        | Pauses a recording or resumes a paused one.                                                                                       |
+| `discard()`            | Clears a completed (`stopped` or `error`) result and returns to `idle`.                                                           |
+| `dispose()`            | Permanently cancels recording, clears listeners and moves to `disposed`.                                                          |
+
 ### Errors
 
-Errors reported by session callbacks (`onError`, `onMicrophoneError`), `start()` rejections and `listMicrophones()` rejections all use the same plain shape:
+Errors reported by session callbacks (`onError`, `onMicrophoneError`), `start()` rejections, `listMicrophones()` rejections and controller snapshot errors all use the same plain shape:
 
 ```ts
 interface RecorderError {
@@ -173,7 +218,7 @@ Lists available audio input devices. Requests microphone permission when labels 
 ### Exported defaults and types
 
 - **Defaults and helpers**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings(overrides)`.
-- **Types**: `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `CaptureOptions`, `ScreenCapture`.
+- **Types**: `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `CaptureOptions`, `ScreenCapture`.
 
 ## Browser support
 
