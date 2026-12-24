@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import { FakeMediaRecorder } from "./helpers";
+import { FakeMediaRecorder } from "./fakeMediaRecorder";
 
 /** Installs fake MediaRecorder and MediaStream globals with fake timers. */
 export function installMediaRecorderStubs(): void {

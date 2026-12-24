@@ -13,6 +13,15 @@ This repository is a dedicated package: readability is the priority.
 - Prefer small functions, explicit names, and single responsibilities.
 - Do not use early returns: each function must have at most one `return`, at the end. Use structured conditionals or small helpers instead of guard returns.
 
+## Test conventions
+
+- Test files (`*.test.ts`) mirror the `src/` topic structure and stay under 100 lines; split them by behavior when they grow.
+- Non-test support files live only inside `helpers/` folders, never loose next to `*.test.ts`.
+- Scope helpers to the lowest common directory: topic `helpers/`, area-level `test/<area>/helpers/` when shared across topics, and `test/helpers/` only for cross-area utilities.
+- Import helper files directly; do not add barrel `helpers/index.ts` files.
+- Name helpers by responsibility: `fake<Subject>.ts`, `<subject>Mocks.ts`, `<subject>Stubs.ts`, `<subject>Harness.ts`, `<subject>Fixture.ts`, or purpose-specific utility names. Avoid generic `helpers.ts`, `stubs.ts`, `fixture.ts` and `*TestHelpers.ts`.
+- Keep helpers under 100 lines with named exports; install global stubs through `install*` helpers and clean them up in tests.
+
 ## Project conventions
 
 - Strict TypeScript, ESM modules.

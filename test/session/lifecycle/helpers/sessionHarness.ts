@@ -2,7 +2,8 @@ import { vi } from "vitest";
 
 import { createRecorderSession } from "@src/session";
 import type { RecorderSettingsOverrides } from "@src/settings";
-import { createFakeCapture, createRecordingResult } from "./fakes";
+import { createFakeCapture } from "./fakeCapture";
+import { createRecordingResult } from "./recordingResultFixture";
 import { captureMocks, pipelineMocks } from "./sessionMocks";
 
 /** Configures mocked capture and recorder dependencies for a session test. */

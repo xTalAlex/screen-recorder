@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-import { mediabunnyState } from "./fixture";
+import { mediabunnyState } from "./webcodecsFixture";
 
 export const fakeMediabunnyModule = {
   BufferTarget: vi.fn(function FakeBufferTarget() {

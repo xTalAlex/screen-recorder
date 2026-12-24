@@ -2,11 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
-import { createFakeCapture, mediabunnyState } from "./fixture";
-import { resetWebCodecsFixture } from "./webcodecsTestHelpers";
+import { createFakeCapture, mediabunnyState } from "./helpers/webcodecsFixture";
+import { resetWebCodecsFixture } from "./helpers/webcodecsFixture";
 
-vi.mock("@src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
-vi.mock("mediabunny", async () => (await import("./fakeMediabunnyModule")).fakeMediabunnyModule);
+vi.mock("@src/encoding", async () => (await import("./helpers/webcodecsFixture")).encoderPlanMocks);
+vi.mock(
+  "mediabunny",
+  async () => (await import("./helpers/fakeMediabunnyModule")).fakeMediabunnyModule,
+);
 
 describe("WebCodecs recording controls", () => {
   beforeEach(resetWebCodecsFixture);

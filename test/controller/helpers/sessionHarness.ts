@@ -1,7 +1,6 @@
 import { vi } from "vitest";
 
 import type { ControllerSessionCallbacks } from "@src/controller/callbacks";
-import type { RecordingResult } from "@src/recording/types";
 
 export interface FakeSession {
   start: ReturnType<typeof vi.fn>;
@@ -37,14 +36,5 @@ export function createSessionHarness(): SessionHarness {
       return session;
     },
     getCallbacks: () => captured as ControllerSessionCallbacks,
-  };
-}
-
-/** Creates a recording result fixture. */
-export function createRecordingResult(durationMs = 4_000): RecordingResult {
-  return {
-    blob: new Blob(["video"], { type: "video/webm" }),
-    mimeType: "video/webm",
-    durationMs,
   };
 }

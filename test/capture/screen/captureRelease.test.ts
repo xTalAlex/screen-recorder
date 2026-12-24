@@ -2,19 +2,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
-import {
-  createFakeMediaStream,
-  createFakeTrack,
-  stubAudioContext,
-  stubMediaStream,
-} from "./helpers/helpers";
-import { installNavigatorMock } from "./helpers/navigatorMock";
+import { createFakeMediaStream, createFakeTrack } from "./helpers/fakeScreenCapture";
+import { stubAudioContext, stubMediaStream } from "./helpers/screenCaptureStubs";
+import { installNavigatorStubs } from "./helpers/navigatorStubs";
 
 describe("captureScreen release", () => {
-  let media: ReturnType<typeof installNavigatorMock>;
+  let media: ReturnType<typeof installNavigatorStubs>;
 
   beforeEach(() => {
-    media = installNavigatorMock();
+    media = installNavigatorStubs();
   });
 
   afterEach(() => {

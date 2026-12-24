@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { pickEncoderPlan } from "@src/encoding";
 import { DEFAULT_RECORDER_SETTINGS } from "@src/settings";
-import { createMediabunny } from "./encoderFixture";
+import { createMediabunny } from "./helpers/mediabunnyFixture";
 
 describe("pickEncoderPlan fallbacks", () => {
   it("returns null when no container can encode audio and video", async () => {

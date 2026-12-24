@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMediaRecorderRecording } from "@src/recording/media-recorder/createMediaRecorderRecording";
-import { FakeMediaRecorder, createCapture } from "./helpers";
-import { installMediaRecorderStubs } from "./stubs";
+import { createFakeCapture } from "./helpers/fakeCapture";
+import { FakeMediaRecorder } from "./helpers/fakeMediaRecorder";
+import { installMediaRecorderStubs } from "./helpers/mediaRecorderStubs";
 
 describe("createMediaRecorderRecording", () => {
   beforeEach(installMediaRecorderStubs);
@@ -15,7 +16,7 @@ describe("createMediaRecorderRecording", () => {
   });
 
   it("records chunks and returns a blob on stop", async () => {
-    const { capture } = createCapture();
+    const { capture } = createFakeCapture();
     const recording = createMediaRecorderRecording(capture);
     const recorder = FakeMediaRecorder.instances[0];
 
@@ -30,7 +31,7 @@ describe("createMediaRecorderRecording", () => {
   });
 
   it("pauses and resumes the underlying recorder", () => {
-    const { capture } = createCapture();
+    const { capture } = createFakeCapture();
     const recording = createMediaRecorderRecording(capture);
     const recorder = FakeMediaRecorder.instances[0];
 

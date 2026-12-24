@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installSessionHarness } from "../helpers/sessionHarness";
-import { createRecordingResult } from "../helpers/fakes";
+import { createRecordingResult } from "../helpers/recordingResultFixture";
 
 vi.mock("@src/capture/screen", async () => (await import("../helpers/sessionMocks")).captureMocks);
 vi.mock("@src/recording", async () => (await import("../helpers/sessionMocks")).pipelineMocks);

@@ -33,16 +33,3 @@ export class FakeMediaRecorder {
     this.state = "recording";
   }
 }
-
-/** Creates a capture stub with a single video track. */
-export function createCapture() {
-  const tracks = [{ stop: vi.fn() }];
-  return {
-    tracks,
-    capture: {
-      videoTrack: tracks[0],
-      audioTrack: null,
-      release: vi.fn(),
-    } as never,
-  };
-}

@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMediaRecorderRecording } from "@src/recording/media-recorder/createMediaRecorderRecording";
-import { FakeMediaRecorder, createCapture } from "./helpers";
-import { installMediaRecorderStubs } from "./stubs";
+import { createFakeCapture } from "./helpers/fakeCapture";
+import { FakeMediaRecorder } from "./helpers/fakeMediaRecorder";
+import { installMediaRecorderStubs } from "./helpers/mediaRecorderStubs";
 
 describe("MediaRecorder fallback size limit", () => {
   beforeEach(installMediaRecorderStubs);
@@ -16,7 +17,7 @@ describe("MediaRecorder fallback size limit", () => {
 
   it("uses actual encoded chunk bytes and notifies once", () => {
     const onSizeLimit = vi.fn();
-    const { capture } = createCapture();
+    const { capture } = createFakeCapture();
     createMediaRecorderRecording(capture, {
       settings: { sizeBudgetBytes: 100 },
       onSizeLimit,
@@ -34,7 +35,7 @@ describe("MediaRecorder fallback size limit", () => {
 
   it("ignores empty chunks", () => {
     const onSizeLimit = vi.fn();
-    const { capture } = createCapture();
+    const { capture } = createFakeCapture();
     createMediaRecorderRecording(capture, {
       settings: { sizeBudgetBytes: 1 },
       onSizeLimit,

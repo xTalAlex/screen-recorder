@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { pickEncoderPlan } from "@src/encoding";
-import { createMediabunny } from "./encoderFixture";
+import { createMediabunny } from "./helpers/mediabunnyFixture";
 
 describe("pickEncoderPlan", () => {
   it("prefers WebM with Opus audio when available", async () => {

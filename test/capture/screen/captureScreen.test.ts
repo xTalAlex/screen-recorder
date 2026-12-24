@@ -3,19 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
 import { DEFAULT_FRAME_RATE_FPS } from "@src/settings";
-import {
-  createFakeMediaStream,
-  createFakeTrack,
-  stubAudioContext,
-  stubMediaStream,
-} from "./helpers/helpers";
-import { installNavigatorMock } from "./helpers/navigatorMock";
+import { createFakeMediaStream, createFakeTrack } from "./helpers/fakeScreenCapture";
+import { stubAudioContext, stubMediaStream } from "./helpers/screenCaptureStubs";
+import { installNavigatorStubs } from "./helpers/navigatorStubs";
 
 describe("captureScreen", () => {
-  let media: ReturnType<typeof installNavigatorMock>;
+  let media: ReturnType<typeof installNavigatorStubs>;
 
   beforeEach(() => {
-    media = installNavigatorMock();
+    media = installNavigatorStubs();
   });
 
   afterEach(() => vi.unstubAllGlobals());

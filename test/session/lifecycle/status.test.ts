@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installSessionHarness } from "./helpers/sessionHarness";
 import { captureMocks } from "./helpers/sessionMocks";
-import { createDeferred } from "./helpers/stateHelpers";
+import { createDeferred } from "./helpers/deferred";
 
 vi.mock("@src/capture/screen", async () => (await import("./helpers/sessionMocks")).captureMocks);
 vi.mock("@src/recording", async () => (await import("./helpers/sessionMocks")).pipelineMocks);

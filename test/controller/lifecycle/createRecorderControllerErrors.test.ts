@@ -5,7 +5,8 @@ import { createRecorderController } from "@src/controller";
 import type { RecorderController } from "@src/controller";
 import { toRecorderError } from "@src/errors";
 
-import { createRecordingResult, createSessionHarness, type SessionHarness } from "../helpers";
+import { createRecordingResult } from "../helpers/recordingResultFixture";
+import { createSessionHarness, type SessionHarness } from "../helpers/sessionHarness";
 
 const sessionMocks = vi.hoisted(() => ({ createRecorderSession: vi.fn() }));
 

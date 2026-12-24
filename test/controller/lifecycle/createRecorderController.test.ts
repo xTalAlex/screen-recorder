@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRecorderController } from "@src/controller";
 import type { RecorderController } from "@src/controller";
 
-import { createSessionHarness, type SessionHarness } from "../helpers";
+import { createSessionHarness, type SessionHarness } from "../helpers/sessionHarness";
 
 const sessionMocks = vi.hoisted(() => ({ createRecorderSession: vi.fn() }));
 

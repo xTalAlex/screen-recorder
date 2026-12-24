@@ -1,22 +1,6 @@
 import { vi } from "vitest";
 
-export interface FakeTrack {
-  kind: "audio" | "video";
-  stop: ReturnType<typeof vi.fn>;
-}
-
-export function createFakeTrack(kind: FakeTrack["kind"]): FakeTrack {
-  return { kind, stop: vi.fn() };
-}
-
-export function createFakeMediaStream(tracks: FakeTrack[] = []) {
-  const list = [...tracks];
-  return {
-    getTracks: () => list,
-    getAudioTracks: () => list.filter((track) => track.kind === "audio"),
-    getVideoTracks: () => list.filter((track) => track.kind === "video"),
-  };
-}
+import { createFakeMediaStream, type FakeTrack } from "./fakeScreenCapture";
 
 /** Replaces MediaStream with a lightweight fake for capture tests. */
 export function stubMediaStream() {

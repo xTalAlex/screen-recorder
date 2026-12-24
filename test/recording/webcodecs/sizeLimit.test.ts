@@ -3,11 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
 import { AUTO_STOP_SIZE_RATIO, DEFAULT_SIZE_BUDGET_BYTES } from "@src/settings";
-import { createFakeCapture } from "./fixture";
-import { getVideoPacketHandler, resetWebCodecsFixture } from "./webcodecsTestHelpers";
+import { createFakeCapture } from "./helpers/webcodecsFixture";
+import { getVideoPacketHandler, resetWebCodecsFixture } from "./helpers/webcodecsFixture";
 
-vi.mock("@src/encoding", async () => (await import("./fixture")).encoderPlanMocks);
-vi.mock("mediabunny", async () => (await import("./fakeMediabunnyModule")).fakeMediabunnyModule);
+vi.mock("@src/encoding", async () => (await import("./helpers/webcodecsFixture")).encoderPlanMocks);
+vi.mock(
+  "mediabunny",
+  async () => (await import("./helpers/fakeMediabunnyModule")).fakeMediabunnyModule,
+);
 
 describe("WebCodecs recording size limit", () => {
   beforeEach(resetWebCodecsFixture);
