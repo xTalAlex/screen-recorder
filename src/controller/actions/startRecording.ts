@@ -1,4 +1,5 @@
 import { buildStartOptions, type StartDefaults } from "@src/controller/actions/startOptions";
+import { invokeCallback } from "@src/controller/callbacks/notify";
 import { clearResult } from "@src/controller/preview";
 import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
@@ -41,10 +42,11 @@ export function createStartAction(
         }
       } catch (error) {
         if (!isControllerDisposed(state)) {
-          const recorderError = toRecorderError(error);
+          const recorderError = toRecorderError(error, defaults.classifyError);
           state.error = recorderError;
           transitionControllerStatus(state, "error");
           store.emit();
+          invokeCallback(() => defaults.onError?.(recorderError));
           throw recorderError;
         }
         started = false;

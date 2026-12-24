@@ -51,11 +51,17 @@ export function toRecorderError(
   error: unknown,
   classify: RecorderErrorClassifier = getRecorderErrorCode,
 ): RecorderError {
-  return isRecorderError(error)
-    ? error
-    : {
-        code: classify(error),
-        message: getErrorMessage(error),
-        cause: error,
-      };
+  let result: RecorderError;
+  if (isRecorderError(error)) {
+    const source = error.cause ?? error;
+    const code = classify === getRecorderErrorCode ? error.code : classify(source);
+    result = code === error.code ? error : { ...error, code };
+  } else {
+    result = {
+      code: classify(error),
+      message: getErrorMessage(error),
+      cause: error,
+    };
+  }
+  return result;
 }

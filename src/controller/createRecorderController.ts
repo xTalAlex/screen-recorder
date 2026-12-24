@@ -12,13 +12,16 @@ export function createRecorderController(
   options: RecorderControllerOptions = {},
 ): RecorderController {
   const {
-    defaultMicrophoneLabelPrefix,
+    defaultMicrophoneLabelPrefix: _labelPrefix,
     preview,
-    listMicrophones,
+    listMicrophones: _listMicrophones,
     selectedMicrophoneId,
     microphoneMuted,
     requireMicrophone,
     onMicrophoneError,
+    onStopped,
+    onError,
+    classifyError,
     ...settings
   } = options;
   const store = createControllerStore(
@@ -26,14 +29,16 @@ export function createRecorderController(
   );
   const session = createRecorderSession({
     ...settings,
-    ...createSessionCallbacks(store, { preview: preview ?? false }),
+    ...createSessionCallbacks(store, {
+      preview: preview ?? false,
+      classifyError,
+      onStopped,
+      onError,
+    }),
   });
-  const defaults = { requireMicrophone, onMicrophoneError };
+  const defaults = { requireMicrophone, onMicrophoneError, classifyError, onError };
   const recording = createRecordingControls(store, session, defaults);
-  const settingsControls = createSettingsControls(store, session, {
-    defaultMicrophoneLabelPrefix,
-    listMicrophones,
-  });
+  const settingsControls = createSettingsControls(store, session, options);
 
   function dispose(): void {
     if (!isControllerDisposed(store.state)) {

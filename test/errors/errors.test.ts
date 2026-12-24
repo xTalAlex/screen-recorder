@@ -45,4 +45,15 @@ describe("recorder errors", () => {
     const wrapped = toRecorderError(new Error("Encoder failed"));
     expect(toRecorderError(wrapped)).toBe(wrapped);
   });
+
+  it("reclassifies existing RecorderError values with custom classifiers", () => {
+    const cause = new Error("Encoder failed");
+    const wrapped = toRecorderError(cause);
+
+    expect(toRecorderError(wrapped, () => "unsupported")).toEqual({
+      ...wrapped,
+      code: "unsupported",
+    });
+    expect(toRecorderError(wrapped, () => wrapped.code)).toBe(wrapped);
+  });
 });

@@ -1,4 +1,5 @@
 import { listMicrophones as defaultListMicrophones } from "@src/capture/microphones/listMicrophones";
+import { invokeCallback } from "@src/controller/callbacks/notify";
 import type { ControllerStore } from "@src/controller/state";
 import { isControllerDisposed } from "@src/controller/status";
 import type { RecorderControllerOptions } from "@src/controller/types";
@@ -52,7 +53,7 @@ export function createSettingsControls(
         }
       } catch (error) {
         if (!isControllerDisposed(state) && currentRequest === requestId) {
-          failure = toRecorderError(error);
+          failure = toRecorderError(error, options.classifyError);
           state.microphonesError = failure;
         }
       } finally {
@@ -62,6 +63,7 @@ export function createSettingsControls(
         }
       }
       if (failure !== null) {
+        invokeCallback(() => options.onError?.(failure));
         throw failure;
       }
     }

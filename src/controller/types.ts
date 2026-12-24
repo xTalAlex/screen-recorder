@@ -1,6 +1,6 @@
 import type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones/types";
 import type { RecorderControllerStatus } from "@src/controller/status";
-import type { RecorderError } from "@src/errors";
+import type { RecorderError, RecorderErrorClassifier } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { RecorderSettingsOverrides } from "@src/settings/types";
 import type { RecorderStartOptions } from "@src/session/types";
@@ -40,6 +40,12 @@ export interface RecorderControllerOptions extends RecorderSettingsOverrides {
   requireMicrophone?: boolean;
   /** Default callback when optional microphone capture fails. */
   onMicrophoneError?: (error: RecorderError) => void;
+  /** Called after a recording stops successfully. */
+  onStopped?: (result: RecordingResult) => void;
+  /** Called when starting, recording, stopping or loading microphones fails. */
+  onError?: (error: RecorderError) => void;
+  /** Custom error classifier (default: getRecorderErrorCode). */
+  classifyError?: RecorderErrorClassifier;
 }
 
 /** Per-start options; microphone and mute overrides update controller state. */
