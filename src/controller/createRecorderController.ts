@@ -1,6 +1,7 @@
 import { createSessionCallbacks } from "@src/controller/callbacks";
 import { createRecordingControls } from "@src/controller/actions/recordingActions";
 import { createSettingsControls } from "@src/controller/actions/settingsActions";
+import { revokePreview } from "@src/controller/preview";
 import { createControllerState, createControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderController, RecorderControllerOptions } from "@src/controller/types";
@@ -12,6 +13,7 @@ export function createRecorderController(
 ): RecorderController {
   const {
     defaultMicrophoneLabelPrefix,
+    preview,
     listMicrophones,
     selectedMicrophoneId,
     microphoneMuted,
@@ -24,7 +26,7 @@ export function createRecorderController(
   );
   const session = createRecorderSession({
     ...settings,
-    ...createSessionCallbacks(store),
+    ...createSessionCallbacks(store, { preview: preview ?? false }),
   });
   const defaults = { requireMicrophone, onMicrophoneError };
   const recording = createRecordingControls(store, session, defaults);
@@ -38,6 +40,7 @@ export function createRecorderController(
       store.clearListeners();
       transitionControllerStatus(store.state, "disposed");
       session.dispose();
+      revokePreview(store.state);
       store.state.elapsedMs = 0;
       store.state.microphonesLoading = false;
       store.state.microphonesError = null;

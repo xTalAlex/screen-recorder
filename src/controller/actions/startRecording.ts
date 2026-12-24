@@ -1,4 +1,5 @@
 import { buildStartOptions, type StartDefaults } from "@src/controller/actions/startOptions";
+import { clearResult } from "@src/controller/preview";
 import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderControllerStartOptions } from "@src/controller/types";
@@ -19,7 +20,7 @@ export function createStartAction(
       !isControllerDisposed(state) &&
       (state.status === "idle" || state.status === "stopped" || state.status === "error");
     if (canStart) {
-      state.result = null;
+      clearResult(state);
       state.elapsedMs = 0;
       state.error = null;
       transitionControllerStatus(state, "requesting");

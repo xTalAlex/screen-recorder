@@ -120,9 +120,9 @@ unsubscribe();
 recorder.dispose();
 ```
 
-Controller options extend `RecorderSettingsOverrides` and accept `defaultMicrophoneLabelPrefix`, `listMicrophones` (custom loader, default `listMicrophones`), initial `selectedMicrophoneId` and `microphoneMuted`, and default `requireMicrophone` / `onMicrophoneError` for starts.
+Controller options extend `RecorderSettingsOverrides` and accept `preview` (default `false`), `defaultMicrophoneLabelPrefix`, `listMicrophones` (custom loader, default `listMicrophones`), initial `selectedMicrophoneId` and `microphoneMuted`, and default `requireMicrophone` / `onMicrophoneError` for starts.
 
-`getSnapshot()` returns the current snapshot with `status` (`idle`, `requesting`, `recording`, `paused`, `stopping`, `stopped`, `error`, `disposed`), `recordingSupported` (`null` until `checkBrowserSupport()` is called), `elapsedMs`, `microphoneMuted`, `selectedMicrophoneId`, `microphones`, `microphonesLoading`, `microphonesError`, `result` and `error` (`RecorderError | null`). Snapshots are stable between changes, and `subscribe(listener)` returns an unsubscribe function — compatible with vanilla JS, React (`useSyncExternalStore`), Vue, Alpine and others.
+`getSnapshot()` returns the current snapshot with `status` (`idle`, `requesting`, `recording`, `paused`, `stopping`, `stopped`, `error`, `disposed`), `recordingSupported` (`null` until `checkBrowserSupport()` is called), `elapsedMs`, `microphoneMuted`, `selectedMicrophoneId`, `microphones`, `microphonesLoading`, `microphonesError`, `result`, `previewUrl` and `error` (`RecorderError | null`). Snapshots are stable between changes, and `subscribe(listener)` returns an unsubscribe function — compatible with vanilla JS, React (`useSyncExternalStore`), Vue, Alpine and others. Preview object URLs are created when `preview` is enabled (default `false`) and revoked on `discard()`, `start()` and `dispose()`.
 
 `start(options?)` accepts `RecorderStartOptions`; per-start `microphoneDeviceId` and `microphoneMuted` update controller state and take precedence over controller defaults. `start()` resolves to `true` when capture starts and `false` on user cancellation; a real failure updates the snapshot to `error` and rejects with the same `RecorderError`. `checkBrowserSupport()` updates `recordingSupported` and notifies subscribers only when the value changes. `loadMicrophones()` updates `microphones` / `microphonesLoading`, records failures in `microphonesError` and rejects with the same `RecorderError` without clearing the previous list; stale concurrent responses and responses after `dispose()` are ignored. `discard()` only clears completed (`stopped` or `error`) results. `dispose()` moves the controller to `disposed` and clears listeners. The controller exposes `getSnapshot()`, `subscribe(listener)`, `checkBrowserSupport()`, `loadMicrophones()`, `setSelectedMicrophoneId(deviceId)`, `setMicrophoneMuted(muted)`, `start(options?)`, `stop()`, `pause()`, `resume()`, `togglePause()`, `discard()` and `dispose()`. Browser APIs are only touched when methods are called, so creating a controller during SSR is safe.
 
@@ -176,7 +176,7 @@ Creates a recorder session. Callbacks are required unless marked optional; all n
 
 ### `createRecorderController(options)`
 
-Creates an observable controller around a recorder session. Accepts all `RecorderSettings` overrides plus `defaultMicrophoneLabelPrefix`, `listMicrophones`, `selectedMicrophoneId`, `microphoneMuted`, `requireMicrophone` and `onMicrophoneError`, and returns:
+Creates an observable controller around a recorder session. Accepts all `RecorderSettings` overrides plus `preview`, `defaultMicrophoneLabelPrefix`, `listMicrophones`, `selectedMicrophoneId`, `microphoneMuted`, `requireMicrophone` and `onMicrophoneError`, and returns:
 
 | Method                        | Description                                                                                                                       |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |

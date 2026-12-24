@@ -1,3 +1,4 @@
+import { clearResult, setResult } from "@src/controller/preview";
 import type { ControllerStore } from "@src/controller/state";
 import { mapSessionStatus, transitionControllerStatus } from "@src/controller/status";
 import { toRecorderError } from "@src/errors";
@@ -9,8 +10,16 @@ export type ControllerSessionCallbacks = Pick<
   "onElapsed" | "onStopped" | "onError" | "onStateChange"
 >;
 
+/** Controller-level options consumed by the session callback bridge. */
+export interface CallbackOptions {
+  preview: boolean;
+}
+
 /** Builds session callbacks that mirror session events into the store. */
-export function createSessionCallbacks(store: ControllerStore): ControllerSessionCallbacks {
+export function createSessionCallbacks(
+  store: ControllerStore,
+  options: CallbackOptions,
+): ControllerSessionCallbacks {
   const { state } = store;
   return {
     onElapsed(ms) {
@@ -25,13 +34,13 @@ export function createSessionCallbacks(store: ControllerStore): ControllerSessio
       }
     },
     onStopped(result) {
-      state.result = result;
+      setResult(state, result, options.preview);
       state.elapsedMs = result.durationMs;
       transitionControllerStatus(state, "stopped");
       store.emit();
     },
     onError(error) {
-      state.result = null;
+      clearResult(state);
       state.error = toRecorderError(error);
       transitionControllerStatus(state, "error");
       store.emit();

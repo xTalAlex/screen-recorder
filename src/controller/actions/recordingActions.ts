@@ -1,5 +1,6 @@
 import type { StartDefaults } from "@src/controller/actions/startOptions";
 import { createStartAction } from "@src/controller/actions/startRecording";
+import { clearResult } from "@src/controller/preview";
 import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderControllerStartOptions } from "@src/controller/types";
@@ -57,7 +58,7 @@ export function createRecordingControls(
 
   function discard(): void {
     if (!isControllerDisposed(state) && (state.status === "stopped" || state.status === "error")) {
-      state.result = null;
+      clearResult(state);
       state.elapsedMs = 0;
       state.error = null;
       transitionControllerStatus(state, "idle");

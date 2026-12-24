@@ -69,6 +69,7 @@ describe("createRecorderController errors", () => {
     expect(controller.getSnapshot()).toMatchObject({
       status: "error",
       result: null,
+      previewUrl: null,
       error: { code: "recording-failed", message: "Encoder failed" },
     });
     expect(controller.getSnapshot().error).toBe(error);

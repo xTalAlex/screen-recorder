@@ -15,6 +15,7 @@ export interface ControllerState {
   microphonesLoading: boolean;
   microphonesError: RecorderError | null;
   result: RecordingResult | null;
+  previewUrl: string | null;
   error: RecorderError | null;
 }
 
@@ -36,6 +37,7 @@ export function createControllerState(initial: ControllerInitialState = {}): Con
     microphonesLoading: false,
     microphonesError: null,
     result: null,
+    previewUrl: null,
     error: null,
   };
 }
@@ -52,6 +54,7 @@ export function createControllerSnapshot(state: ControllerState): RecorderSnapsh
     microphonesLoading: state.microphonesLoading,
     microphonesError: state.microphonesError,
     result: state.result,
+    previewUrl: state.previewUrl,
     error: state.error,
   };
 }

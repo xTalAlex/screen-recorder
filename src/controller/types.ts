@@ -21,12 +21,15 @@ export interface RecorderSnapshot {
   microphonesLoading: boolean;
   microphonesError: RecorderError | null;
   result: RecordingResult | null;
+  previewUrl: string | null;
   error: RecorderError | null;
 }
 
 /** Options for creating a recorder controller. */
 export interface RecorderControllerOptions extends RecorderSettingsOverrides {
   defaultMicrophoneLabelPrefix?: string;
+  /** Creates and revokes preview object URLs for finished recordings (default: false). */
+  preview?: boolean;
   /** Custom microphone loader (default: listMicrophones). */
   listMicrophones?: MicrophoneLister;
   /** Initial microphone device selection. */

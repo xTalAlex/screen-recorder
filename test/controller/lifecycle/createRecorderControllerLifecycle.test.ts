@@ -67,6 +67,7 @@ describe("createRecorderController lifecycle", () => {
       status: "stopped",
       elapsedMs: 5_000,
       result,
+      previewUrl: null,
     });
 
     controller.discard();

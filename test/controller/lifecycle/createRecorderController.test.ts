@@ -36,6 +36,7 @@ describe("createRecorderController", () => {
       microphonesLoading: false,
       microphonesError: null,
       result: null,
+      previewUrl: null,
       error: null,
     });
     expect(controller.getSnapshot()).toBe(initial);
@@ -68,6 +69,7 @@ describe("createRecorderController", () => {
       status: "disposed",
       elapsedMs: 0,
       result: null,
+      previewUrl: null,
       error: null,
     });
   });
