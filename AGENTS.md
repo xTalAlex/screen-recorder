@@ -22,6 +22,13 @@ This repository is a dedicated package: readability is the priority.
 - Name helpers by responsibility: `fake<Subject>.ts`, `<subject>Mocks.ts`, `<subject>Stubs.ts`, `<subject>Harness.ts`, `<subject>Fixture.ts`, or purpose-specific utility names. Avoid generic `helpers.ts`, `stubs.ts`, `fixture.ts` and `*TestHelpers.ts`.
 - Keep helpers under 100 lines with named exports; install global stubs through `install*` helpers and clean them up in tests.
 
+## Source conventions
+
+- Group `src/` by domain/topic (`capture/`, `recording/`, `session/`, `controller/`, ...); a topic exposes its boundary through `index.ts`, while internal subfolders are imported directly.
+- Put topic-shared types in `types.ts`. State machines keep their status union, transition map and transition helpers in a dedicated `status.ts`; never assign `state.status` directly outside that module.
+- Pass mutable state explicitly as the first parameter of lifecycle functions; use factory names (`createX`, `startX`, `pickX`, `resolveX`) and predicate names (`isX`).
+- Use subfolders for cohesive sub-domains (`session/lifecycle/...`, `recording/webcodecs/output/...`) and keep shared error modeling in `errors/`.
+
 ## Project conventions
 
 - Strict TypeScript, ESM modules.

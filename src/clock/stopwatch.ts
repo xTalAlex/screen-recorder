@@ -1,12 +1,4 @@
-/**
- * Measures elapsed time for a single recording clip, excluding paused
- * intervals. Unlike RecordingClock it has no ticker or duration limit.
- */
-export interface ElapsedStopwatch {
-  pause(): void;
-  resume(): void;
-  getElapsedMs(): number;
-}
+import type { ElapsedStopwatch } from "@src/clock/types";
 
 /** Creates a stopwatch whose elapsed value is always at least 1 ms. */
 export function createElapsedStopwatch(): ElapsedStopwatch {
