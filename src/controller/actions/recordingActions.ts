@@ -1,5 +1,6 @@
 import { createStartAction } from "@src/controller/actions/startRecording";
-import { isControllerDisposed, type ControllerStore } from "@src/controller/state";
+import { type ControllerStore } from "@src/controller/state";
+import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderSession } from "@src/session/types";
 
 /** Recording lifecycle actions exposed by the controller. */
@@ -56,7 +57,7 @@ export function createRecordingControls(
       state.result = null;
       state.elapsedMs = 0;
       state.error = null;
-      state.status = "idle";
+      transitionControllerStatus(state, "idle");
       store.emit();
     }
   }

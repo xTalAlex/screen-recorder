@@ -1,10 +1,7 @@
 import { createSessionCallbacks } from "@src/controller/callbacks";
 import { createRecordingControls } from "@src/controller/actions/recordingActions";
-import {
-  createControllerState,
-  createControllerStore,
-  isControllerDisposed,
-} from "@src/controller/state";
+import { createControllerState, createControllerStore } from "@src/controller/state";
+import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderController, RecorderControllerOptions } from "@src/controller/types";
 import { createRecorderSession } from "@src/session/createRecorderSession";
 
@@ -22,7 +19,7 @@ export function createRecorderController(
   function dispose(): void {
     if (!isControllerDisposed(store.state)) {
       store.clearListeners();
-      store.state.status = "disposed";
+      transitionControllerStatus(store.state, "disposed");
       session.dispose();
       store.state.elapsedMs = 0;
       store.state.result = null;

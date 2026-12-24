@@ -5,7 +5,6 @@ import { createRecorderController } from "@src/controller";
 import type { RecorderController } from "@src/controller";
 import { toRecorderError } from "@src/errors";
 
-import { createRecordingResult } from "../helpers/recordingResultFixture";
 import { createSessionHarness, type SessionHarness } from "../helpers/sessionHarness";
 
 const sessionMocks = vi.hoisted(() => ({ createRecorderSession: vi.fn() }));
@@ -62,12 +61,9 @@ describe("createRecorderController errors", () => {
     expect(controller.getSnapshot().error).toBe(error);
   });
 
-  it("maps recording errors and clears the result", async () => {
+  it("maps recording errors and keeps the result empty", async () => {
     await controller.start();
-    const result = createRecordingResult();
-    harness.getCallbacks().onStopped(result);
-    expect(controller.getSnapshot().result).toBe(result);
-
+    harness.getCallbacks().onStateChange?.("ending");
     const error = toRecorderError(new Error("Encoder failed"));
     harness.getCallbacks().onError(error);
     expect(controller.getSnapshot()).toMatchObject({

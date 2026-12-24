@@ -1,6 +1,6 @@
 import type { ControllerStore } from "@src/controller/state";
+import { mapSessionStatus, transitionControllerStatus } from "@src/controller/status";
 import { toRecorderError } from "@src/errors";
-import { mapSessionStatus } from "@src/controller/state";
 import type { RecorderSessionOptions } from "@src/session/types";
 
 /** Session callbacks required by the recorder controller. */
@@ -20,20 +20,20 @@ export function createSessionCallbacks(store: ControllerStore): ControllerSessio
     onStateChange(sessionStatus) {
       const status = mapSessionStatus(sessionStatus, state.status);
       if (status !== state.status) {
-        state.status = status;
+        transitionControllerStatus(state, status);
         store.emit();
       }
     },
     onStopped(result) {
       state.result = result;
       state.elapsedMs = result.durationMs;
-      state.status = "stopped";
+      transitionControllerStatus(state, "stopped");
       store.emit();
     },
     onError(error) {
       state.result = null;
       state.error = toRecorderError(error);
-      state.status = "error";
+      transitionControllerStatus(state, "error");
       store.emit();
     },
   };

@@ -1,6 +1,7 @@
+import type { RecorderControllerStatus } from "@src/controller/status";
+import type { RecorderSnapshot } from "@src/controller/types";
 import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
-import type { RecorderControllerStatus, RecorderSnapshot } from "@src/controller/types";
 
 /** Mutable internal state owned by a recorder controller. */
 export interface ControllerState {
@@ -18,11 +19,6 @@ export function createControllerState(): ControllerState {
     result: null,
     error: null,
   };
-}
-
-/** Checks whether the controller has been permanently disposed. */
-export function isControllerDisposed(state: ControllerState): boolean {
-  return state.status === "disposed";
 }
 
 /** Builds an immutable snapshot from mutable controller state. */

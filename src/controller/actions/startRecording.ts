@@ -1,4 +1,5 @@
-import { isControllerDisposed, type ControllerStore } from "@src/controller/state";
+import { type ControllerStore } from "@src/controller/state";
+import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import { toRecorderError } from "@src/errors";
 import type { RecorderSession } from "@src/session/types";
 
@@ -18,12 +19,12 @@ export function createStartAction(
       state.result = null;
       state.elapsedMs = 0;
       state.error = null;
-      state.status = "requesting";
+      transitionControllerStatus(state, "requesting");
       store.emit();
       try {
         started = await session.start();
         if (!isControllerDisposed(state) && state.status === "requesting") {
-          state.status = started ? "recording" : "idle";
+          transitionControllerStatus(state, started ? "recording" : "idle");
           store.emit();
         } else if (isControllerDisposed(state)) {
           started = false;
@@ -32,7 +33,7 @@ export function createStartAction(
         if (!isControllerDisposed(state)) {
           const recorderError = toRecorderError(error);
           state.error = recorderError;
-          state.status = "error";
+          transitionControllerStatus(state, "error");
           store.emit();
           throw recorderError;
         }

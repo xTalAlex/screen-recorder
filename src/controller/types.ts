@@ -1,10 +1,9 @@
+import type { RecorderControllerStatus } from "@src/controller/status";
 import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { RecorderSettingsOverrides } from "@src/settings/types";
 
-/** High-level lifecycle status exposed by the recorder controller. */
-export type RecorderControllerStatus =
-  "idle" | "requesting" | "recording" | "paused" | "stopping" | "stopped" | "error" | "disposed";
+export type { RecorderControllerStatus } from "@src/controller/status";
 
 /** Immutable snapshot of the controller state. */
 export interface RecorderSnapshot {
