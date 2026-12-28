@@ -11,18 +11,24 @@ export function createWebCodecsControls(
 ): Pick<ActiveRecording, "stop" | "cancel" | "pause" | "resume"> {
   const state: WebCodecsControlState = {
     stopPromise: null,
+    cancelPromise: null,
     cancelled: false,
     paused: false,
   };
   const stop = () => stopWebCodecsRecording(deps, state);
-  const cancel = async () => {
-    if (!state.cancelled) {
-      state.cancelled = true;
-      if (state.stopPromise === null) {
-        closeRecordingSources(deps);
-        await deps.output.cancel().catch(() => {});
-      }
+  const cancel = (): Promise<void> => {
+    if (state.cancelPromise === null) {
+      state.cancelPromise = (async () => {
+        if (state.stopPromise !== null) {
+          await state.stopPromise.catch(() => {});
+        } else {
+          state.cancelled = true;
+          closeRecordingSources(deps);
+          await deps.output.cancel().catch(() => {});
+        }
+      })();
     }
+    return state.cancelPromise;
   };
   const pause = (): void => {
     if (!state.cancelled && state.stopPromise === null && !state.paused) {

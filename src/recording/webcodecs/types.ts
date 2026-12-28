@@ -40,6 +40,7 @@ export interface WebCodecsControlDeps {
 /** Shared state used by the WebCodecs recording controls. */
 export interface WebCodecsControlState {
   stopPromise: Promise<RecordingResult> | null;
+  cancelPromise: Promise<void> | null;
   cancelled: boolean;
   paused: boolean;
 }
