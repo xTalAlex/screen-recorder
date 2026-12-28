@@ -5,6 +5,8 @@ import { createElapsedStopwatch } from "@src/clock";
 import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
 import { createRecordingOutput } from "@src/recording/webcodecs/output/createRecordingOutput";
 import { createWebCodecsControls } from "@src/recording/webcodecs/createWebCodecsControls";
+import { START_TIMEOUT_MS } from "@src/recording/timeouts";
+import { withTimeout } from "@src/support/withTimeout";
 
 type Mediabunny = typeof import("mediabunny");
 
@@ -14,10 +16,18 @@ export async function createWebCodecsRecording(
   options: RecorderOptions = {},
 ): Promise<ActiveRecording | null> {
   const settings = resolveRecorderSettings(options.settings);
-  const mediabunny: Mediabunny = await import("mediabunny");
+  const mediabunny: Mediabunny = await withTimeout(
+    import("mediabunny"),
+    START_TIMEOUT_MS,
+    "Timed out loading WebCodecs encoder",
+  );
   const { width, height } = getScaledVideoSize(capture.videoTrack, settings);
   const hasAudio = capture.audioTrack !== null;
-  const plan = await pickEncoderPlan(mediabunny, width, height, hasAudio, settings);
+  const plan = await withTimeout(
+    pickEncoderPlan(mediabunny, width, height, hasAudio, settings),
+    START_TIMEOUT_MS,
+    "Timed out probing WebCodecs codecs",
+  );
   let recording: ActiveRecording | null = null;
   if (plan !== null) {
     const output = await createRecordingOutput(mediabunny, capture, plan, {

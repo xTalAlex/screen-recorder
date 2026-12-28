@@ -1,4 +1,5 @@
 import { AUTO_STOP_SIZE_RATIO, type RecorderSettings } from "@src/settings";
+import { invokeCallback } from "@src/support/callbacks";
 
 /** Computes the encoded byte threshold that triggers an automatic stop. */
 export function getAutoStopSizeBytes(settings: RecorderSettings): number {
@@ -14,7 +15,32 @@ export function createSizeLimitNotifier(
   return (bytes) => {
     if (!notified && bytes >= limitBytes) {
       notified = true;
-      onLimit?.();
+      invokeCallback(onLimit);
     }
+  };
+}
+
+/** Defers size-limit notifications until the recording has been committed. */
+export function createDeferredSizeLimitNotifier(
+  limitBytes: number,
+  onLimit?: () => void,
+): { track(bytes: number): void; commit(): void } {
+  let committed = false;
+  let reached = false;
+  const notify = createSizeLimitNotifier(limitBytes, () => {
+    if (committed) {
+      invokeCallback(onLimit);
+    } else {
+      reached = true;
+    }
+  });
+  return {
+    track: notify,
+    commit() {
+      if (!committed) {
+        committed = true;
+        if (reached) invokeCallback(onLimit);
+      }
+    },
   };
 }

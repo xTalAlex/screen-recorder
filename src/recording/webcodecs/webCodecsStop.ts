@@ -1,11 +1,13 @@
 import { createRecordingCancelledError, createRecordingError } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { WebCodecsControlDeps, WebCodecsControlState } from "@src/recording/webcodecs/types";
+import { cleanupSafely } from "@src/support/safeRun";
 
 /** Closes the video and optional audio sources of a recording. */
 export function closeRecordingSources(deps: WebCodecsControlDeps): void {
-  deps.videoSource.close();
-  if (deps.audioSource !== null) deps.audioSource.close();
+  const { audioSource } = deps;
+  cleanupSafely(() => deps.videoSource.close());
+  if (audioSource !== null) cleanupSafely(() => audioSource.close());
 }
 
 /** Stops or rejects a WebCodecs recording, caching the resulting promise. */

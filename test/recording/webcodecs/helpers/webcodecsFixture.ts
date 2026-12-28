@@ -39,8 +39,10 @@ export const encoderPlanMocks = {
 /** Creates a minimal screen capture stub for recording tests. */
 export function createFakeCapture(): ScreenCapture {
   return {
-    videoTrack: { stop: vi.fn() } as unknown as MediaStreamTrack,
+    videoTrack: { kind: "video", readyState: "live", stop: vi.fn() } as unknown as MediaStreamTrack,
+    screenStream: { getVideoTracks: () => [] },
     audioTrack: null,
+    micStream: null,
     release: vi.fn(),
   } as unknown as ScreenCapture;
 }
@@ -49,6 +51,12 @@ export function createFakeCapture(): ScreenCapture {
 export function resetWebCodecsFixture(): void {
   mediabunnyState.buffer = new ArrayBuffer(8);
   mediabunnyState.videoConfig = null;
+  mediabunnyState.videoSource.errorPromise = Promise.resolve();
+  mediabunnyState.audioSource.errorPromise = Promise.resolve();
+  mediabunnyState.videoSource.close.mockImplementation(() => {});
+  mediabunnyState.audioSource.close.mockImplementation(() => {});
+  mediabunnyState.output.addVideoTrack.mockImplementation(() => {});
+  mediabunnyState.output.addAudioTrack.mockImplementation(() => {});
   mediabunnyState.output.start.mockResolvedValue(undefined);
   mediabunnyState.output.finalize.mockResolvedValue(undefined);
   mediabunnyState.output.getMimeType.mockResolvedValue("video/webm");
