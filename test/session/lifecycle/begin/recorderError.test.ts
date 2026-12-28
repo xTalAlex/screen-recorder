@@ -22,7 +22,10 @@ describe("recorder session recorder errors", () => {
 
   it("aborts and cancels when the recorder reports an error", async () => {
     await harness.session.start();
-    const options = pipelineMocks.startRecorder.mock.calls.at(-1)?.[1];
+    const options =
+      pipelineMocks.startRecorder.mock.calls[
+        pipelineMocks.startRecorder.mock.calls.length - 1
+      ]?.[1];
     const error = new Error("encoding failed");
     options.onError(error);
 

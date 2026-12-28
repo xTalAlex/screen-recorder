@@ -1,6 +1,8 @@
 /** Creates a recording error, preserving the original cause when known. */
 export function createRecordingError(message: string, cause?: unknown): Error {
-  return cause === undefined ? new Error(message) : new Error(message, { cause });
+  const error = new Error(message);
+  if (cause !== undefined) (error as Error & { cause?: unknown }).cause = cause;
+  return error;
 }
 
 /** Creates a generic recording failure. */

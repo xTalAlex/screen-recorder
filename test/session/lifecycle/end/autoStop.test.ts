@@ -22,7 +22,10 @@ describe("recorder session automatic stops", () => {
 
   it("stops when the size limit is reached", async () => {
     await harness.session.start();
-    const options = pipelineMocks.startRecorder.mock.calls.at(-1)?.[1];
+    const options =
+      pipelineMocks.startRecorder.mock.calls[
+        pipelineMocks.startRecorder.mock.calls.length - 1
+      ]?.[1];
     options.onSizeLimit();
 
     await vi.waitFor(() => expect(harness.stopMock).toHaveBeenCalledTimes(1));
