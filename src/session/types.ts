@@ -2,6 +2,7 @@ import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording";
 import type { RecorderSettingsOverrides } from "@src/settings";
 import type { SessionStatus } from "@src/session/status";
+import type { WarningHandler } from "@src/support/report";
 
 export type { SessionStatus } from "@src/session/status";
 
@@ -9,6 +10,10 @@ export type { SessionStatus } from "@src/session/status";
 export interface RecorderStartOptions {
   microphoneDeviceId?: string;
   microphoneMuted?: boolean;
+  /** Set to false to skip microphone capture entirely (default: true). */
+  microphone?: boolean;
+  /** Constraint overrides merged into the default microphone constraints. */
+  microphoneConstraints?: MediaTrackConstraints;
   /** Fails start when microphone capture is unavailable. */
   requireMicrophone?: boolean;
   /** Called when optional microphone capture fails and recording continues. */
@@ -22,6 +27,8 @@ export interface RecorderSessionOptions extends RecorderSettingsOverrides {
   onError(error: RecorderError): void;
   /** Called whenever the session lifecycle status changes. */
   onStateChange?(status: SessionStatus): void;
+  /** Receives recoverable capture and encoding warnings instead of console.warn. */
+  onWarning?: WarningHandler;
 }
 
 /** Handle to a screen recording session. */

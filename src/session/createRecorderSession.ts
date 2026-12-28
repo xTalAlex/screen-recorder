@@ -8,6 +8,7 @@ import { setMicrophoneMuted } from "@src/session/lifecycle/controls/mute";
 import { pauseSession, resumeSession } from "@src/session/lifecycle/controls/pause";
 import type { SessionState } from "@src/session/lifecycle/state";
 import type { RecorderSession, RecorderSessionOptions } from "@src/session/types";
+import { invokeCallback } from "@src/support/callbacks";
 
 /** Creates a recorder session that manages capture, encoding and lifecycle. */
 export function createRecorderSession(options: RecorderSessionOptions): RecorderSession {
@@ -20,14 +21,15 @@ export function createRecorderSession(options: RecorderSessionOptions): Recorder
     microphoneMuted: false,
     clock: createRecordingClock({
       maxDurationMs: settings.maxDurationMs,
-      onTick: (ms) => options.onElapsed(ms),
+      onTick: (ms) => invokeCallback(options.onElapsed, ms),
       onMaxDuration: () => void endSession(state),
     }),
     unloadGuard: createUnloadGuard(),
     onTrackEnded: () => {},
-    onStopped: (result) => options.onStopped(result),
-    onError: (error) => options.onError(error),
-    onStateChange: (status) => options.onStateChange?.(status),
+    onStopped: (result) => invokeCallback(options.onStopped, result),
+    onError: (error) => invokeCallback(options.onError, error),
+    onStateChange: (status) => invokeCallback(options.onStateChange, status),
+    onWarning: options.onWarning,
   };
 
   return {

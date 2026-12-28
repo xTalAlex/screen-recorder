@@ -4,6 +4,7 @@ import type { RecorderError } from "@src/errors";
 import type { ActiveRecording, RecordingResult } from "@src/recording";
 import type { SessionStatus } from "@src/session/status";
 import type { UnloadGuard } from "@src/session/unloadGuard";
+import type { WarningHandler } from "@src/support/report";
 
 /** Mutable state shared by the session lifecycle actions. */
 export interface SessionState {
@@ -18,6 +19,7 @@ export interface SessionState {
   onStopped(result: RecordingResult): void;
   onError(error: RecorderError): void;
   onStateChange(status: SessionStatus): void;
+  onWarning?: WarningHandler;
 }
 
 /** Applies the stored mute state to the captured microphone track. */
