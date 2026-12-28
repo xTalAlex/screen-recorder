@@ -1,5 +1,5 @@
 import { buildStartOptions, type StartDefaults } from "@src/controller/actions/startOptions";
-import { invokeCallback } from "@src/controller/callbacks/notify";
+import { invokeCallback } from "@src/support/callbacks";
 import { clearResult } from "@src/controller/preview";
 import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";

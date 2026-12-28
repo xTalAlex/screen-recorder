@@ -1,4 +1,4 @@
-import { invokeCallback } from "@src/controller/callbacks/notify";
+import { invokeCallback } from "@src/support/callbacks";
 import { clearResult, setResult } from "@src/controller/preview";
 import type { ControllerStore } from "@src/controller/state";
 import { mapSessionStatus, transitionControllerStatus } from "@src/controller/status";

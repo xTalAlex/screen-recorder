@@ -1,5 +1,5 @@
 import { listMicrophones as defaultListMicrophones } from "@src/capture/microphones/listMicrophones";
-import { invokeCallback } from "@src/controller/callbacks/notify";
+import { invokeCallback } from "@src/support/callbacks";
 import type { ControllerStore } from "@src/controller/state";
 import { isControllerDisposed } from "@src/controller/status";
 import type { RecorderControllerOptions } from "@src/controller/types";
