@@ -34,6 +34,8 @@ describe("recorder session start", () => {
     expect(captureMocks.captureScreen).toHaveBeenCalledWith({
       microphoneDeviceId: "mic-1",
       frameRateFps: 24,
+      maxVideoWidth: 1280,
+      maxVideoHeight: 720,
     });
     expect(pipelineMocks.startRecorder).toHaveBeenCalledWith(
       harness.fakeCapture.capture,

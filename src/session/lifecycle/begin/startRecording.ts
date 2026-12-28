@@ -18,7 +18,7 @@ export async function startRecording(
   settings: RecorderSettings,
   startOptions: RecorderStartOptions,
 ): Promise<boolean> {
-  const capture = await captureScreen(buildCaptureOptions(settings, startOptions));
+  const capture = await captureScreen(buildCaptureOptions(settings, startOptions, state.onWarning));
   state.capture = capture;
   let started = false;
   if (state.status === "beginning") {
@@ -30,6 +30,7 @@ export async function startRecording(
       settings,
       onError: (error) => void failSession(state, error),
       onSizeLimit: () => void endSession(state),
+      onWarning: state.onWarning,
     });
     if (getSessionStatus(state) === "beginning") {
       state.recording = recording;
