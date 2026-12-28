@@ -24,7 +24,7 @@ export async function pickContainerPlan(
 ): Promise<EncoderPlan | null> {
   const { container, videoCodecs, audioCodecs, width, height, hasAudio } = options;
   const { settings } = options;
-  const videoQuality = createVideoQuality(mediabunny);
+  const videoQuality = createVideoQuality(mediabunny, settings);
   const audioQuality = createAudioQuality(mediabunny, settings);
   const videoCodec = await mediabunny.getFirstEncodableVideoCodec(videoCodecs, {
     width,

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { getScaledVideoSize } from "@src/encoding";
 import { DEFAULT_RECORDER_SETTINGS } from "@src/settings";
@@ -45,5 +45,27 @@ describe("getScaledVideoSize", () => {
     const size = getScaledVideoSize(createTrack(1, 1));
 
     expect(size).toEqual({ width: 2, height: 2 });
+  });
+});
+
+describe("getScaledVideoSize guards", () => {
+  it("avoids stretching when only one source dimension is reported", () => {
+    expect(getScaledVideoSize(createTrack(1920))).toEqual({
+      width: DEFAULT_RECORDER_SETTINGS.maxVideoWidth,
+      height: DEFAULT_RECORDER_SETTINGS.maxVideoHeight,
+    });
+  });
+
+  it("never exceeds an odd maximum bound when rounding", () => {
+    const size = getScaledVideoSize(createTrack(1000, 1000), {
+      ...DEFAULT_RECORDER_SETTINGS,
+      maxVideoWidth: 999,
+      maxVideoHeight: 999,
+    });
+
+    expect(size.width).toBeLessThanOrEqual(999);
+    expect(size.height).toBeLessThanOrEqual(999);
+    expect(size.width % 2).toBe(0);
+    expect(size.height % 2).toBe(0);
   });
 });

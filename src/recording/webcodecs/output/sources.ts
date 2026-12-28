@@ -12,8 +12,16 @@ import {
   createVideoQuality,
 } from "@src/encoding";
 import type { SourceConfig } from "@src/recording/webcodecs/types";
+import { cleanupSafely } from "@src/support/safeRun";
 
 type Mediabunny = typeof import("mediabunny");
+type Source = { close(): void };
+
+/** Closes any source that was created before a failure. */
+function closeSources(videoSource: Source | null, audioSource: Source | null): void {
+  if (videoSource !== null) cleanupSafely(() => videoSource.close());
+  if (audioSource !== null) cleanupSafely(() => audioSource.close());
+}
 
 /** Creates the video source and optional audio source for an output. */
 export function createRecordingSources(
@@ -27,31 +35,38 @@ export function createRecordingSources(
   audioSource: MediaStreamAudioTrackSource | null;
 } {
   const { width, height, hasAudio, settings } = config;
-  const videoSource = new mediabunny.MediaStreamVideoTrackSource(
-    capture.videoTrack as MediaStreamVideoTrack,
-    {
-      codec: plan.videoCodec,
-      quality: createVideoQuality(mediabunny),
-      keyFrameInterval: settings.videoKeyframeIntervalSeconds,
-      transform: { width, height, fit: "fill" },
-      onEncodedPacket,
-    },
-    { frameRate: settings.frameRateFps, timestampBase: "synced-zero" },
-  );
-
+  let videoSource: MediaStreamVideoTrackSource | null = null;
   let audioSource: MediaStreamAudioTrackSource | null = null;
-  if (hasAudio && capture.audioTrack !== null && plan.audioCodec !== null) {
-    audioSource = new mediabunny.MediaStreamAudioTrackSource(
-      capture.audioTrack as MediaStreamAudioTrack,
+  try {
+    videoSource = new mediabunny.MediaStreamVideoTrackSource(
+      capture.videoTrack as MediaStreamVideoTrack,
       {
-        codec: plan.audioCodec,
-        quality: createAudioQuality(mediabunny, settings),
-        transform: { ...AUDIO_ENCODING },
+        codec: plan.videoCodec,
+        quality: createVideoQuality(mediabunny, settings),
+        keyFrameInterval: settings.videoKeyframeIntervalSeconds,
+        transform: { width, height, fit: "contain" },
         onEncodedPacket,
       },
-      { timestampBase: "synced-zero" },
+      { frameRate: settings.frameRateFps, timestampBase: "synced-zero" },
     );
+    if (hasAudio && capture.audioTrack !== null && plan.audioCodec !== null) {
+      audioSource = new mediabunny.MediaStreamAudioTrackSource(
+        capture.audioTrack as MediaStreamAudioTrack,
+        {
+          codec: plan.audioCodec,
+          quality: createAudioQuality(mediabunny, settings),
+          transform: { ...AUDIO_ENCODING },
+          onEncodedPacket,
+        },
+        { timestampBase: "synced-zero" },
+      );
+    }
+  } catch (error) {
+    closeSources(videoSource, audioSource);
+    throw error;
   }
-
-  return { videoSource, audioSource };
+  return {
+    videoSource: videoSource as MediaStreamVideoTrackSource,
+    audioSource,
+  };
 }
