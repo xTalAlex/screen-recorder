@@ -1,12 +1,22 @@
+import { cleanupSafely } from "@src/support/safeRun";
+import { reportWarning, type WarningHandler } from "@src/support/report";
+
 export interface MixedAudio {
   track: MediaStreamTrack | null;
   context: AudioContext | null;
 }
 
+/** Closes a context and disconnects mixer sources without throwing. */
+function releaseMixer(context: AudioContext | null, sources: AudioNode[]): void {
+  sources.forEach((source) => cleanupSafely(() => source.disconnect()));
+  if (context !== null) cleanupSafely(() => void context.close().catch(() => {}));
+}
+
 /** Mixes multiple tracks through Web Audio, falling back to the first track on failure. */
-function mixWithAudioContext(tracks: MediaStreamTrack[]): MixedAudio {
-  let mixed: MixedAudio = { track: tracks[0], context: null };
+function mixWithAudioContext(tracks: MediaStreamTrack[], onWarning?: WarningHandler): MixedAudio {
+  let mixed: MixedAudio = { track: tracks[0] ?? null, context: null };
   let context: AudioContext | null = null;
+  const sources: AudioNode[] = [];
 
   try {
     const activeContext = new AudioContext();
@@ -15,6 +25,7 @@ function mixWithAudioContext(tracks: MediaStreamTrack[]): MixedAudio {
 
     tracks.forEach((track) => {
       const source = activeContext.createMediaStreamSource(new MediaStream([track]));
+      sources.push(source);
       source.connect(destination);
     });
 
@@ -24,23 +35,23 @@ function mixWithAudioContext(tracks: MediaStreamTrack[]): MixedAudio {
     }
     mixed = { track, context: activeContext };
   } catch (error) {
-    console.warn("Failed to mix audio tracks, using first track", error);
-    context?.close().catch(() => {});
+    reportWarning("Failed to mix audio tracks, using first track", error, onWarning);
+    releaseMixer(context, sources);
   }
 
   return mixed;
 }
 
 /** Mixes system and microphone audio tracks into a single track. */
-export function mixAudioTracks(tracks: MediaStreamTrack[]): MixedAudio {
+export function mixAudioTracks(tracks: MediaStreamTrack[], onWarning?: WarningHandler): MixedAudio {
   let mixed: MixedAudio;
 
   if (tracks.length === 0) {
     mixed = { track: null, context: null };
   } else if (tracks.length === 1) {
-    mixed = { track: tracks[0], context: null };
+    mixed = { track: tracks[0] ?? null, context: null };
   } else {
-    mixed = mixWithAudioContext(tracks);
+    mixed = mixWithAudioContext(tracks, onWarning);
   }
 
   return mixed;

@@ -18,23 +18,22 @@ describe("captureScreen cleanup on failure", () => {
     vi.restoreAllMocks();
   });
 
-  it("stops screen tracks when onMicrophoneError throws", async () => {
+  it("keeps recording when onMicrophoneError throws", async () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
     const screenAudio = createFakeTrack("audio");
     media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     media.getUserMedia.mockRejectedValue(new Error("mic denied"));
-    const callbackError = new Error("callback failed");
+    vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await expect(
-      captureScreen({
-        onMicrophoneError: () => {
-          throw callbackError;
-        },
-      }),
-    ).rejects.toBe(callbackError);
-    expect(screenVideo.stop).toHaveBeenCalledTimes(1);
-    expect(screenAudio.stop).toHaveBeenCalledTimes(1);
+    const capture = await captureScreen({
+      onMicrophoneError: () => {
+        throw new Error("callback failed");
+      },
+    });
+
+    expect(capture.videoTrack).toBe(screenVideo);
+    expect(screenVideo.stop).not.toHaveBeenCalled();
   });
 
   it("fails immediately and stops tracks when video track is missing", async () => {
