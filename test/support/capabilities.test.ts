@@ -33,11 +33,11 @@ describe("recording support", () => {
     expect(isRecordingSupported()).toBe(true);
   });
 
-  it("rejects MediaRecorder without a supported MIME type", () => {
+  it("supports MediaRecorder even when no MIME type is reported as supported", () => {
     vi.stubGlobal("VideoEncoder", undefined);
     stubMediaRecorder(false);
 
-    expect(isRecordingSupported()).toBe(false);
+    expect(isRecordingSupported()).toBe(true);
   });
 
   it("rejects insecure contexts and missing display media", () => {

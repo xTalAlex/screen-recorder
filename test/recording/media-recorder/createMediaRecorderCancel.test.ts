@@ -15,23 +15,39 @@ describe("createMediaRecorderRecording cancellation and support", () => {
     vi.resetAllMocks();
   });
 
-  it("cancels the recording and stops capture tracks", async () => {
+  it("cancels the recording without stopping caller-owned capture tracks", async () => {
     const { capture, tracks } = createFakeCapture();
     const recording = createMediaRecorderRecording(capture);
-    const recorder = FakeMediaRecorder.instances[0];
+    const recorder = FakeMediaRecorder.instances[0]!;
 
     await recording.cancel();
 
     expect(recorder.state).toBe("inactive");
-    expect(tracks[0].stop).toHaveBeenCalledTimes(1);
+    expect(tracks[0]!.stop).not.toHaveBeenCalled();
   });
 
-  it("throws when no supported MIME type is available", () => {
+  it("uses browser defaults when no MIME type is reported as supported", () => {
     FakeMediaRecorder.isTypeSupported.mockReturnValue(false);
     const { capture } = createFakeCapture();
 
-    expect(() => createMediaRecorderRecording(capture)).toThrow(
-      "Screen recording is not supported by this browser",
+    const recording = createMediaRecorderRecording(capture);
+
+    expect(recording.mode).toBe("mediarecorder");
+    expect(FakeMediaRecorder.instances[0]!.options.mimeType).toBeUndefined();
+  });
+
+  it("throws a recording error when the MediaRecorder constructor fails", () => {
+    vi.stubGlobal(
+      "MediaRecorder",
+      Object.assign(
+        vi.fn(function FailingRecorder() {
+          throw new Error("constructor failed");
+        }),
+        { isTypeSupported: vi.fn(() => true) },
+      ),
     );
+    const { capture } = createFakeCapture();
+
+    expect(() => createMediaRecorderRecording(capture)).toThrow("Screen recording failed");
   });
 });

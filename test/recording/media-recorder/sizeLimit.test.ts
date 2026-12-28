@@ -22,7 +22,7 @@ describe("MediaRecorder fallback size limit", () => {
       settings: { sizeBudgetBytes: 100 },
       onSizeLimit,
     });
-    const recorder = FakeMediaRecorder.instances[0];
+    const recorder = FakeMediaRecorder.instances[0]!;
 
     recorder.ondataavailable?.({ data: new Blob(["x".repeat(50)]) });
     expect(onSizeLimit).not.toHaveBeenCalled();
@@ -40,7 +40,7 @@ describe("MediaRecorder fallback size limit", () => {
       settings: { sizeBudgetBytes: 1 },
       onSizeLimit,
     });
-    const recorder = FakeMediaRecorder.instances[0];
+    const recorder = FakeMediaRecorder.instances[0]!;
 
     recorder.ondataavailable?.({ data: new Blob([]) });
 

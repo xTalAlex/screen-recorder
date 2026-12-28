@@ -8,11 +8,13 @@ export class FakeMediaRecorder {
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
   onerror: ((event: { error?: unknown }) => void) | null = null;
   onstop: (() => void) | null = null;
+  mimeType: string;
 
   constructor(
     public stream: MediaStream,
     public options: MediaRecorderOptions,
   ) {
+    this.mimeType = options.mimeType ?? "video/webm";
     FakeMediaRecorder.instances.push(this);
   }
 

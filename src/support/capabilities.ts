@@ -1,5 +1,3 @@
-import { pickMediaRecorderMimeType } from "@src/recording";
-
 /** Checks whether the browser can capture the screen. */
 function hasDisplayMedia(): boolean {
   return (
@@ -15,13 +13,9 @@ function hasWebCodecs(): boolean {
   return typeof scope?.VideoEncoder === "function";
 }
 
-/** Checks whether MediaRecorder can encode at least one supported format. */
+/** Checks whether MediaRecorder is available as an encoding fallback. */
 function hasMediaRecorder(): boolean {
-  return (
-    typeof globalThis !== "undefined" &&
-    typeof globalThis.MediaRecorder === "function" &&
-    pickMediaRecorderMimeType() !== null
-  );
+  return typeof globalThis !== "undefined" && typeof globalThis.MediaRecorder === "function";
 }
 
 /** Checks whether the browser can capture and encode a screen recording. */

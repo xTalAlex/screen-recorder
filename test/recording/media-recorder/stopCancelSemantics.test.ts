@@ -1,0 +1,51 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createMediaRecorderRecording } from "@src/recording/media-recorder/createMediaRecorderRecording";
+import { createFakeCapture } from "./helpers/fakeCapture";
+import { FakeMediaRecorder } from "./helpers/fakeMediaRecorder";
+import { installMediaRecorderStubs } from "./helpers/mediaRecorderStubs";
+
+describe("MediaRecorder stop and cancel semantics", () => {
+  beforeEach(installMediaRecorderStubs);
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.resetAllMocks();
+  });
+
+  it("awaits an in-flight stop before cancel resolves", async () => {
+    const { capture } = createFakeCapture();
+    const recording = createMediaRecorderRecording(capture);
+    const recorder = FakeMediaRecorder.instances[0]!;
+    recorder.stop = () => {
+      recorder.state = "inactive";
+    };
+
+    const stopping = recording.stop();
+    let cancelled = false;
+    const cancelling = recording.cancel().then(() => {
+      cancelled = true;
+    });
+
+    await Promise.resolve();
+    expect(cancelled).toBe(false);
+    recorder.onstop?.();
+    await cancelling;
+
+    await expect(stopping).resolves.toMatchObject({ mimeType: "video/webm;codecs=vp9" });
+  });
+
+  it("rejects a stop called after cancel with a cancelled error", async () => {
+    const { capture } = createFakeCapture();
+    const recording = createMediaRecorderRecording(capture);
+
+    await recording.cancel();
+
+    await expect(recording.stop()).rejects.toMatchObject({
+      name: "AbortError",
+      message: "Screen recording was cancelled",
+    });
+  });
+});
