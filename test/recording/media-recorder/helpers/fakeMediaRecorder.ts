@@ -6,7 +6,7 @@ export class FakeMediaRecorder {
   static isTypeSupported = vi.fn(() => true);
   state: "inactive" | "recording" | "paused" = "inactive";
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
-  onerror: (() => void) | null = null;
+  onerror: ((event: { error?: unknown }) => void) | null = null;
   onstop: (() => void) | null = null;
 
   constructor(

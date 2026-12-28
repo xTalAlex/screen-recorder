@@ -5,7 +5,7 @@ import { createSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/si
 import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
 import { createMediaRecorderControls } from "@src/recording/media-recorder/createMediaRecorderControls";
 import { pickMediaRecorderMimeType } from "@src/recording/pickMediaRecorderMimeType";
-import { createUnsupportedBrowserError } from "@src/errors";
+import { createRecordingFailedError, createUnsupportedBrowserError } from "@src/errors";
 
 /** Builds the MediaRecorder fallback for browsers without WebCodecs. */
 export function createMediaRecorderRecording(
@@ -41,8 +41,9 @@ export function createMediaRecorderRecording(
       notifySizeLimit(encodedBytes);
     }
   };
-  recorder.onerror = () => {
-    options.onError?.(new Error("Screen recording failed"));
+  recorder.onerror = (event) => {
+    const cause = (event as { error?: unknown }).error;
+    options.onError?.(createRecordingFailedError(cause));
   };
   recorder.start(1000);
 

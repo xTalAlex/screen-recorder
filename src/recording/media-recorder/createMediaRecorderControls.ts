@@ -1,3 +1,4 @@
+import { createRecordingFailedError } from "@src/errors";
 import type { ActiveRecording, RecordingResult } from "@src/recording/types";
 import type { MediaRecorderControlsDeps } from "@src/recording/media-recorder/types";
 
@@ -18,8 +19,9 @@ export function createMediaRecorderControls(
             durationMs,
           });
         };
-        recorder.onerror = () => {
-          reject(new Error("Screen recording failed"));
+        recorder.onerror = (event) => {
+          const cause = (event as { error?: unknown }).error;
+          reject(createRecordingFailedError(cause));
         };
         recorder.stop();
       });

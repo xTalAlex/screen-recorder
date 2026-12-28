@@ -26,7 +26,10 @@ describe("WebCodecs recording controls", () => {
 
     expect(mediabunnyState.videoSource.close).toHaveBeenCalledTimes(1);
     expect(mediabunnyState.output.cancel).toHaveBeenCalledTimes(1);
-    await expect(recording?.stop()).rejects.toThrow("Screen recording was cancelled");
+    await expect(recording?.stop()).rejects.toMatchObject({
+      name: "AbortError",
+      message: "Screen recording was cancelled",
+    });
   });
 
   it("cancels the output on setup failures without stopping capture tracks", async () => {

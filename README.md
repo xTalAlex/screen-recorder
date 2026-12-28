@@ -219,7 +219,7 @@ interface RecorderError {
 | `cancelled`         | The operation was aborted.                                  |
 | `recording-failed`  | Capture, encoding or stopping failed for another reason.    |
 
-`cause` preserves the original browser error. User cancellation of the share picker remains a `false` result from `start()`, not an error. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)`.
+`cause` preserves the original browser error. User cancellation of the share picker remains a `false` result from `start()`, not an error. Invalid numeric settings passed to `resolveRecorderSettings()` or `createRecorderSession()` throw a `RangeError` instead of a `RecorderError`. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)`.
 
 ### `isRecordingSupported()`
 

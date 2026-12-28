@@ -30,6 +30,30 @@ describe("createMediaRecorderRecording", () => {
     expect(result.durationMs).toBeGreaterThanOrEqual(1);
   });
 
+  it("preserves the MediaRecorder error as cause on error and stop", async () => {
+    const { capture } = createFakeCapture();
+    const onError = vi.fn();
+    const recording = createMediaRecorderRecording(capture, { onError });
+    const recorder = FakeMediaRecorder.instances[0];
+    const cause = new Error("encoder failed");
+
+    recorder.onerror?.({ error: cause });
+
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Screen recording failed", cause }),
+    );
+
+    recorder.stop = () => {
+      recorder.state = "inactive";
+    };
+    const stopped = recording.stop();
+    recorder.onerror?.({ error: cause });
+    await expect(stopped).rejects.toMatchObject({
+      message: "Screen recording failed",
+      cause,
+    });
+  });
+
   it("pauses and resumes the underlying recorder", () => {
     const { capture } = createFakeCapture();
     const recording = createMediaRecorderRecording(capture);

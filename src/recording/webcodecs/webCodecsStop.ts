@@ -1,3 +1,4 @@
+import { createRecordingCancelledError, createRecordingError } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { WebCodecsControlDeps, WebCodecsControlState } from "@src/recording/webcodecs/types";
 
@@ -15,14 +16,14 @@ export function stopWebCodecsRecording(
   let promise = state.stopPromise;
   if (promise === null) {
     promise = state.cancelled
-      ? Promise.reject(new Error("Screen recording was cancelled"))
+      ? Promise.reject(createRecordingCancelledError())
       : (async () => {
           const durationMs = Math.max(1, Math.round(deps.elapsed.getElapsedMs()));
           closeRecordingSources(deps);
           await deps.output.finalize();
           const buffer = deps.target.buffer;
           if (buffer === null || buffer.byteLength === 0) {
-            throw new Error("Screen recording produced no data");
+            throw createRecordingError("Screen recording produced no data");
           }
           const mimeType = await deps.output.getMimeType();
           const blob = new Blob([new Uint8Array(buffer)], { type: mimeType });
