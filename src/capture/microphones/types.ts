@@ -8,4 +8,6 @@ export interface MicrophoneDevice {
 export interface ListMicrophonesOptions {
   /** Prefix used for unlabeled input devices (default: "Microphone"). */
   defaultLabelPrefix?: string;
+  /** Requests microphone permission when labels are hidden (default: true). */
+  requestPermission?: boolean;
 }

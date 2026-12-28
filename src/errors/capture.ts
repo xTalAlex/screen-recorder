@@ -8,3 +8,9 @@ export function isCaptureCancelled(error: unknown): boolean {
   const name = (error as { name?: string } | null)?.name;
   return name === "NotAllowedError" || name === "AbortError";
 }
+
+/** Checks whether an error indicates a missing or stale selected device. */
+export function isDeviceSelectionError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null)?.name;
+  return name === "OverconstrainedError" || name === "NotFoundError";
+}

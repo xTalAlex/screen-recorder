@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { createMissingVideoTrackError, isCaptureCancelled, toRecorderError } from "@src/errors";
+import {
+  createMissingVideoTrackError,
+  isCaptureCancelled,
+  isDeviceSelectionError,
+  toRecorderError,
+} from "@src/errors";
 
 describe("capture errors", () => {
   it("recognizes cancelled capture errors", () => {
@@ -8,6 +13,12 @@ describe("capture errors", () => {
     expect(isCaptureCancelled({ name: "AbortError" })).toBe(true);
     expect(isCaptureCancelled(new Error("other"))).toBe(false);
     expect(isCaptureCancelled(null)).toBe(false);
+  });
+
+  it("recognizes missing or stale selected devices", () => {
+    expect(isDeviceSelectionError({ name: "OverconstrainedError" })).toBe(true);
+    expect(isDeviceSelectionError({ name: "NotFoundError" })).toBe(true);
+    expect(isDeviceSelectionError({ name: "NotAllowedError" })).toBe(false);
   });
 
   it("classifies a missing video track as a recording failure", () => {
