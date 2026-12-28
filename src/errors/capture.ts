@@ -1,3 +1,8 @@
+/** Creates the failure used when a screen stream has no video track. */
+export function createMissingVideoTrackError(): Error {
+  return new Error("Screen stream does not contain a video track");
+}
+
 /** Checks whether an error comes from the user cancelling the share picker. */
 export function isCaptureCancelled(error: unknown): boolean {
   const name = (error as { name?: string } | null)?.name;

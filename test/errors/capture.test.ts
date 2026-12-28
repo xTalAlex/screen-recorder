@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isCaptureCancelled } from "@src/errors";
+import { createMissingVideoTrackError, isCaptureCancelled, toRecorderError } from "@src/errors";
 
 describe("capture errors", () => {
   it("recognizes cancelled capture errors", () => {
@@ -8,5 +8,15 @@ describe("capture errors", () => {
     expect(isCaptureCancelled({ name: "AbortError" })).toBe(true);
     expect(isCaptureCancelled(new Error("other"))).toBe(false);
     expect(isCaptureCancelled(null)).toBe(false);
+  });
+
+  it("classifies a missing video track as a recording failure", () => {
+    const error = createMissingVideoTrackError();
+
+    expect(toRecorderError(error)).toEqual({
+      code: "recording-failed",
+      message: "Screen stream does not contain a video track",
+      cause: error,
+    });
   });
 });
