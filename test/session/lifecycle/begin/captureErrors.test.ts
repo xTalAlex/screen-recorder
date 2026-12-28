@@ -12,9 +12,6 @@ describe("recorder session capture errors", () => {
 
   beforeEach(() => {
     harness = installSessionHarness();
-    captureMocks.isCaptureCancelled.mockImplementation(
-      (error: unknown) => (error as { name?: string } | null)?.name === "NotAllowedError",
-    );
   });
 
   afterEach(() => {

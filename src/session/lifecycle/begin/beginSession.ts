@@ -1,5 +1,4 @@
-import { isCaptureCancelled } from "@src/capture/screen";
-import { toRecorderError } from "@src/errors";
+import { isCaptureCancelled, toRecorderError } from "@src/errors";
 import type { RecorderSettings } from "@src/settings";
 import type { RecorderStartOptions } from "@src/session/types";
 import { getSessionStatus, transitionSessionStatus } from "@src/session/status";

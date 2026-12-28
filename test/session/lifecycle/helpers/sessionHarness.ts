@@ -18,7 +18,6 @@ export function installSessionHarness(settings: RecorderSettingsOverrides = {}) 
   const onError = vi.fn();
   const onStateChange = vi.fn();
   captureMocks.captureScreen.mockResolvedValue(fakeCapture.capture);
-  captureMocks.isCaptureCancelled.mockReturnValue(false);
   pipelineMocks.startRecorder.mockResolvedValue({
     mode: "webcodecs",
     stop: stopMock,
