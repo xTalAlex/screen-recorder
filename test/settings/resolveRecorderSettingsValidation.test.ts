@@ -14,7 +14,7 @@ describe("recorder settings validation", () => {
     ["videoKeyframeIntervalSeconds", { videoKeyframeIntervalSeconds: 0 }],
   ])("rejects invalid %s", (name, overrides) => {
     expect(() => resolveRecorderSettings(overrides)).toThrow(
-      new RegExp(`${name} must be a finite number`),
+      new RegExp(`${name} must be an integer between`),
     );
   });
 });

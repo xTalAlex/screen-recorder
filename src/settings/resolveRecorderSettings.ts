@@ -1,9 +1,26 @@
 import { DEFAULT_RECORDER_SETTINGS } from "@src/settings/defaults";
 import type { RecorderSettings, RecorderSettingsOverrides } from "@src/settings/types";
 
-function assertMinimum(name: string, value: number, minimum: number): void {
-  if (!Number.isFinite(value) || value < minimum) {
-    throw new RangeError(`${name} must be a finite number >= ${minimum}`);
+interface SettingRange {
+  min: number;
+  max: number;
+}
+
+const SETTING_RANGES: Record<keyof RecorderSettings, SettingRange> = {
+  maxDurationMs: { min: 1, max: 86_400_000 },
+  sizeBudgetBytes: { min: 1, max: Number.MAX_SAFE_INTEGER },
+  frameRateFps: { min: 1, max: 240 },
+  maxVideoWidth: { min: 2, max: 7680 },
+  maxVideoHeight: { min: 2, max: 7680 },
+  audioBitrateBps: { min: 1, max: 1_000_000 },
+  fallbackVideoBitrateBps: { min: 1, max: 100_000_000 },
+  videoKeyframeIntervalSeconds: { min: 1, max: 3600 },
+};
+
+function assertSetting(name: keyof RecorderSettings, value: number): void {
+  const { min, max } = SETTING_RANGES[name];
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new RangeError(`${name} must be an integer between ${min} and ${max}`);
   }
 }
 
@@ -11,28 +28,9 @@ function assertMinimum(name: string, value: number, minimum: number): void {
 export function resolveRecorderSettings(
   overrides: RecorderSettingsOverrides = {},
 ): RecorderSettings {
-  const settings: RecorderSettings = {
-    maxDurationMs: overrides.maxDurationMs ?? DEFAULT_RECORDER_SETTINGS.maxDurationMs,
-    sizeBudgetBytes: overrides.sizeBudgetBytes ?? DEFAULT_RECORDER_SETTINGS.sizeBudgetBytes,
-    frameRateFps: overrides.frameRateFps ?? DEFAULT_RECORDER_SETTINGS.frameRateFps,
-    maxVideoWidth: overrides.maxVideoWidth ?? DEFAULT_RECORDER_SETTINGS.maxVideoWidth,
-    maxVideoHeight: overrides.maxVideoHeight ?? DEFAULT_RECORDER_SETTINGS.maxVideoHeight,
-    audioBitrateBps: overrides.audioBitrateBps ?? DEFAULT_RECORDER_SETTINGS.audioBitrateBps,
-    fallbackVideoBitrateBps:
-      overrides.fallbackVideoBitrateBps ?? DEFAULT_RECORDER_SETTINGS.fallbackVideoBitrateBps,
-    videoKeyframeIntervalSeconds:
-      overrides.videoKeyframeIntervalSeconds ??
-      DEFAULT_RECORDER_SETTINGS.videoKeyframeIntervalSeconds,
-  };
-
-  assertMinimum("maxDurationMs", settings.maxDurationMs, 1);
-  assertMinimum("sizeBudgetBytes", settings.sizeBudgetBytes, 1);
-  assertMinimum("frameRateFps", settings.frameRateFps, 1);
-  assertMinimum("maxVideoWidth", settings.maxVideoWidth, 2);
-  assertMinimum("maxVideoHeight", settings.maxVideoHeight, 2);
-  assertMinimum("audioBitrateBps", settings.audioBitrateBps, 1);
-  assertMinimum("fallbackVideoBitrateBps", settings.fallbackVideoBitrateBps, 1);
-  assertMinimum("videoKeyframeIntervalSeconds", settings.videoKeyframeIntervalSeconds, 1);
-
+  const settings: RecorderSettings = { ...DEFAULT_RECORDER_SETTINGS, ...overrides };
+  (Object.keys(SETTING_RANGES) as Array<keyof RecorderSettings>).forEach((name) => {
+    assertSetting(name, settings[name]);
+  });
   return settings;
 }

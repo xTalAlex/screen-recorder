@@ -28,7 +28,7 @@ export const DEFAULT_FALLBACK_VIDEO_BITRATE_BPS = 600_000;
 export const DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS = 5;
 
 /** Default settings preserving the original recording pipeline behavior. */
-export const DEFAULT_RECORDER_SETTINGS: Readonly<RecorderSettings> = {
+export const DEFAULT_RECORDER_SETTINGS: Readonly<RecorderSettings> = Object.freeze({
   maxDurationMs: DEFAULT_MAX_DURATION_MS,
   sizeBudgetBytes: DEFAULT_SIZE_BUDGET_BYTES,
   frameRateFps: DEFAULT_FRAME_RATE_FPS,
@@ -37,4 +37,4 @@ export const DEFAULT_RECORDER_SETTINGS: Readonly<RecorderSettings> = {
   audioBitrateBps: DEFAULT_AUDIO_BITRATE_BPS,
   fallbackVideoBitrateBps: DEFAULT_FALLBACK_VIDEO_BITRATE_BPS,
   videoKeyframeIntervalSeconds: DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS,
-};
+});

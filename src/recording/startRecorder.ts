@@ -2,12 +2,15 @@ import { createMediaRecorderRecording } from "@src/recording/media-recorder/crea
 import type { ScreenCapture } from "@src/capture/screen";
 import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
 import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
+import { validateCapture } from "@src/recording/validateCapture";
+import { reportWarning } from "@src/support/report";
 
 /** Starts recording with WebCodecs when available, otherwise MediaRecorder. */
 export async function startRecorder(
   capture: ScreenCapture,
   options: RecorderOptions = {},
 ): Promise<ActiveRecording> {
+  validateCapture(capture);
   let hasWebCodecs = false;
   if (typeof globalThis !== "undefined" && typeof globalThis.VideoEncoder === "function") {
     hasWebCodecs = capture.audioTrack === null || typeof globalThis.AudioEncoder === "function";
@@ -18,7 +21,7 @@ export async function startRecorder(
     try {
       recording = await createWebCodecsRecording(capture, options);
     } catch (error) {
-      console.warn("WebCodecs recording failed, using fallback", error);
+      reportWarning("WebCodecs recording failed, using fallback", error, options.onWarning);
       recording = null;
     }
   }
