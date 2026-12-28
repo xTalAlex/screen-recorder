@@ -4,6 +4,7 @@ import type { RecorderError, RecorderErrorClassifier } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { RecorderSettingsOverrides } from "@src/settings/types";
 import type { RecorderStartOptions } from "@src/session/types";
+import type { WarningHandler } from "@src/support/report";
 
 export type { RecorderControllerStatus } from "@src/controller/status";
 
@@ -36,6 +37,8 @@ export interface RecorderControllerOptions extends RecorderSettingsOverrides {
   selectedMicrophoneId?: string;
   /** Initial microphone mute state. */
   microphoneMuted?: boolean;
+  /** Default value for the microphone opt-in when starting (default: true). */
+  microphone?: boolean;
   /** Default value for requireMicrophone when starting. */
   requireMicrophone?: boolean;
   /** Default callback when optional microphone capture fails. */
@@ -46,6 +49,8 @@ export interface RecorderControllerOptions extends RecorderSettingsOverrides {
   onError?: (error: RecorderError) => void;
   /** Custom error classifier (default: getRecorderErrorCode). */
   classifyError?: RecorderErrorClassifier;
+  /** Receives recoverable capture and encoding warnings instead of console.warn. */
+  onWarning?: WarningHandler;
 }
 
 /** Per-start options; microphone and mute overrides update controller state. */

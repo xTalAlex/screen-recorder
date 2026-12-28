@@ -4,6 +4,7 @@ import type { RecorderStartOptions } from "@src/session/types";
 
 /** Controller-level defaults merged into each session start call. */
 export interface StartDefaults {
+  microphone?: boolean;
   requireMicrophone?: boolean;
   onMicrophoneError?: (error: RecorderError) => void;
   classifyError?: RecorderErrorClassifier;
@@ -20,6 +21,10 @@ export function buildStartOptions(
     microphoneDeviceId: state.selectedMicrophoneId === "" ? undefined : state.selectedMicrophoneId,
     microphoneMuted: state.microphoneMuted,
   };
+  const microphone = startOptions.microphone ?? defaults.microphone;
+  if (microphone !== undefined) {
+    options.microphone = microphone;
+  }
   const requireMicrophone = startOptions.requireMicrophone ?? defaults.requireMicrophone;
   if (requireMicrophone !== undefined) {
     options.requireMicrophone = requireMicrophone;

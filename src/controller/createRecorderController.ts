@@ -17,11 +17,13 @@ export function createRecorderController(
     listMicrophones: _listMicrophones,
     selectedMicrophoneId,
     microphoneMuted,
+    microphone,
     requireMicrophone,
     onMicrophoneError,
     onStopped,
     onError,
     classifyError,
+    onWarning,
     ...settings
   } = options;
   const store = createControllerStore(
@@ -29,6 +31,7 @@ export function createRecorderController(
   );
   const session = createRecorderSession({
     ...settings,
+    onWarning,
     ...createSessionCallbacks(store, {
       preview: preview ?? false,
       classifyError,
@@ -36,7 +39,7 @@ export function createRecorderController(
       onError,
     }),
   });
-  const defaults = { requireMicrophone, onMicrophoneError, classifyError, onError };
+  const defaults = { microphone, requireMicrophone, onMicrophoneError, classifyError, onError };
   const recording = createRecordingControls(store, session, defaults);
   const settingsControls = createSettingsControls(store, session, options);
 
