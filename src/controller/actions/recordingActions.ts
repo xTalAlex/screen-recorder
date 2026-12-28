@@ -28,7 +28,10 @@ export function createRecordingControls(
   async function stop(): Promise<void> {
     if (
       !isControllerDisposed(state) &&
-      (state.status === "requesting" || state.status === "recording" || state.status === "paused")
+      (state.status === "requesting" ||
+        state.status === "recording" ||
+        state.status === "paused" ||
+        state.status === "stopping")
     ) {
       await session.stop();
     }

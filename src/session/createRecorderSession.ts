@@ -15,6 +15,7 @@ export function createRecorderSession(options: RecorderSessionOptions): Recorder
   const state: SessionState = {
     capture: null,
     recording: null,
+    endingPromise: null,
     status: "idle",
     microphoneMuted: false,
     clock: createRecordingClock({

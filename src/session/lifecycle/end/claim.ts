@@ -18,4 +18,22 @@ export function claimRecording(state: SessionState): ActiveRecording | null {
 /** Releases the ending claim, returning the session to the idle state. */
 export function releaseClaim(state: SessionState): void {
   if (getSessionStatus(state) === "ending") transitionSessionStatus(state, "idle");
+  state.endingPromise = null;
+}
+
+/** Runs one ending finalization, sharing it with concurrent stop or failure calls. */
+export async function runEndingClaim(
+  state: SessionState,
+  finalize: (recording: ActiveRecording) => Promise<void>,
+): Promise<void> {
+  if (state.endingPromise !== null) {
+    await state.endingPromise;
+  } else {
+    const recording = claimRecording(state);
+    if (recording !== null) {
+      const ending = finalize(recording).finally(() => releaseClaim(state));
+      state.endingPromise = ending;
+      await ending;
+    }
+  }
 }

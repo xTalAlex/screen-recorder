@@ -9,6 +9,7 @@ import type { UnloadGuard } from "@src/session/unloadGuard";
 export interface SessionState {
   capture: ScreenCapture | null;
   recording: ActiveRecording | null;
+  endingPromise: Promise<void> | null;
   status: SessionStatus;
   microphoneMuted: boolean;
   clock: RecordingClock;
