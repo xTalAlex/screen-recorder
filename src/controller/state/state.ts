@@ -44,17 +44,17 @@ export function createControllerState(initial: ControllerInitialState = {}): Con
 
 /** Builds an immutable snapshot from mutable controller state. */
 export function createControllerSnapshot(state: ControllerState): RecorderSnapshot {
-  return {
+  return Object.freeze({
     status: state.status,
     recordingSupported: state.recordingSupported,
     elapsedMs: state.elapsedMs,
     microphoneMuted: state.microphoneMuted,
     selectedMicrophoneId: state.selectedMicrophoneId,
-    microphones: state.microphones.slice(),
+    microphones: Object.freeze(state.microphones.slice()) as MicrophoneDevice[],
     microphonesLoading: state.microphonesLoading,
     microphonesError: state.microphonesError,
     result: state.result,
     previewUrl: state.previewUrl,
     error: state.error,
-  };
+  });
 }

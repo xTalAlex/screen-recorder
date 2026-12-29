@@ -27,5 +27,8 @@ export function releaseAttemptCapture(
 ): void {
   capture.videoTrack.removeEventListener("ended", onTrackEnded);
   capture.release();
-  if (state.capture === capture) state.capture = null;
+  if (state.capture === capture) {
+    state.capture = null;
+    state.onTrackEnded = () => {};
+  }
 }

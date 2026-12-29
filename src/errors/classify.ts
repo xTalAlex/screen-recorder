@@ -1,36 +1,17 @@
 import type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors/types";
+import { getErrorMessage, getErrorName, isRecorderErrorCode } from "@src/errors/errorShape";
 import { reportError } from "@src/support/report";
-
-const RECORDER_ERROR_CODES = new Set<RecorderErrorCode>([
-  "unsupported",
-  "permission-denied",
-  "cancelled",
-  "recording-failed",
-]);
-
-function getErrorName(error: unknown): string {
-  const candidate = error as { name?: unknown } | null;
-  return typeof candidate?.name === "string" ? candidate.name : "";
-}
-
-function getErrorMessage(error: unknown): string {
-  let message = "Screen recording failed";
-  if (error instanceof Error && error.message) {
-    message = error.message;
-  } else if (typeof error === "string" && error.trim()) {
-    message = error;
-  }
-  return message;
-}
 
 /** Checks whether a value already follows the RecorderError shape. */
 export function isRecorderError(error: unknown): error is RecorderError {
-  const candidate = error as { code?: unknown; message?: unknown } | null;
-  return (
-    typeof candidate?.code === "string" &&
-    RECORDER_ERROR_CODES.has(candidate.code as RecorderErrorCode) &&
-    typeof candidate.message === "string"
-  );
+  let valid = false;
+  try {
+    const candidate = error as { code?: unknown; message?: unknown } | null;
+    valid = isRecorderErrorCode(candidate?.code) && typeof candidate?.message === "string";
+  } catch {
+    valid = false;
+  }
+  return valid;
 }
 
 /** Classifies raw capture/encoding errors into stable recorder error codes. */
@@ -51,11 +32,16 @@ export function getRecorderErrorCode(error: unknown): RecorderErrorCode {
 function classifySafely(
   classify: RecorderErrorClassifier,
   error: unknown,
-  fallback: RecorderErrorCode,
+  getFallback: () => RecorderErrorCode,
 ): RecorderErrorCode {
-  let code = fallback;
+  let code = getFallback();
   try {
-    code = classify(error);
+    const classified = classify(error);
+    if (isRecorderErrorCode(classified)) {
+      code = classified;
+    } else {
+      reportError("Recorder error classifier returned an invalid code", classified);
+    }
   } catch (classifierError) {
     reportError("Recorder error classifier failed", classifierError);
   }
@@ -72,11 +58,11 @@ export function toRecorderError(
     const code =
       classify === getRecorderErrorCode
         ? error.code
-        : classifySafely(classify, error.cause ?? error, error.code);
+        : classifySafely(classify, error.cause ?? error, () => error.code);
     result = code === error.code ? error : { ...error, code };
   } else {
     result = {
-      code: classifySafely(classify, error, getRecorderErrorCode(error)),
+      code: classifySafely(classify, error, () => getRecorderErrorCode(error)),
       message: getErrorMessage(error),
       cause: error,
     };

@@ -19,7 +19,8 @@ export function createControllerStore(state: ControllerState): ControllerStore {
 
   function emit(): void {
     snapshot = createControllerSnapshot(state);
-    Array.from(listeners).forEach((listener) => {
+    const current = Array.from(listeners);
+    current.forEach((listener) => {
       runSafely(listener, (error) => reportError("Recorder listener failed", error));
     });
   }
