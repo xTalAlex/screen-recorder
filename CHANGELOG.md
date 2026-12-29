@@ -1,0 +1,88 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
+with the pre-1.0 caveats described in the README.
+
+## [Unreleased]
+
+### Changed
+
+- Microphone listing drops the synthetic `default` alias when physical devices are present,
+  requests permission when the initial list is empty, and rejects unsupported environments
+  with an `unsupported` error.
+- Screen capture requests cap frame rate and video dimensions with `max` constraints.
+- Contradictory `microphone: false` and `requireMicrophone: true` options are rejected before
+  prompting for capture.
+
+### Fixed
+
+- Bound MediaRecorder stop/cancel and WebCodecs finalization/cancellation with timeouts,
+  detach recorder handlers after settling, and preserve the first recorder error.
+- Validate capture track liveness after the microphone prompt and drop ended audio tracks.
+- Time out audio context resumption, report silent recordings, and describe retained and
+  dropped tracks in mixer warnings.
+- Warn when a selected microphone falls back to another device.
+- Keep elapsed clocks unchanged when pause or resume fails in MediaRecorder, WebCodecs and
+  session controls.
+- Keep size-limit thresholds positive for tiny budgets.
+
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- Optional microphone capture with `microphone: false`, device selection, constraint
+  overrides, `requireMicrophone`, `onMicrophoneError` and `onWarning` forwarding.
+- Settings validation with `RangeError` for out-of-range or non-integer values.
+- Budget-aware WebCodecs video bitrate derived from `sizeBudgetBytes` and `maxDurationMs`.
+- Session and controller forwarding for microphone options, capture size hints and warning
+  hooks.
+
+### Changed
+
+- WebCodecs video is scaled to even dimensions within the configured bounds and uses
+  `fit: "contain"` to preserve aspect ratio.
+- Error causes and cancellation classification are preserved in public `RecorderError` values.
+- Build targets ES2020 syntax without runtime polyfills.
+
+### Fixed
+
+- Release screen, microphone, audio mixer and WebCodecs resources on failed captures and
+  startup failures.
+- Retry stale microphone devices and filter empty or duplicate device ids in `listMicrophones`.
+- Isolate user callbacks from the recording lifecycle and make concurrent session stops await
+  the same finalization.
+- Harden MediaRecorder lifecycle, MIME selection, stop/cancel semantics and size-limit checks.
+- Await WebCodecs stop finalization when cancel is called mid-stop and reject stop after cancel
+  as cancelled.
+- Clean up WebCodecs startup failures and defer size-limit and error notifications until the
+  output is committed.
+
+## [0.2.1] - 2026-12-28
+
+### Fixed
+
+- Concurrent session stop or failure calls now await the same finalization instead of
+  resolving early.
+
+## [0.2.0] - 2026-12-24
+
+### Added
+
+- Observable `createRecorderController` with immutable snapshots, `subscribe`, lifecycle
+  actions (`start`, `stop`, `pause`, `resume`, `togglePause`, `discard`, `dispose`),
+  browser-support checks, microphone loading and selection, runtime mute, opt-in preview
+  object URLs, callbacks, custom microphone loader and error classification.
+- Session lifecycle status exposed through `getStatus()`, `onStateChange` and `SessionStatus`.
+- Unified `RecorderError` shape with stable codes (`unsupported`, `permission-denied`,
+  `cancelled`, `recording-failed`), plus public `getRecorderErrorCode` and `toRecorderError`.
+
+### Fixed
+
+- Unsupported browser errors are tagged consistently through the structured error model.
+
+## [0.1.1] - 2026-12-23
+
+Patch release with no user-facing changes; package version bump after 0.1.0.
