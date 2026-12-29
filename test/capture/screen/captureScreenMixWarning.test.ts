@@ -48,6 +48,6 @@ describe("captureScreen mixer fallback warning", () => {
       "Failed to mix audio tracks; using only the first audio track and dropping 1 track(s)",
       expect.any(Error),
     );
-    expect(onWarning.mock.calls[0]?.[0]).toContain("dropping 1 track(s)");
+    expect(onWarning).toHaveBeenCalledTimes(1);
   });
 });
