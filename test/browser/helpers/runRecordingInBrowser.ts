@@ -46,9 +46,10 @@ export const runRecordingInBrowser = async (
       error = { code: caught.code, message: caught.message };
       settle();
     },
-    onWarning: (message: string, caught?: unknown) => {
-      const detail = caught instanceof Error ? `${caught.name}: ${caught.message}` : String(caught);
-      warnings.push({ message, error: detail });
+    onWarning: (warning: { code: string; message: string; cause?: unknown }) => {
+      const { cause } = warning;
+      const detail = cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
+      warnings.push({ code: warning.code, message: warning.message, error: detail });
     },
   });
   let started = false;

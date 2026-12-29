@@ -3,8 +3,14 @@ import { isLiveTrack, normalizeMediaStream } from "@src/capture/screen/captureAu
 import { createRecordingError } from "@src/errors";
 import { resumeAudioContext, silentRecordingMessage } from "@src/capture/screen/captureAudioResume";
 export { AUDIO_RESUME_TIMEOUT_MS } from "@src/capture/screen/captureAudioResume";
-import { reportWarning, type WarningHandler } from "@src/support/report";
+import {
+  reportDiscardedAudioTracks,
+  reportEndedAudioTracks,
+  reportMissingSystemAudio,
+  reportSilentRecording,
+} from "@src/capture/screen/captureAudioWarnings";
 import { cleanupSafely } from "@src/support/safeRun";
+import type { WarningHandler } from "@src/support/types";
 
 /** Prepared mixed audio plus normalized streams without dead tracks. */
 export interface PreparedCaptureAudio extends MixedAudio {
@@ -37,9 +43,7 @@ export async function prepareCaptureAudio(
   const removedTracks = normalizedScreen.removed + (normalizedMic?.removed ?? 0);
   let screen = normalizedScreen.stream;
   let mic = normalizedMic?.stream ?? null;
-  if (removedTracks > 0) {
-    reportWarning("Discarded audio tracks that ended during capture", undefined, onWarning);
-  }
+  if (removedTracks > 0) reportDiscardedAudioTracks(onWarning);
   const screenTracks = screen.getAudioTracks();
   const micTracks = mic?.getAudioTracks() ?? [];
   if (
@@ -48,11 +52,7 @@ export async function prepareCaptureAudio(
     screenTracks.length === 0 &&
     micTracks.length > 0
   ) {
-    reportWarning(
-      "Screen audio is unavailable; recording microphone audio only",
-      undefined,
-      onWarning,
-    );
+    reportMissingSystemAudio(onWarning);
   }
   const sourceTracks = [...screenTracks, ...micTracks];
   const mixed = mixAudioTracks(sourceTracks, onWarning);
@@ -67,21 +67,15 @@ export async function prepareCaptureAudio(
     const finalTrack = mixed.track !== null && isLiveTrack(mixed.track) ? mixed.track : null;
     const finalMicAlive = mic?.getAudioTracks().some(isLiveTrack) ?? false;
     const optionalMicLost = !requireMicrophone && originalMicAudioCount > 0 && !finalMicAlive;
-    if (optionalMicLost) {
-      reportWarning(
-        "Microphone track ended during capture; continuing without microphone audio",
-        undefined,
-        onWarning,
-      );
-    } else if (lostDuringResume) {
-      reportWarning("Audio tracks ended while resuming audio context", undefined, onWarning);
+    if (optionalMicLost || lostDuringResume) {
+      reportEndedAudioTracks(optionalMicLost, lostDuringResume, onWarning);
     }
     if (requireMicrophone && !finalMicAlive) {
       throw createRecordingError("Required microphone track ended during capture");
     }
     if (!requireMicrophone && !finalMicAlive) mic = null;
     if (finalTrack === null) {
-      reportWarning(silentRecordingMessage(microphoneEnabled), undefined, onWarning);
+      reportSilentRecording(silentRecordingMessage(microphoneEnabled), onWarning);
     }
     return { track: finalTrack, context: mixed.context, screenStream: screen, micStream: mic };
   } catch (error) {

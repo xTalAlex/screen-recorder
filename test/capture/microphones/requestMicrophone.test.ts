@@ -35,10 +35,11 @@ describe("requestMicrophone device fallback", () => {
 
     await requestMicrophone("stale-mic", undefined, onWarning);
 
-    expect(onWarning).toHaveBeenCalledWith(
-      "Selected microphone is unavailable; using the default microphone",
-      missing,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "microphone-fallback",
+      message: "Selected microphone is unavailable; using the default microphone",
+      cause: missing,
+    });
   });
 
   it("does not retry when permission is denied", async () => {

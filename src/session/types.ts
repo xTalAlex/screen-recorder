@@ -2,7 +2,7 @@ import type { RecorderError } from "@src/errors";
 import type { RecordingResult } from "@src/recording";
 import type { RecorderSettingsOverrides } from "@src/settings";
 import type { SessionStatus } from "@src/session/status";
-import type { WarningHandler } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 
 export type { SessionStatus } from "@src/session/status";
 

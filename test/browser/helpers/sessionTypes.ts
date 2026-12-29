@@ -11,6 +11,7 @@ export interface SessionRunOptions {
 }
 
 export interface SessionWarning {
+  code: string;
   message: string;
   error: string;
 }

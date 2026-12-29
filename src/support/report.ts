@@ -1,77 +1,45 @@
-/** Optional consumer hook that receives recoverable recorder warnings. */
-export type WarningHandler = (message: string, error?: unknown) => void;
+import { dispatchErrorDiagnostic, dispatchWarningDiagnostic } from "@src/support/diagnostics";
+import type { RecorderWarning, RecorderWarningCode, WarningHandler } from "@src/support/types";
 
-/** Consumer hooks that replace the default console diagnostics. */
-export interface DiagnosticHandlers {
-  error?: (message: string, error: unknown) => void;
-  warning?: (message: string, error?: unknown) => void;
-}
-
-let diagnostics: DiagnosticHandlers | null = null;
-
-/** Replaces diagnostics; omitted handlers disable them and the returned function restores previous behavior. */
-export function configureDiagnostics(handlers: DiagnosticHandlers = {}): () => void {
-  const previous = diagnostics;
-  const installed = { ...handlers };
-  diagnostics = installed;
-  return () => {
-    if (diagnostics === installed) diagnostics = previous;
-  };
-}
-
-/** Restores the default console diagnostics after configuration or disabling. */
-export function resetDiagnostics(): void {
-  diagnostics = null;
-}
-
-/** Calls an installed diagnostic hook or the protected console fallback. */
-function dispatchDiagnostic(
-  key: keyof DiagnosticHandlers,
+/** Creates a structured warning, omitting an absent cause. */
+function createWarning(
+  code: RecorderWarningCode,
   message: string,
-  error: unknown,
-  fallback: () => void,
-): void {
-  if (diagnostics === null) {
-    try {
-      fallback();
-    } catch {
-      // Console implementations can be replaced or throw in constrained runtimes.
-    }
-  } else {
-    const handler = diagnostics[key];
-    if (handler) {
-      try {
-        const result = handler(message, error) as unknown;
-        if (result !== undefined) void Promise.resolve(result).catch(() => {});
-      } catch {
-        // Diagnostics must never interrupt recorder lifecycle.
-      }
-    }
-  }
+  cause: unknown,
+): RecorderWarning {
+  return cause === undefined ? { code, message } : { code, message, cause };
 }
 
 /** Reports a non-fatal recorder problem through diagnostics or console.error. */
 export function reportError(message: string, error: unknown): void {
-  dispatchDiagnostic("error", message, error, () => console.error(message, error));
+  dispatchErrorDiagnostic(message, error);
+}
+
+/** Invokes a consumer warning handler and reports its failures as diagnostic errors. */
+function invokeWarningHandler(warning: RecorderWarning, handler: WarningHandler): void {
+  try {
+    const result = handler(warning) as unknown;
+    if (result !== undefined) {
+      void Promise.resolve(result).catch((callbackError) => {
+        reportError("Recorder warning callback failed", callbackError);
+      });
+    }
+  } catch (callbackError) {
+    reportError("Recorder warning callback failed", callbackError);
+  }
 }
 
 /** Reports a recoverable recorder warning through a handler, diagnostics or console.warn. */
-export function reportWarning(message: string, error: unknown, handler?: WarningHandler): void {
+export function reportWarning(
+  code: RecorderWarningCode,
+  message: string,
+  cause: unknown,
+  handler?: WarningHandler,
+): void {
+  const warning = createWarning(code, message, cause);
   if (handler) {
-    try {
-      const result = handler(message, error) as unknown;
-      if (result !== undefined) {
-        void Promise.resolve(result).catch((callbackError) => {
-          reportError("Recorder warning callback failed", callbackError);
-        });
-      }
-    } catch (callbackError) {
-      reportError("Recorder warning callback failed", callbackError);
-    }
+    invokeWarningHandler(warning, handler);
   } else {
-    dispatchDiagnostic("warning", message, error, () => {
-      if (error === undefined) console.warn(message);
-      else console.warn(message, error);
-    });
+    dispatchWarningDiagnostic(warning);
   }
 }

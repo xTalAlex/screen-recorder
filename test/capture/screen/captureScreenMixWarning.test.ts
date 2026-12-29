@@ -44,10 +44,12 @@ describe("captureScreen mixer fallback warning", () => {
 
     expect(capture.audioTrack).toBe(screenAudio);
     expect(micAudio.stop).toHaveBeenCalled();
-    expect(onWarning).toHaveBeenCalledWith(
-      "Failed to mix audio tracks; using only the first audio track and dropping 1 track(s)",
-      expect.any(Error),
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "mixer-fallback",
+      message:
+        "Failed to mix audio tracks; using only the first audio track and dropping 1 track(s)",
+      cause: expect.any(Error),
+    });
     expect(onWarning).toHaveBeenCalledTimes(1);
   });
 });

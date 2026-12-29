@@ -56,10 +56,10 @@ describe("captureScreen audio degradation windows", () => {
     const capture = await captureScreen({ onWarning });
 
     expect(capture.audioTrack).toBeNull();
-    expect(onWarning).toHaveBeenCalledWith(
-      "Screen recording has no audio; the recording will be silent",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "silent-recording",
+      message: "Screen recording has no audio; the recording will be silent",
+    });
   });
 
   it("does not suppress the silence warning after an earlier audio warning", async () => {
@@ -72,13 +72,14 @@ describe("captureScreen audio degradation windows", () => {
 
     await captureScreen({ microphone: false, onWarning });
 
-    expect(onWarning).toHaveBeenCalledWith(
-      "Discarded audio tracks that ended during capture",
-      undefined,
-    );
-    expect(onWarning).toHaveBeenCalledWith(
-      "Screen recording has no audio and microphone capture is disabled; the recording will be silent",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "discarded-audio-tracks",
+      message: "Discarded audio tracks that ended during capture",
+    });
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "silent-recording",
+      message:
+        "Screen recording has no audio and microphone capture is disabled; the recording will be silent",
+    });
   });
 });

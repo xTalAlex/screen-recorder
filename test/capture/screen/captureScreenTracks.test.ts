@@ -45,9 +45,9 @@ describe("captureScreen live track validation", () => {
     const capture = await captureScreen({ onWarning });
 
     expect(capture.audioTrack).toBe(micAudio);
-    expect(onWarning).toHaveBeenCalledWith(
-      "Discarded audio tracks that ended during capture",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "discarded-audio-tracks",
+      message: "Discarded audio tracks that ended during capture",
+    });
   });
 });

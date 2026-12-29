@@ -17,9 +17,7 @@ test.describe("browser recording behaviors", () => {
     expect(outcome.started).toBe(true);
     expect(outcome.micError).toBeNull();
     expect(outcome.result?.size).toBeGreaterThan(0);
-    expect(outcome.warnings.map((warning) => warning.message)).not.toContain(
-      "Screen recording has no audio; the recording will be silent",
-    );
+    expect(outcome.warnings.some((warning) => warning.code === "silent-recording")).toBe(false);
   });
 
   test("reports optional microphone denial but keeps recording", async ({ page }) => {

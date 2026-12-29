@@ -11,7 +11,7 @@ A small, framework-agnostic library that records the screen, mixes system and mi
 - Screen and audio capture, with microphone selection, mute and optional system-audio opt-out.
 - WebCodecs encoding through [mediabunny](https://mediabunny.dev) with automatic `MediaRecorder` fallback.
 - Pause/resume, elapsed time, duration and size-budget auto-stop.
-- Structured `RecorderError` values and isolated user callbacks.
+- Structured `RecorderError` and `RecorderWarning` values with isolated user callbacks.
 - Optional observable controller with stable, frozen snapshots.
 - SSR-safe imports and no network requests or telemetry.
 

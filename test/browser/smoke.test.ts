@@ -24,9 +24,9 @@ test.describe("browser recording smoke", () => {
     expect(outcome.result?.durationMs).toBeGreaterThan(200);
     expect(outcome.result?.width).toBe(1280);
     expect(outcome.result?.height).toBe(720);
-    expect(
-      outcome.warnings.some((warning) => warning.message.includes("using MediaRecorder fallback")),
-    ).toBe(false);
+    expect(outcome.warnings.some((warning) => warning.code === "media-recorder-fallback")).toBe(
+      false,
+    );
   });
 
   test("records video with the MediaRecorder fallback when WebCodecs is unavailable", async ({

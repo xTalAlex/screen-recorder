@@ -1,5 +1,6 @@
 import { createUnsupportedBrowserError, isDeviceSelectionError } from "@src/errors";
-import { reportWarning, type WarningHandler } from "@src/support/report";
+import { reportWarning } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 
 const DEFAULT_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   echoCancellation: true,
@@ -38,6 +39,7 @@ export async function requestMicrophone(
       audio: buildMicrophoneConstraints(undefined, overrides),
     });
     reportWarning(
+      "microphone-fallback",
       "Selected microphone is unavailable; using the default microphone",
       error,
       onWarning,

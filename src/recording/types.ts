@@ -1,5 +1,5 @@
 import type { RecorderSettingsOverrides } from "@src/settings";
-import type { WarningHandler } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 
 /** Result of a completed screen recording. */
 export interface RecordingResult {

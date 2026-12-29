@@ -1,4 +1,5 @@
-import { reportWarning, type WarningHandler } from "@src/support/report";
+import { reportWarning } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 import { withTimeout } from "@src/support/withTimeout";
 
 /** Upper bound for resuming an audio context before warning about silence. */
@@ -13,7 +14,12 @@ export async function resumeAudioContext(
     const resuming = Promise.resolve().then(() => context.resume());
     await withTimeout(resuming, AUDIO_RESUME_TIMEOUT_MS, "Timed out resuming audio context").catch(
       (error) => {
-        reportWarning("Audio context could not resume; recording may be silent", error, onWarning);
+        reportWarning(
+          "audio-context-resume-failed",
+          "Audio context could not resume; recording may be silent",
+          error,
+          onWarning,
+        );
       },
     );
   }

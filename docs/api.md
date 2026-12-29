@@ -1,12 +1,12 @@
 # API reference
 
-The package exports a recorder session, an optional observable controller, microphone listing, browser capability helpers and structured error utilities. See the [README](../README.md) for a quick start.
+The package exports a recorder session, an optional observable controller, microphone listing, browser capability helpers and structured error and warning utilities. See the [README](../README.md) for a quick start.
 
 ## Public exports
 
 - **Functions**: `createRecorderSession`, `createRecorderController`, `isRecordingSupported`, `listMicrophones`, `configureDiagnostics`, `resetDiagnostics`, `getRecorderErrorCode`, `toRecorderError`.
 - **Defaults**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings`.
-- **Types**: `DiagnosticHandlers`, `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
+- **Types**: `DiagnosticHandlers`, `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderWarning`, `RecorderWarningCode`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
 
 ## `createRecorderSession(options)`
 
@@ -14,13 +14,13 @@ Creates a recorder session. Lifecycle callbacks are required; numeric settings a
 
 ### Session callbacks
 
-| Option          | Required | Description                                                                   |
-| --------------- | -------- | ----------------------------------------------------------------------------- |
-| `onElapsed`     | yes      | Called every 200 ms with elapsed recording time, excluding pauses.            |
-| `onStopped`     | yes      | Called with the recording result when `stop()` completes.                     |
-| `onError`       | yes      | Called with a `RecorderError` when recording, encoding or stopping fails.     |
-| `onStateChange` | no       | Called with the new status whenever the session lifecycle changes.            |
-| `onWarning`     | no       | Receives recoverable capture and encoding warnings instead of `console.warn`. |
+| Option          | Required | Description                                                               |
+| --------------- | -------- | ------------------------------------------------------------------------- |
+| `onElapsed`     | yes      | Called every 200 ms with elapsed recording time, excluding pauses.        |
+| `onStopped`     | yes      | Called with the recording result when `stop()` completes.                 |
+| `onError`       | yes      | Called with a `RecorderError` when recording, encoding or stopping fails. |
+| `onStateChange` | no       | Called with the new status whenever the session lifecycle changes.        |
+| `onWarning`     | no       | Receives structured recoverable warnings instead of `console.warn`.       |
 
 ### Recording settings
 
@@ -77,6 +77,15 @@ Invalid capture option types throw `TypeError`; contradictory microphone options
 Callbacks and `subscribe` listeners are isolated: synchronous exceptions and rejected async callbacks, including async listeners and `onWarning` handlers, are reported without interrupting the recording lifecycle, state updates or remaining listeners. `onElapsed` reports repeated failures only once per session. `classifyError` failures and invalid runtime codes fall back safely.
 
 Internal diagnostics are global and default to protected `console.warn`/`console.error`. `configureDiagnostics({ warning, error })` replaces them for the whole page and returns a restore function; omitted handlers disable that diagnostic, including `configureDiagnostics()` which disables all console diagnostics. `resetDiagnostics()` restores the console defaults. Dispatch never throws, even if a diagnostic hook or console method throws; a throwing `onWarning` handler reports through the diagnostic error hook and remains non-fatal.
+
+Warning handlers and the warning diagnostic receive a `RecorderWarning` object with a stable `code`, a human-readable `message` and an optional `cause`. Filter by `code` instead of message text:
+
+```ts
+onWarning: (warning) => {
+  if (warning.code === "system-audio-unavailable") return;
+  console.warn(warning.message, warning.cause);
+};
+```
 
 Session-level `onStopped` and `onError` run while the session is still `ending`; await `stop()` or return from the callback before restarting. Controller completion notifications, including snapshots delivered to subscribers, wait until the session is `idle`, so callbacks and listeners can safely call `start()` again.
 
@@ -199,8 +208,23 @@ Returns whether the current browser is in a secure context, exposes `getDisplayM
 
 ## Warnings and fallbacks
 
-- Missing system audio warns when only microphone audio is available; `systemAudio: false` suppresses that expectation and ignores/stops any screen audio the browser returns anyway.
-- Mixer fallback reports dropped track counts without labels or device ids. Discarded tracks are stopped.
+Warnings are structured `RecorderWarning` objects with a stable `code`, human-readable `message` and optional `cause`. Both `onWarning` and `DiagnosticHandlers.warning` receive this shape.
+
+| Code                          | Meaning                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `system-audio-unavailable`    | System audio was requested but not returned; microphone-only recording continues.                             |
+| `discarded-audio-tracks`      | Audio tracks had already ended during capture and were stopped and removed.                                   |
+| `microphone-ended`            | The optional microphone track ended during capture; recording continues without microphone audio.             |
+| `audio-ended-during-resume`   | Source audio tracks ended while resuming the audio context.                                                   |
+| `audio-context-resume-failed` | The audio context could not resume; recording may be silent.                                                  |
+| `silent-recording`            | No live audio track remains; the message distinguishes a disabled microphone from an empty capture.           |
+| `mixer-fallback`              | Web Audio mixing failed; only the first audio track is used and the remaining tracks are dropped and stopped. |
+| `microphone-fallback`         | The selected microphone disappeared and the default microphone was used instead.                              |
+| `audio-ended-before-fallback` | The audio track ended before `MediaRecorder` fallback; recording continues video-only.                        |
+| `media-recorder-fallback`     | WebCodecs is unavailable or failed; `MediaRecorder` fallback is used and encoding settings may be ignored.    |
+
+- `systemAudio: false` suppresses the system-audio expectation and ignores/stops any screen audio the browser returns anyway.
+- Mixer fallback reports dropped track counts without labels or device ids.
 - A selected microphone that disappeared falls back to the default device with a privacy-safe warning.
 - WebCodecs encoder plans include video plus requested audio or fall back completely; they never silently produce video-only WebCodecs output.
 - `MediaRecorder` fallback emits one warning that resolution scaling, frame-rate encoding and keyframe settings may be ignored. If only audio died before fallback, recording continues video-only with a warning.

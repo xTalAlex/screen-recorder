@@ -4,7 +4,7 @@ import type { RecorderError, RecorderErrorClassifier } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
 import type { RecorderSettingsOverrides } from "@src/settings/types";
 import type { RecorderStartOptions } from "@src/session/types";
-import type { WarningHandler } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 
 export type { RecorderControllerStatus } from "@src/controller/status";
 

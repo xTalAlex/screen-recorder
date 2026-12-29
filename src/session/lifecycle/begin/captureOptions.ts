@@ -2,7 +2,7 @@ import type { CaptureOptions } from "@src/capture/screen";
 import { toRecorderError } from "@src/errors";
 import type { RecorderSettings } from "@src/settings";
 import type { RecorderStartOptions } from "@src/session/types";
-import type { WarningHandler } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 
 /** Builds capture options from recorder settings and start options. */
 export function buildCaptureOptions(

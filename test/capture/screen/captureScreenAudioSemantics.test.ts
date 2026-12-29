@@ -27,10 +27,10 @@ describe("captureScreen audio semantics", () => {
     const capture = await captureScreen({ onWarning });
 
     expect(capture.audioTrack).toBe(micAudio);
-    expect(onWarning).toHaveBeenCalledWith(
-      "Screen audio is unavailable; recording microphone audio only",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "system-audio-unavailable",
+      message: "Screen audio is unavailable; recording microphone audio only",
+    });
   });
 
   it("does not warn about missing system audio when system audio is disabled", async () => {
@@ -76,9 +76,9 @@ describe("captureScreen audio semantics", () => {
 
     await captureScreen({ onWarning });
 
-    expect(onWarning).toHaveBeenCalledWith(
-      "Microphone track ended during capture; continuing without microphone audio",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "microphone-ended",
+      message: "Microphone track ended during capture; continuing without microphone audio",
+    });
   });
 });

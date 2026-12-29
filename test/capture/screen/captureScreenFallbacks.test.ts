@@ -44,10 +44,10 @@ describe("captureScreen options and fallbacks", () => {
 
     expect(capture.audioTrack).toBeNull();
     expect(capture.videoTrack).toBe(screenVideo);
-    expect(onWarning).toHaveBeenCalledWith(
-      "Screen recording has no audio; the recording will be silent",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "silent-recording",
+      message: "Screen recording has no audio; the recording will be silent",
+    });
   });
 
   it("distinguishes a disabled microphone from an empty audio capture", async () => {
@@ -58,10 +58,11 @@ describe("captureScreen options and fallbacks", () => {
 
     await captureScreen({ microphone: false, onWarning });
 
-    expect(onWarning).toHaveBeenCalledWith(
-      "Screen recording has no audio and microphone capture is disabled; the recording will be silent",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "silent-recording",
+      message:
+        "Screen recording has no audio and microphone capture is disabled; the recording will be silent",
+    });
   });
 
   it("warns and keeps recording when resuming audio times out", async () => {
@@ -82,9 +83,10 @@ describe("captureScreen options and fallbacks", () => {
     const capture = await pending;
 
     expect(capture.audioTrack).toBe(mixedAudio);
-    expect(onWarning).toHaveBeenCalledWith(
-      "Audio context could not resume; recording may be silent",
-      expect.any(Error),
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "audio-context-resume-failed",
+      message: "Audio context could not resume; recording may be silent",
+      cause: expect.any(Error),
+    });
   });
 });

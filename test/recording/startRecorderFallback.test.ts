@@ -36,10 +36,10 @@ describe("startRecorder fallback warnings", () => {
     await startRecorder(createCapture(), { onWarning });
 
     expect(onWarning).toHaveBeenCalledTimes(1);
-    expect(onWarning).toHaveBeenCalledWith(
-      expect.stringContaining("without resolution scaling, frame-rate encoding"),
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "media-recorder-fallback",
+      message: expect.stringContaining("without resolution scaling, frame-rate encoding"),
+    });
   });
 
   it("does not fall back when video ended and preserves the WebCodecs cause", async () => {
@@ -75,9 +75,9 @@ describe("startRecorder fallback warnings", () => {
 
     const fallbackCapture = mocks.createMediaRecorderRecording.mock.calls[0]?.[0];
     expect(fallbackCapture.audioTrack).toBeNull();
-    expect(onWarning).toHaveBeenCalledWith(
-      "Audio track ended before MediaRecorder fallback; continuing video-only",
-      undefined,
-    );
+    expect(onWarning).toHaveBeenCalledWith({
+      code: "audio-ended-before-fallback",
+      message: "Audio track ended before MediaRecorder fallback; continuing video-only",
+    });
   });
 });

@@ -1,4 +1,4 @@
-import type { WarningHandler } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 
 /** Options for capturing a screen recording. */
 export interface CaptureOptions {

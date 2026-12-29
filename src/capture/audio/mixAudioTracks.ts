@@ -1,5 +1,6 @@
 import { cleanupSafely } from "@src/support/safeRun";
-import { reportWarning, type WarningHandler } from "@src/support/report";
+import { reportWarning } from "@src/support/report";
+import type { WarningHandler } from "@src/support/types";
 
 export interface MixedAudio {
   track: MediaStreamTrack | null;
@@ -39,6 +40,7 @@ function mixWithAudioContext(tracks: MediaStreamTrack[], onWarning?: WarningHand
     dropped.forEach((track) => cleanupSafely(() => track.stop()));
     releaseMixer(context, sources);
     reportWarning(
+      "mixer-fallback",
       `Failed to mix audio tracks; using only the first audio track and dropping ${dropped.length} track(s)`,
       error,
       onWarning,

@@ -8,6 +8,12 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+### Breaking
+
+- Warning handlers and `DiagnosticHandlers.warning` now receive a structured
+  `RecorderWarning` object (`code`, `message`, optional `cause`) instead of separate
+  message and error arguments. Use stable `RecorderWarningCode` values to filter warnings.
+
 ### Changed
 
 - Updated ESLint and `@eslint/js` to v10, tsdown to 0.23.13 and pinned GitHub Actions
