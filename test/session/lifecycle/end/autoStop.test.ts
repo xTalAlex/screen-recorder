@@ -60,6 +60,24 @@ describe("recorder session automatic stops", () => {
     expect(harness.session.getStatus()).toBe("idle");
   });
 
+  it("stops when the size limit is reached while paused", async () => {
+    await harness.session.start();
+    const options =
+      pipelineMocks.startRecorder.mock.calls[
+        pipelineMocks.startRecorder.mock.calls.length - 1
+      ]?.[1];
+    harness.session.pause();
+    expect(harness.session.getStatus()).toBe("paused");
+
+    options.onSizeLimit();
+
+    await vi.waitFor(() => expect(harness.stopMock).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(harness.onStopped).toHaveBeenCalledTimes(1));
+    expect(harness.fakeCapture.capture.release).toHaveBeenCalledTimes(1);
+    expect(harness.onError).not.toHaveBeenCalled();
+    expect(harness.session.getStatus()).toBe("idle");
+  });
+
   it("stops when the shared screen track ends", async () => {
     await harness.session.start();
     harness.fakeCapture.emitEnded();

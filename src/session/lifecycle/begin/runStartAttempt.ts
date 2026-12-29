@@ -37,7 +37,7 @@ export async function runStartAttempt(
       },
       onSizeLimit: () => {
         if (isCurrentStartAttempt(state, controller)) {
-          if (state.status === "recording") {
+          if (state.status === "recording" || state.status === "paused") {
             void endSession(state);
           } else {
             pendingSizeLimit = true;

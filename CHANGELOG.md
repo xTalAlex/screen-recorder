@@ -30,6 +30,7 @@ with the pre-1.0 caveats described in the README.
 
 ### Fixed
 
+- Stop paused recordings when the size budget is reached instead of waiting for resume.
 - Preserve recording chunks and duration when MediaRecorder stops on its own after the
   browser ends screen sharing.
 - Bound WebCodecs output cancellation during failed startup so MediaRecorder fallback can
