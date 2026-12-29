@@ -1,8 +1,19 @@
+import {
+  createMissingVideoTrackError,
+  createRecordingError,
+  createUnsupportedBrowserError,
+} from "@src/errors";
 import { captureMicrophone, prepareCaptureAudio } from "@src/capture/screen/captureAudio";
 import { requestScreen } from "@src/capture/screen/requestScreen";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
-import { createMissingVideoTrackError, createUnsupportedBrowserError } from "@src/errors";
 import { cleanupSafely } from "@src/support/safeRun";
+
+/** Throws when the screen video track ended while waiting for other prompts. */
+function assertLiveVideoTrack(track: MediaStreamTrack): void {
+  if (track.readyState === "ended") {
+    throw createRecordingError("Screen capture video track ended");
+  }
+}
 
 /** Stops every track and closes the mixer context, continuing past failures. */
 function releaseCaptureAudio(
@@ -23,7 +34,6 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
   ) {
     throw createUnsupportedBrowserError("Screen capture is not supported by this browser");
   }
-
   const screenStream = await requestScreen({
     frameRateFps: options.frameRateFps,
     maxVideoWidth: options.maxVideoWidth,
@@ -49,6 +59,7 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
       throw createMissingVideoTrackError();
     }
     micStream = await captureMicrophone(options);
+    assertLiveVideoTrack(videoTrack);
     audio = await prepareCaptureAudio(screenStream, micStream, options.onWarning);
     capture = { screenStream, micStream, videoTrack, audioTrack: audio.track, release };
   } catch (error) {
