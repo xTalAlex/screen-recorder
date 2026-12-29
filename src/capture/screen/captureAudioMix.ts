@@ -12,11 +12,6 @@ export interface PreparedCaptureAudio extends MixedAudio {
   micStream: MediaStream | null;
 }
 
-/** Throws when the selected or mixed audio track is no longer live. */
-function assertLiveAudioTrack(track: MediaStreamTrack): void {
-  if (!isLiveTrack(track)) throw createRecordingError("Capture audio track ended");
-}
-
 /** Mixes live audio, normalizes streams and enforces required-microphone liveness. */
 export async function prepareCaptureAudio(
   screenStream: MediaStream,
@@ -26,6 +21,11 @@ export async function prepareCaptureAudio(
   systemAudioExpected = true,
   requireMicrophone = false,
 ): Promise<PreparedCaptureAudio> {
+  let warned = false;
+  const warn: WarningHandler = (message, error) => {
+    warned = true;
+    reportWarning(message, error, onWarning);
+  };
   const originalScreenAudioCount = screenStream.getAudioTracks().length;
   let screenSource = screenStream;
   if (!systemAudioExpected) {
@@ -42,7 +42,7 @@ export async function prepareCaptureAudio(
   let screen = normalizedScreen.stream;
   let mic = normalizedMic?.stream ?? null;
   if (removedTracks > 0) {
-    reportWarning("Discarded audio tracks that ended during capture", undefined, onWarning);
+    warn("Discarded audio tracks that ended during capture", undefined);
   }
   const screenTracks = screen.getAudioTracks();
   const micTracks = mic?.getAudioTracks() ?? [];
@@ -52,29 +52,20 @@ export async function prepareCaptureAudio(
     screenTracks.length === 0 &&
     micTracks.length > 0
   ) {
-    reportWarning(
-      "Screen audio is unavailable; recording microphone audio only",
-      undefined,
-      onWarning,
-    );
+    warn("Screen audio is unavailable; recording microphone audio only", undefined);
   }
   const sourceTracks = [...screenTracks, ...micTracks];
-  const mixed = mixAudioTracks(sourceTracks, onWarning);
-  const retainedSources = sourceTracks.filter(isLiveTrack);
+  const mixed = mixAudioTracks(sourceTracks, warn);
+  const sourcesBeforeResume = sourceTracks.filter(isLiveTrack);
   try {
-    if (mixed.track === null && removedTracks === 0) {
-      reportWarning(silentRecordingMessage(microphoneEnabled), undefined, onWarning);
-    } else if (mixed.track !== null) {
-      assertLiveAudioTrack(mixed.track);
-    }
-    await resumeAudioContext(mixed.context, onWarning);
-    const lostDuringResume = retainedSources.some((track) => !isLiveTrack(track));
+    await resumeAudioContext(mixed.context, warn);
+    const lostDuringResume = sourcesBeforeResume.some((track) => !isLiveTrack(track));
     const afterScreen = normalizeMediaStream(screen);
     const afterMic = mic === null ? null : normalizeMediaStream(mic);
     screen = afterScreen.stream;
     mic = afterMic?.stream ?? null;
     if (lostDuringResume) {
-      reportWarning("Audio tracks ended while resuming audio context", undefined, onWarning);
+      warn("Audio tracks ended while resuming audio context", undefined);
     }
     const finalTrack = mixed.track !== null && isLiveTrack(mixed.track) ? mixed.track : null;
     const finalMicAlive = mic?.getAudioTracks().some(isLiveTrack) ?? false;
@@ -82,6 +73,9 @@ export async function prepareCaptureAudio(
       throw createRecordingError("Required microphone track ended during capture");
     }
     if (!requireMicrophone && !finalMicAlive) mic = null;
+    if (finalTrack === null && !warned) {
+      warn(silentRecordingMessage(microphoneEnabled), undefined);
+    }
     return { track: finalTrack, context: mixed.context, screenStream: screen, micStream: mic };
   } catch (error) {
     if (mixed.context !== null) {
