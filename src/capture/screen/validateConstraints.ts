@@ -36,28 +36,28 @@ function matchesScalar(value: unknown, kind: ConstraintKind): boolean {
   );
 }
 
+/** Checks a scalar or string-array value for a nested constraint field. */
+function matchesNestedValue(value: unknown, kind: ConstraintKind): boolean {
+  const stringArray =
+    kind === "string" &&
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((entry) => entry === undefined || typeof entry === "string");
+  return value === undefined || matchesScalar(value, kind) || stringArray;
+}
+
 /** Checks a scalar, array or nested exact/ideal/min/max constraint object. */
 function matchesConstraint(value: unknown, kind: ConstraintKind): boolean {
-  if (value === undefined) return true;
-  if (matchesScalar(value, kind)) return true;
-  if (Array.isArray(value)) {
-    return (
-      kind === "string" &&
-      value.length > 0 &&
-      value.every((entry) => entry === undefined || matchesScalar(entry, kind))
-    );
-  }
-  if (typeof value !== "object" || value === null) return false;
+  if (matchesNestedValue(value, kind)) return true;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const entries = Object.entries(value);
   const defined = entries.filter(([, entry]) => entry !== undefined);
-  const allowed = kind === "generic" ? ["exact", "ideal", "min", "max"] : ["exact", "ideal"];
+  const allowed =
+    kind === "boolean" || kind === "string" ? ["exact", "ideal"] : ["exact", "ideal", "min", "max"];
   return (
     entries.length > 0 &&
     defined.length > 0 &&
-    entries.every(
-      ([key, entry]) =>
-        allowed.includes(key) && (entry === undefined || matchesScalar(entry, kind)),
-    )
+    entries.every(([key, entry]) => allowed.includes(key) && matchesNestedValue(entry, kind))
   );
 }
 
@@ -69,6 +69,7 @@ function validateMap(value: unknown, path: string, active: WeakSet<object>): voi
   active.add(value);
   for (const [key, entry] of Object.entries(value)) {
     if (key === "advanced") {
+      if (entry === undefined) continue;
       const validAdvanced =
         Array.isArray(entry) &&
         entry.every((item) => {

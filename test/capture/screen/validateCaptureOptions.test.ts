@@ -29,7 +29,16 @@ describe("assertCaptureOptions runtime validation", () => {
     ).toThrow(TypeError);
   });
 
-  it("ignores explicit undefined members and rejects invalid typed values and cycles", () => {
+  it("accepts valid numeric ranges and arrays but rejects invalid typed values and cycles", () => {
+    expect(() =>
+      assertCaptureOptions({
+        microphoneConstraints: {
+          sampleRate: { ideal: 48000, min: 44100 },
+          deviceId: { exact: ["mic-1", "mic-2"] },
+          advanced: undefined,
+        },
+      }),
+    ).not.toThrow();
     expect(() =>
       assertCaptureOptions({
         microphoneConstraints: { echoCancellation: undefined, deviceId: undefined },
