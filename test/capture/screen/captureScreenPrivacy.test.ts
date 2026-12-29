@@ -29,6 +29,13 @@ describe("captureScreen privacy options", () => {
     expect(capture.audioTrack).toBeNull();
   });
 
+  it("rejects contradictory microphone options before capturing", async () => {
+    await expect(captureScreen({ microphone: false, requireMicrophone: true })).rejects.toThrow(
+      "requireMicrophone cannot be true when microphone is false",
+    );
+    expect(media.getDisplayMedia).not.toHaveBeenCalled();
+  });
+
   it("forwards size hints to the screen capture request", async () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
