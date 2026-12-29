@@ -5,6 +5,7 @@ import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderControllerStartOptions } from "@src/controller/types";
 import { toRecorderError } from "@src/errors";
+import { assertMicrophoneOptions } from "@src/capture/screen/validateCaptureOptions";
 import type { RecorderSession } from "@src/session/types";
 
 /** Creates the async start action used by the recorder controller. */
@@ -21,19 +22,24 @@ export function createStartAction(
       !isControllerDisposed(state) &&
       (state.status === "idle" || state.status === "stopped" || state.status === "error");
     if (canStart) {
+      const nextSelected = startOptions.microphoneDeviceId ?? state.selectedMicrophoneId;
+      const nextMuted = startOptions.microphoneMuted ?? state.microphoneMuted;
+      const pendingState = {
+        ...state,
+        selectedMicrophoneId: nextSelected,
+        microphoneMuted: nextMuted,
+      };
+      const sessionOptions = buildStartOptions(pendingState, startOptions, defaults);
+      assertMicrophoneOptions(sessionOptions);
       clearResult(state);
       state.elapsedMs = 0;
       state.error = null;
+      state.selectedMicrophoneId = nextSelected;
+      state.microphoneMuted = nextMuted;
       transitionControllerStatus(state, "requesting");
-      if (startOptions.microphoneDeviceId !== undefined) {
-        state.selectedMicrophoneId = startOptions.microphoneDeviceId;
-      }
-      if (startOptions.microphoneMuted !== undefined) {
-        state.microphoneMuted = startOptions.microphoneMuted;
-      }
       store.emit();
       try {
-        started = await session.start(buildStartOptions(state, startOptions, defaults));
+        started = await session.start(sessionOptions);
         if (!isControllerDisposed(state) && state.status === "requesting") {
           transitionControllerStatus(state, started ? "recording" : "idle");
           store.emit();
@@ -51,6 +57,13 @@ export function createStartAction(
         }
         started = false;
       }
+      const startupError = state.error;
+      const failedStart =
+        !isControllerDisposed(state) &&
+        !started &&
+        state.status === "error" &&
+        startupError !== null;
+      if (failedStart) throw startupError;
     }
     return started;
   };

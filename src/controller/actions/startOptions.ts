@@ -29,6 +29,9 @@ export function buildStartOptions(
   if (requireMicrophone !== undefined) {
     options.requireMicrophone = requireMicrophone;
   }
+  if (startOptions.microphoneConstraints !== undefined) {
+    options.microphoneConstraints = startOptions.microphoneConstraints;
+  }
   const onMicrophoneError = startOptions.onMicrophoneError ?? defaults.onMicrophoneError;
   if (onMicrophoneError !== undefined) {
     options.onMicrophoneError = onMicrophoneError;

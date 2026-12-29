@@ -36,6 +36,11 @@ describe("captureScreen privacy options", () => {
     expect(media.getDisplayMedia).not.toHaveBeenCalled();
   });
 
+  it("rejects invalid numeric capture options before capturing", async () => {
+    await expect(captureScreen({ frameRateFps: 0 })).rejects.toBeInstanceOf(RangeError);
+    expect(media.getDisplayMedia).not.toHaveBeenCalled();
+  });
+
   it("forwards size hints to the screen capture request", async () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");

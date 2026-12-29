@@ -5,6 +5,7 @@ import {
 } from "@src/errors";
 import { captureMicrophone, prepareCaptureAudio } from "@src/capture/screen/captureAudio";
 import { requestScreen } from "@src/capture/screen/requestScreen";
+import { assertCaptureOptions } from "@src/capture/screen/validateCaptureOptions";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
 import { cleanupSafely } from "@src/support/safeRun";
 
@@ -26,22 +27,15 @@ function releaseCaptureAudio(
   if (context !== null) cleanupSafely(() => void context.close().catch(() => {}));
 }
 
-/** Rejects contradictory microphone options before prompting for capture. */
-function assertCaptureOptions(options: CaptureOptions): void {
-  if (options.microphone === false && options.requireMicrophone === true) {
-    throw new RangeError("requireMicrophone cannot be true when microphone is false");
-  }
-}
-
 /** Requests screen + microphone capture and mixes the available audio tracks. */
 export async function captureScreen(options: CaptureOptions = {}): Promise<ScreenCapture> {
+  assertCaptureOptions(options);
   if (
     typeof navigator === "undefined" ||
     typeof navigator.mediaDevices?.getDisplayMedia !== "function"
   ) {
     throw createUnsupportedBrowserError("Screen capture is not supported by this browser");
   }
-  assertCaptureOptions(options);
   const screenStream = await requestScreen({
     frameRateFps: options.frameRateFps,
     maxVideoWidth: options.maxVideoWidth,

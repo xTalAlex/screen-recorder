@@ -1,6 +1,4 @@
 import type {
-  ActiveRecording,
-  CaptureOptions,
   ListMicrophonesOptions,
   MicrophoneDevice,
   MicrophoneLister,
@@ -11,7 +9,6 @@ import type {
   RecorderError,
   RecorderErrorClassifier,
   RecorderErrorCode,
-  RecorderOptions,
   RecorderSession,
   RecorderSessionOptions,
   RecorderSettings,
@@ -19,15 +16,12 @@ import type {
   RecorderSnapshot,
   RecorderStartOptions,
   RecordingResult,
-  ScreenCapture,
   SessionStatus,
   WarningHandler,
 } from "@src/index";
 
 /** Compile-time contract for every type exported from the package root. */
 export type PublicTypeContract = [
-  ActiveRecording,
-  CaptureOptions,
   ListMicrophonesOptions,
   MicrophoneDevice,
   MicrophoneLister,
@@ -38,7 +32,6 @@ export type PublicTypeContract = [
   RecorderError,
   RecorderErrorClassifier,
   RecorderErrorCode,
-  RecorderOptions,
   RecorderSession,
   RecorderSessionOptions,
   RecorderSettings,
@@ -46,7 +39,6 @@ export type PublicTypeContract = [
   RecorderSnapshot,
   RecorderStartOptions,
   RecordingResult,
-  ScreenCapture,
   SessionStatus,
   WarningHandler,
 ];

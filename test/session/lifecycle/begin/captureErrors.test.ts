@@ -45,6 +45,16 @@ describe("recorder session capture errors", () => {
     expect(harness.onError).not.toHaveBeenCalled();
   });
 
+  it("rejects contradictory start options with RangeError before capture", async () => {
+    const rejection = await harness.session
+      .start({ microphone: false, requireMicrophone: true })
+      .catch((caught) => caught);
+
+    expect(rejection).toBeInstanceOf(RangeError);
+    expect(captureMocks.captureScreen).not.toHaveBeenCalled();
+    expect(harness.session.getStatus()).toBe("idle");
+  });
+
   it("rejects capture failures with a structured RecorderError", async () => {
     const error = new Error("boom");
     error.name = "NotSupportedError";

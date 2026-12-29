@@ -10,10 +10,9 @@ export type {
 export { getRecorderErrorCode, toRecorderError } from "@src/errors";
 export type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors";
 export { isRecordingSupported } from "@src/support";
-export type { CaptureOptions, ScreenCapture } from "@src/capture/screen";
 export { listMicrophones } from "@src/capture/microphones";
 export type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones";
-export type { ActiveRecording, RecorderOptions, RecordingResult } from "@src/recording";
+export type { RecordingResult } from "@src/recording";
 export { createRecorderSession } from "@src/session";
 export type {
   RecorderSession,

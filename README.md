@@ -105,12 +105,12 @@ User callbacks (`onElapsed`, `onStopped`, `onError`, `onStateChange`, `onMicroph
 - `dispose()` is permanent: it cancels any pending or active recording, releases all capture tracks and moves the session to `disposed`. Disposing while a stop is finalizing suppresses `onStopped`/`onError` and keeps the session disposed.
 - `getStatus()` returns the current status: `idle`, `beginning`, `recording`, `paused`, `ending` or `disposed`.
 
-Underlying `ActiveRecording` controls follow the same contract in both encoding modes:
+Underlying recording controls follow the same contract in both encoding modes:
 
 - `stop()` is idempotent and finalizes the recording. Calling `stop()` after `cancel()` rejects with a `cancelled` error. Stopping, finalizing and cancelling are bounded by internal timeouts, and encoder handlers are detached once the recording settles.
 - `cancel()` before `stop()` aborts the recording and releases encoder resources; `cancel()` after `stop()` waits for finalization instead of interrupting it.
 - The first encoder error wins and is reported by `stop()`.
-- Recordings do not own captured tracks: `stop()` and `cancel()` never stop `ScreenCapture` tracks. Use the session (which releases capture automatically) or call `capture.release()` yourself.
+- Recordings never stop captured tracks themselves; the session releases capture tracks on stop, failure and dispose.
 
 ### High-level controller
 
@@ -149,7 +149,7 @@ recorder.dispose();
 
 `getSnapshot()` exposes `status`, `recordingSupported`, `elapsedMs`, microphone state, `result`, `previewUrl` and `error`. Snapshots stay stable between changes and `subscribe(listener)` returns an unsubscribe function — compatible with React `useSyncExternalStore` and similar stores. Preview URLs are revoked on `discard()`, `start()` and `dispose()`.
 
-`start()` resolves to `true` when capture starts, `false` on user cancellation, or rejects with the same `RecorderError` stored in the snapshot. Other failures update the snapshot and invoke `onError`; `discard()` clears only completed (`stopped`/`error`) results, and `dispose()` cancels recording and clears listeners. `stop()` waits for finalization even when already `stopping`. Browser APIs are only touched at runtime, so creating a controller is SSR-safe.
+`start()` resolves to `true` when capture starts, `false` on user cancellation, or rejects with the same `RecorderError` stored in the snapshot. Startup failures invoke `onError` once and also reject `start()` with that error; invalid start options throw `RangeError` without changing the snapshot. Other failures update the snapshot and invoke `onError`; `discard()` clears only completed (`stopped`/`error`) results, and `dispose()` cancels recording and clears listeners. `stop()` waits for finalization even when already `stopping`. Browser APIs are only touched at runtime, so creating a controller is SSR-safe.
 
 React integration with `useSyncExternalStore`:
 
@@ -264,7 +264,7 @@ interface RecorderError {
 | `cancelled`         | The operation was aborted.                                  |
 | `recording-failed`  | Capture, encoding or stopping failed for another reason.    |
 
-`cause` preserves the original browser error. User cancellation of the share picker remains a `false` result from `start()`, not an error. Invalid numeric settings passed to `resolveRecorderSettings()` or `createRecorderSession()` throw a `RangeError` instead of a `RecorderError`. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)`.
+`cause` preserves the original browser error. User cancellation of the share picker remains a `false` result from `start()`, not an error. Invalid numeric settings passed to `resolveRecorderSettings()` or `createRecorderSession()`, and contradictory microphone start options (`microphone: false` with `requireMicrophone: true`), throw a `RangeError` instead of a `RecorderError` before capture starts. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)`.
 
 ### `isRecordingSupported()`
 
@@ -277,7 +277,7 @@ Lists available audio input devices, filtering empty and duplicate device ids an
 ### Exported defaults and types
 
 - **Defaults and helpers**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings(overrides)`.
-- **Types**: `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `ActiveRecording`, `RecorderOptions`, `MicrophoneDevice`, `ListMicrophonesOptions`, `CaptureOptions`, `ScreenCapture`, `WarningHandler`.
+- **Types**: `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
 
 ### Privacy
 
