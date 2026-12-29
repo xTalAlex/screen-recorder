@@ -1,14 +1,6 @@
 import type { Page } from "@playwright/test";
 
-export interface FakeCaptureOptions {
-  width?: number;
-  height?: number;
-  fps?: number;
-  audio?: boolean;
-  microphone?: boolean;
-}
-
-type CleanupHolder = { __fakeCaptureCleanup?: () => void };
+import type { CleanupHolder, FakeCaptureOptions } from "./fakeCaptureTypes";
 
 /** Serves the library page and installs a canvas-backed fake screen capture. */
 export async function installFakeCapture(page: Page, options: FakeCaptureOptions = {}) {
@@ -34,6 +26,16 @@ export async function installFakeCapture(page: Page, options: FakeCaptureOptions
     draw();
     const timer = window.setInterval(draw, 1000 / fps);
     const videoTrack = canvas.captureStream(fps).getVideoTracks()[0]!;
+    const addListener = videoTrack.addEventListener.bind(videoTrack);
+    let onEnded: (() => void) | null = null;
+    videoTrack.addEventListener = ((
+      type: string,
+      listener: EventListenerOrEventListenerObject | null,
+      options?: AddEventListenerOptions | boolean,
+    ) => {
+      if (type === "ended" && typeof listener === "function") onEnded = listener as () => void;
+      if (listener !== null) addListener(type, listener, options);
+    }) as typeof videoTrack.addEventListener;
     const audioTracks: MediaStreamTrack[] = [];
     let audioContext: AudioContext | null = null;
     const addTone = (frequency: number) => {
@@ -70,6 +72,10 @@ export async function installFakeCapture(page: Page, options: FakeCaptureOptions
         return new MediaStream([micTrack]);
       },
     });
+    (globalThis as unknown as CleanupHolder).__fakeCaptureEndShare = () => {
+      videoTrack.stop();
+      onEnded?.();
+    };
     (globalThis as unknown as CleanupHolder).__fakeCaptureCleanup = () => {
       window.clearInterval(timer);
       videoTrack.stop();

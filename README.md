@@ -344,7 +344,7 @@ npm run check:package
 npm run test:browser
 ```
 
-Browser tests build the package and run Playwright against Chromium, Firefox and WebKit; install the browsers once with `npx playwright install --with-deps` before running them locally. CI runs formatting, type checking, linting (source and tests), coverage thresholds, build, package validation (`publint`, Are the Types Wrong and `npm pack --dry-run`) and the browser suite.
+Browser tests build the package and run Playwright against Chromium, Firefox and WebKit; install the browsers once with `npx playwright install --with-deps` before running them locally. CI runs formatting, type checking, linting (source and tests), coverage thresholds, build, package validation (`publint`, Are the Types Wrong and `npm pack --dry-run`) and the browser suite. Automated coverage and the manual real-browser checklist are recorded in [`docs/browser-validation.md`](docs/browser-validation.md).
 
 The package is ESM-only, built with [tsdown](https://tsdown.dev), and ships TypeScript declarations. `mediabunny` stays an external dependency and is only imported dynamically when a WebCodecs recording starts.
 

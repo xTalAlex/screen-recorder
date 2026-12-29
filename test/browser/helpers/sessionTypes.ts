@@ -5,6 +5,9 @@ export interface SessionRunOptions {
   durationMs?: number;
   waitForAutoStop?: boolean;
   timeoutMs?: number;
+  endScreenShareAfterMs?: number;
+  pauseAfterMs?: number;
+  pauseDurationMs?: number;
 }
 
 export interface SessionWarning {
@@ -12,8 +15,19 @@ export interface SessionWarning {
   error: string;
 }
 
+/** Recorder session methods invoked by the in-browser harness. */
+export interface BrowserSession {
+  start(options?: Record<string, unknown>): Promise<boolean>;
+  stop(): Promise<void>;
+  pause(): void;
+  resume(): void;
+  dispose(): void;
+  getStatus(): string;
+}
+
 export interface SessionError {
   code?: string;
+  name?: string;
   message: string;
 }
 

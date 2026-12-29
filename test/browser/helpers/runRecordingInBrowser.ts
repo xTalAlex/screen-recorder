@@ -1,4 +1,5 @@
 import type {
+  BrowserSession,
   SessionError,
   SessionRunOptions,
   SessionRunOutcome,
@@ -14,12 +15,7 @@ export const runRecordingInBrowser = async (
   }
   const modulePath = "/dist/index.mjs";
   const api = (await import(modulePath)) as {
-    createRecorderSession(input: Record<string, unknown>): {
-      start(options?: Record<string, unknown>): Promise<boolean>;
-      stop(): Promise<void>;
-      dispose(): void;
-      getStatus(): string;
-    };
+    createRecorderSession(input: Record<string, unknown>): BrowserSession;
   };
   const warnings: SessionWarning[] = [];
   let error: SessionError | null = null;
@@ -31,6 +27,7 @@ export const runRecordingInBrowser = async (
   const autoStopped = new Promise<void>((resolve) => {
     settle = resolve;
   });
+  const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
   const session = api.createRecorderSession({
     ...(config.settings ?? {}),
     onElapsed: () => {},
@@ -62,28 +59,32 @@ export const runRecordingInBrowser = async (
         micError = { code: caught.code, message: caught.message };
       },
     });
+    if (config.endScreenShareAfterMs !== undefined) {
+      await delay(config.endScreenShareAfterMs);
+      (globalThis as { __fakeCaptureEndShare?: () => void }).__fakeCaptureEndShare?.();
+    }
     if (config.waitForAutoStop) {
-      await Promise.race([
-        autoStopped,
-        new Promise<void>((resolve) => setTimeout(resolve, config.timeoutMs ?? 4000)),
-      ]);
+      await Promise.race([autoStopped, delay(config.timeoutMs ?? 4000)]);
     } else {
-      await new Promise<void>((resolve) => setTimeout(resolve, config.durationMs ?? 600));
+      if (config.pauseAfterMs !== undefined) {
+        await delay(config.pauseAfterMs);
+        session.pause();
+        await delay(config.pauseDurationMs ?? 300);
+        session.resume();
+      }
+      await delay(config.durationMs ?? 600);
       await session.stop();
     }
   } catch (caught) {
-    stopError = caught as SessionError;
+    const { code, name, message } = caught as SessionError;
+    stopError = { code, name, message };
   }
   const settledResult = result as SessionRunOutcome["result"];
   if (blob !== null && settledResult !== null) {
     const url = URL.createObjectURL(blob);
-    const video = document.createElement("video");
-    video.muted = true;
-    video.preload = "metadata";
-    video.src = url;
+    const video = Object.assign(document.createElement("video"), { muted: true, src: url });
     await new Promise<void>((resolve) => {
-      video.onloadedmetadata = () => resolve();
-      video.onerror = () => resolve();
+      video.onloadedmetadata = video.onerror = () => resolve();
       setTimeout(resolve, 2000);
     });
     settledResult.width = video.videoWidth || null;
