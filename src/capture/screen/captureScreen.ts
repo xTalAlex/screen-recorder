@@ -1,26 +1,10 @@
-import { requestMicrophone } from "@src/capture/microphones";
 import { mixAudioTracks } from "@src/capture/audio";
+import { captureMicrophone } from "@src/capture/screen/captureAudio";
 import { requestScreen } from "@src/capture/screen/requestScreen";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
 import { createMissingVideoTrackError, createUnsupportedBrowserError } from "@src/errors";
-import { invokeCallback } from "@src/support/callbacks";
 import { reportWarning } from "@src/support/report";
 import { cleanupSafely } from "@src/support/safeRun";
-
-/** Acquires optional microphone audio, reporting failures unless it is required. */
-async function captureMicrophone(options: CaptureOptions): Promise<MediaStream | null> {
-  let micStream: MediaStream | null = null;
-  if (options.microphone === false) return micStream;
-  try {
-    micStream = await requestMicrophone(options.microphoneDeviceId, options.microphoneConstraints);
-  } catch (error) {
-    if (options.requireMicrophone) {
-      throw error;
-    }
-    invokeCallback(() => options.onMicrophoneError?.(error));
-  }
-  return micStream;
-}
 
 /** Stops every track and closes the mixer context, continuing past failures. */
 function releaseCaptureAudio(
