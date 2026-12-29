@@ -204,7 +204,7 @@ Creates a recorder session. Callbacks are required unless marked optional; all n
 | `fallbackVideoBitrateBps`      | 600000     | Video bitrate used by the `MediaRecorder` fallback.                                                                                                                                                                                                                                                           |
 | `videoKeyframeIntervalSeconds` | 5          | Forced keyframe interval for WebCodecs encoding (1–3600).                                                                                                                                                                                                                                                     |
 
-Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameRateFps` 1–240, `audioBitrateBps` 1–1,000,000, `fallbackVideoBitrateBps` 1–100,000,000. Exported defaults are frozen and safe to share. WebCodecs audio is mixed to mono at 48 kHz; the `MediaRecorder` fallback keeps browser audio defaults.
+Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameRateFps` 1–240, `audioBitrateBps` 1–1,000,000, `fallbackVideoBitrateBps` 1–100,000,000. Explicit `undefined` override values are ignored and fall back to defaults. Exported defaults are frozen and safe to share. WebCodecs audio is mixed to mono at 48 kHz; the `MediaRecorder` fallback keeps browser audio defaults.
 
 #### `start(options?)`
 

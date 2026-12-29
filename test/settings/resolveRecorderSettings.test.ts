@@ -42,6 +42,16 @@ describe("recorder settings", () => {
     });
   });
 
+  it("uses defaults for explicitly undefined overrides", () => {
+    const settings = resolveRecorderSettings({
+      maxDurationMs: undefined,
+      frameRateFps: undefined,
+    });
+
+    expect(settings.maxDurationMs).toBe(DEFAULT_MAX_DURATION_MS);
+    expect(settings.frameRateFps).toBe(15);
+  });
+
   it("uses 90% of the budget as auto-stop threshold", () => {
     expect(AUTO_STOP_SIZE_RATIO).toBe(0.9);
   });

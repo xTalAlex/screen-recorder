@@ -28,7 +28,11 @@ function assertSetting(name: keyof RecorderSettings, value: number): void {
 export function resolveRecorderSettings(
   overrides: RecorderSettingsOverrides = {},
 ): RecorderSettings {
-  const settings: RecorderSettings = { ...DEFAULT_RECORDER_SETTINGS, ...overrides };
+  const settings: RecorderSettings = { ...DEFAULT_RECORDER_SETTINGS };
+  (Object.keys(SETTING_RANGES) as Array<keyof RecorderSettings>).forEach((name) => {
+    const value = overrides[name];
+    if (value !== undefined) settings[name] = value;
+  });
   (Object.keys(SETTING_RANGES) as Array<keyof RecorderSettings>).forEach((name) => {
     assertSetting(name, settings[name]);
   });

@@ -34,6 +34,7 @@ with the pre-1.0 caveats described in the README.
 - Defer recorder size-limit and error callbacks before they act on the session, and guard
   pause/resume and shared finalization against callback reentrancy.
 - Isolate controller subscribers so one listener failure does not block the others.
+- Treat explicitly `undefined` settings overrides as omitted and use their defaults.
 - Preserve recording chunks and duration when MediaRecorder stops on its own after the
   browser ends screen sharing.
 - Bound WebCodecs output cancellation during failed startup so MediaRecorder fallback can
