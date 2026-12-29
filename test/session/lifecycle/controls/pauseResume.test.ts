@@ -43,4 +43,21 @@ describe("recorder session pause and resume", () => {
     vi.advanceTimersByTime(200);
     expect(harness.onElapsed).toHaveBeenLastCalledWith(2000);
   });
+
+  it("keeps the session clock running when recorder pause throws", async () => {
+    await harness.session.start();
+    harness.pauseMock.mockImplementation(() => {
+      throw new Error("pause failed");
+    });
+    now = 1000;
+    vi.advanceTimersByTime(200);
+    expect(harness.onElapsed).toHaveBeenLastCalledWith(1000);
+
+    expect(() => harness.session.pause()).toThrow("pause failed");
+    now = 2000;
+    vi.advanceTimersByTime(200);
+
+    expect(harness.session.getStatus()).toBe("recording");
+    expect(harness.onElapsed).toHaveBeenLastCalledWith(2000);
+  });
 });
