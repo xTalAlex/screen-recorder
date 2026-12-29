@@ -98,7 +98,7 @@ Creates an observable controller around a session. It accepts all `RecorderSetti
 | `discard()`                              | Clears a completed (`stopped`/`error`) result and returns to `idle`.                                                                                                           |
 | `dispose()`                              | Cancels recording, clears listeners, suppresses pending completion notifications and moves to `disposed`.                                                                      |
 
-Snapshots expose `status`, `recordingSupported`, `elapsedMs`, microphone state, `result`, `previewUrl` and `error`. Snapshots and microphone arrays are frozen. Listener sets are snapshotted at emit start, so unsubscribing during an emit affects later emits only. Preview URLs are revoked on `discard()`, `start()` and `dispose()`.
+Snapshots expose `status`, `recordingSupported`, `elapsedMs`, microphone state, `result`, `previewUrl` and `error`. Snapshots and microphone arrays are frozen, and each emit creates a fresh snapshot reference even when values are unchanged. Exotic wrappers disable standard mutators, though JavaScript reflection can still invoke built-in prototype methods directly. Listener sets are snapshotted at emit start, so unsubscribing during an emit affects later emits only. Preview URLs are revoked on `discard()`, `start()` and `dispose()`.
 
 Invalid `start()` options throw before changing the snapshot. Other failures update the snapshot and invoke `onError` once.
 

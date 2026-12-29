@@ -22,8 +22,8 @@ with the pre-1.0 caveats described in the README.
   microphone validation, browser-initiated screen-share stop and pause/resume, with a
   manual real-browser checklist template.
 - Explicit `systemAudio: false` capture opt-out.
-- `configureDiagnostics()`, `resetDiagnostics()` and a clean-consumer smoke test against the
-  packed tarball.
+- `configureDiagnostics()`, `resetDiagnostics()`, `loadMicrophones(options)` and a
+  clean-consumer smoke test against the packed tarball.
 
 ### Changed
 
@@ -35,9 +35,6 @@ with the pre-1.0 caveats described in the README.
   until the session returns to idle so callbacks and listeners can safely restart.
 - Documented first-wins finalization, dispose suppression, timeout partial-result loss and
   fallback degradation semantics.
-- `start()` validates contradictory microphone options before capture and throws a
-  `RangeError` instead of a `RecorderError`; controller `start()` does the same without
-  changing its snapshot.
 - Controller `start()` forwards `microphoneConstraints`, rejects startup failures with the
   corresponding `RecorderError` stored in the snapshot and invokes `onError` once.
 - Clarified silent-recording warnings to distinguish a disabled microphone from an empty
@@ -60,8 +57,12 @@ with the pre-1.0 caveats described in the README.
 - Reject dead required microphones after acquisition and audio-context resume, enforce
   `systemAudio: false` even if screen audio is returned, and clear track-ended handlers on
   normal capture release.
+- Validate contradictory microphone options before capture and throw `RangeError` instead of
+  `RecorderError`; controller `start()` keeps its snapshot unchanged on invalid options.
+- Warn specifically when an optional microphone ends after normalization, keep silence
+  warnings independent from earlier warnings and preserve `DOMException` causes in snapshots.
 - Validate direct-session callbacks, nested microphone constraints and microphone listing
-  options; expose `loadMicrophones(options)` for explicit permission prompting.
+  options.
 - Bound fallback cancellation by the shared startup deadline, allow video-only fallback when
   only audio dies, avoid duplicate system-audio/fallback warnings and test WebCodecs rollback.
 - Normalize capture streams to live tracks only, degrade optional microphones without
@@ -71,8 +72,8 @@ with the pre-1.0 caveats described in the README.
 - Reject invalid constraint ranges and negative values, keep optional microphones degrading
   on every liveness window, warn for dead mixer destinations and preserve exotic snapshot
   immutability without sharing mutable causes.
-- Keep publish runs serialized per tag without dropping queued tags, complete WebCodecs
-  rollback tests and align changelog sections.
+- Avoid dropping queued publish runs by removing workflow-level concurrency, complete
+  WebCodecs rollback tests and align changelog sections.
 - Defer recorder size-limit and error callbacks before they act on the session, and guard
   pause/resume and shared finalization against callback reentrancy.
 - Isolate controller subscribers so one listener failure does not block the others.
