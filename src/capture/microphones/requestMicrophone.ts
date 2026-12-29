@@ -1,4 +1,5 @@
 import { createUnsupportedBrowserError, isDeviceSelectionError } from "@src/errors";
+import { reportWarning, type WarningHandler } from "@src/support/report";
 
 const DEFAULT_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   echoCancellation: true,
@@ -20,6 +21,7 @@ function buildMicrophoneConstraints(
 export async function requestMicrophone(
   deviceId?: string,
   overrides?: MediaTrackConstraints,
+  onWarning?: WarningHandler,
 ): Promise<MediaStream> {
   const mediaDevices = typeof navigator === "undefined" ? undefined : navigator.mediaDevices;
   if (!mediaDevices || typeof mediaDevices.getUserMedia !== "function") {
@@ -35,6 +37,12 @@ export async function requestMicrophone(
     stream = await mediaDevices.getUserMedia({
       audio: buildMicrophoneConstraints(undefined, overrides),
     });
+    const fallbackLabel = stream.getAudioTracks?.()[0]?.label || "default microphone";
+    reportWarning(
+      `Microphone "${deviceId}" is unavailable; using ${fallbackLabel}`,
+      error,
+      onWarning,
+    );
   }
   return stream;
 }

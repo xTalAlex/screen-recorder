@@ -21,6 +21,26 @@ describe("requestMicrophone device fallback", () => {
     expect(getUserMedia.mock.calls[1]?.[0].audio.deviceId).toBeUndefined();
   });
 
+  it("warns with the selected device and fallback label", async () => {
+    const missing = Object.assign(new Error("missing"), { name: "NotFoundError" });
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValueOnce(missing)
+      .mockResolvedValueOnce({
+        getAudioTracks: () => [{ label: "Built-in Mic" }],
+        getTracks: () => [],
+      });
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+    const onWarning = vi.fn();
+
+    await requestMicrophone("stale-mic", undefined, onWarning);
+
+    expect(onWarning).toHaveBeenCalledWith(
+      'Microphone "stale-mic" is unavailable; using Built-in Mic',
+      missing,
+    );
+  });
+
   it("does not retry when permission is denied", async () => {
     const denied = Object.assign(new Error("denied"), { name: "NotAllowedError" });
     const getUserMedia = vi.fn().mockRejectedValue(denied);

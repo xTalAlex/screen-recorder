@@ -12,6 +12,7 @@ export async function captureMicrophone(options: CaptureOptions): Promise<MediaS
       micStream = await requestMicrophone(
         options.microphoneDeviceId,
         options.microphoneConstraints,
+        options.onWarning,
       );
     } catch (error) {
       if (options.requireMicrophone) throw error;
