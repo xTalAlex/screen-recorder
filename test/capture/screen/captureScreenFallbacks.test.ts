@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
-import { AUDIO_RESUME_TIMEOUT_MS } from "@src/capture/screen/captureAudio";
+import { AUDIO_RESUME_TIMEOUT_MS } from "@src/capture/screen/captureAudioMix";
 import { createFakeMediaStream, createFakeTrack } from "./helpers/fakeScreenCapture";
 import { stubAudioContext, stubMediaStream } from "./helpers/screenCaptureStubs";
 import { installNavigatorStubs } from "./helpers/navigatorStubs";
@@ -46,6 +46,20 @@ describe("captureScreen options and fallbacks", () => {
     expect(capture.videoTrack).toBe(screenVideo);
     expect(onWarning).toHaveBeenCalledWith(
       "Screen recording has no audio; the recording will be silent",
+      undefined,
+    );
+  });
+
+  it("distinguishes a disabled microphone from an empty audio capture", async () => {
+    stubMediaStream();
+    const screenVideo = createFakeTrack("video");
+    media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo]));
+    const onWarning = vi.fn();
+
+    await captureScreen({ microphone: false, onWarning });
+
+    expect(onWarning).toHaveBeenCalledWith(
+      "Screen recording has no audio and microphone capture is disabled; the recording will be silent",
       undefined,
     );
   });

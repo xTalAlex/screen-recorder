@@ -3,7 +3,8 @@ import {
   createRecordingError,
   createUnsupportedBrowserError,
 } from "@src/errors";
-import { captureMicrophone, prepareCaptureAudio } from "@src/capture/screen/captureAudio";
+import { captureMicrophone } from "@src/capture/screen/captureAudio";
+import { prepareCaptureAudio } from "@src/capture/screen/captureAudioMix";
 import { requestScreen } from "@src/capture/screen/requestScreen";
 import { assertCaptureOptions } from "@src/capture/screen/validateCaptureOptions";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
@@ -62,7 +63,12 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
     }
     micStream = await captureMicrophone(options);
     assertLiveVideoTrack(videoTrack);
-    audio = await prepareCaptureAudio(screenStream, micStream, options.onWarning);
+    audio = await prepareCaptureAudio(
+      screenStream,
+      micStream,
+      options.onWarning,
+      options.microphone !== false,
+    );
     capture = { screenStream, micStream, videoTrack, audioTrack: audio.track, release };
   } catch (error) {
     release();

@@ -84,7 +84,7 @@ try {
 ### What happens
 
 1. `start()` asks the browser for screen capture and, unless `microphone: false`, for a microphone track. A denied or missing microphone does not block recording unless `requireMicrophone: true` is set; recording continues with screen audio or video only.
-2. Audio tracks from the screen and microphone are mixed with the Web Audio API when needed. If mixing or audio context resumption fails or times out, recording continues and a warning names the retained and dropped tracks, a silent recording, or a muted context. A selected microphone that disappeared falls back to the default device with a warning.
+2. Audio tracks from the screen and microphone are mixed with the Web Audio API when needed. If mixing or audio context resumption fails or times out, recording continues and a warning names the retained and dropped tracks, a silent recording (distinguishing disabled microphone capture from an empty audio capture), or a muted context. A selected microphone that disappeared falls back to the default device with a warning.
 3. Video and audio are encoded with WebCodecs through `mediabunny`, falling back to `MediaRecorder` when WebCodecs, codecs or startup fail.
 4. `stop()` finalizes the recording and delivers `{ blob, mimeType, durationMs }` to `onStopped`.
 5. `dispose()` releases capture tracks and listeners and cancels any pending or active recording.
