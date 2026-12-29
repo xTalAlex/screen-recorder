@@ -8,6 +8,11 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated ESLint and `@eslint/js` to v10, tsdown to 0.23.13 and pinned GitHub Actions
+  `checkout`/`setup-node` to v7.
+
 ## [0.5.0] - 2026-12-29
 
 ### Breaking
