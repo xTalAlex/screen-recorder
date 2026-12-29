@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createDeferred } from "../helpers/deferred";
 import { installSessionHarness } from "../helpers/sessionHarness";
 import { pipelineMocks } from "../helpers/sessionMocks";
 
@@ -31,6 +32,32 @@ describe("recorder session automatic stops", () => {
     await vi.waitFor(() => expect(harness.stopMock).toHaveBeenCalledTimes(1));
     await vi.waitFor(() => expect(harness.onStopped).toHaveBeenCalledTimes(1));
     expect(harness.fakeCapture.capture.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops after startup when the size limit is reached while starting", async () => {
+    const pendingRecorder = createDeferred<unknown>();
+    pipelineMocks.startRecorder.mockReturnValueOnce(pendingRecorder.promise);
+    const start = harness.session.start();
+    await vi.waitFor(() => expect(pipelineMocks.startRecorder).toHaveBeenCalledTimes(1));
+    const options =
+      pipelineMocks.startRecorder.mock.calls[
+        pipelineMocks.startRecorder.mock.calls.length - 1
+      ]?.[1];
+    options.onSizeLimit();
+    expect(harness.stopMock).not.toHaveBeenCalled();
+
+    pendingRecorder.resolve({
+      mode: "webcodecs",
+      stop: harness.stopMock,
+      cancel: harness.cancelMock,
+      pause: harness.pauseMock,
+      resume: harness.resumeMock,
+    });
+    await expect(start).resolves.toBe(true);
+    await vi.waitFor(() => expect(harness.stopMock).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(harness.onStopped).toHaveBeenCalledTimes(1));
+    expect(harness.onError).not.toHaveBeenCalled();
+    expect(harness.session.getStatus()).toBe("idle");
   });
 
   it("stops when the shared screen track ends", async () => {

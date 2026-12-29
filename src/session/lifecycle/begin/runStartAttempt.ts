@@ -28,6 +28,7 @@ export async function runStartAttempt(
   applyMicrophoneMute(state);
   capture.videoTrack.addEventListener("ended", onTrackEnded);
   let started = false;
+  let pendingSizeLimit = false;
   try {
     const recording = await startRecorder(capture, {
       settings,
@@ -35,7 +36,13 @@ export async function runStartAttempt(
         if (isCurrentStartAttempt(state, controller)) void failSession(state, error);
       },
       onSizeLimit: () => {
-        if (isCurrentStartAttempt(state, controller)) void endSession(state);
+        if (isCurrentStartAttempt(state, controller)) {
+          if (state.status === "recording") {
+            void endSession(state);
+          } else {
+            pendingSizeLimit = true;
+          }
+        }
       },
       onWarning: state.onWarning,
     });
@@ -45,6 +52,7 @@ export async function runStartAttempt(
       state.unloadGuard.activate();
       transitionSessionStatus(state, "recording");
       started = true;
+      if (pendingSizeLimit) void endSession(state);
     } else {
       await recording.cancel().catch(() => {});
       releaseAttemptCapture(state, capture, onTrackEnded);
