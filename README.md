@@ -21,7 +21,7 @@ A small, framework-agnostic library that records the screen, mixes system and mi
 npm install @talale/screen-recorder
 ```
 
-Works with any package manager. The package is ESM-only, ships TypeScript declarations and requires Node.js 22.18+ for development and CI tooling.
+Works with any package manager. The package is ESM-only, ships TypeScript declarations, supports Node.js 20+ at runtime and requires Node.js 22.18+ for development and CI tooling.
 
 ## Quick start
 

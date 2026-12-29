@@ -20,15 +20,16 @@ with the pre-1.0 caveats described in the README.
 
 - Playwright browser suite covering WebCodecs and MediaRecorder flows, auto-stop limits,
   microphone validation, browser-initiated screen-share stop and pause/resume, with a
-  recorded manual real-browser checklist.
+  manual real-browser checklist template.
 - `configureDiagnostics()`, `resetDiagnostics()` and a clean-consumer smoke test against the
   packed tarball.
 - CI browser job and pinned GitHub Actions with explicit permissions and job timeouts.
 
 ### Changed
 
-- Pinned runtime, dev and lockfile dependencies, aligned Node 22.18+ engines and CI,
-  enabled type-aware ESLint promise rules and included CHANGELOG and docs in the tarball.
+- Pinned runtime, dev and lockfile dependencies, kept Node 20+ runtime engines while
+  declaring Node 22.18+ dev tooling and CI, enabled type-aware ESLint promise rules and
+  included CHANGELOG and docs in the tarball.
 - Controller completion notifications, including snapshots delivered to subscribers, wait
   until the session returns to idle so callbacks and listeners can safely restart.
 - Added explicit `systemAudio: false` capture opt-out and documented first-wins finalization,
