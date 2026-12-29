@@ -8,6 +8,8 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
 ### Breaking
 
 - `listMicrophones()` no longer prompts implicitly by default, exposes required `groupId`,
