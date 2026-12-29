@@ -56,13 +56,19 @@ function uniqueInputs(inputs: MediaDeviceInfo[]): MediaDeviceInfo[] {
   });
 }
 
+/** Drops the synthetic default alias when physical devices are also listed. */
+function withoutDefaultAlias(inputs: MediaDeviceInfo[]): MediaDeviceInfo[] {
+  const hasPhysicalDevice = inputs.some((device) => device.deviceId !== "default");
+  return inputs.filter((device) => !hasPhysicalDevice || device.deviceId !== "default");
+}
+
 /** Lists available microphones, requesting permission when labels are hidden. */
 export async function listMicrophones(
   options: ListMicrophonesOptions = {},
 ): Promise<MicrophoneDevice[]> {
   try {
     const labelPrefix = options.defaultLabelPrefix ?? "Microphone";
-    const inputs = uniqueInputs(await requestLabels(options));
+    const inputs = withoutDefaultAlias(uniqueInputs(await requestLabels(options)));
     return inputs.map((device, index) => ({
       deviceId: device.deviceId,
       label: device.label || `${labelPrefix} ${index + 1}`,

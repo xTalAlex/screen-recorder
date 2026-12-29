@@ -52,6 +52,17 @@ describe("listMicrophones options", () => {
     expect(getUserMediaMock).toHaveBeenCalledWith({ audio: true });
   });
 
+  it("drops the default alias when physical devices are listed", async () => {
+    enumerateDevicesMock.mockResolvedValue([
+      { kind: "audioinput", deviceId: "default", label: "Default - Mic" },
+      { kind: "audioinput", deviceId: "mic-1", label: "Mic" },
+    ]);
+
+    await expect(listMicrophones({ requestPermission: false })).resolves.toEqual([
+      { deviceId: "mic-1", label: "Mic" },
+    ]);
+  });
+
   it("drops empty and duplicate device ids", async () => {
     enumerateDevicesMock.mockResolvedValue([
       { kind: "audioinput", deviceId: "", label: "Hidden" },
