@@ -21,7 +21,7 @@ A small, framework-agnostic library that records the screen, mixes system and mi
 npm install @talale/screen-recorder
 ```
 
-Works with any package manager. The package is ESM-only and ships TypeScript declarations.
+Works with any package manager. The package is ESM-only, ships TypeScript declarations and requires Node.js 22.18+ for development and CI tooling.
 
 ## Quick start
 
@@ -118,7 +118,7 @@ npm run smoke:package
 npm run test:browser
 ```
 
-Browser tests need Playwright browsers installed once with `npx playwright install --with-deps`. Type checking is the type-aware gate; ESLint covers syntax and browser compatibility. Release and publish rules are in the [API stability notes](docs/browser-support.md#stability-and-versioning).
+Browser tests need Playwright browsers installed once with `npx playwright install --with-deps`. ESLint runs type-aware promise checks alongside browser compatibility rules, with `tsc --noEmit` as the strict type gate. Release and publish rules are in the [API stability notes](docs/browser-support.md#stability-and-versioning).
 
 ## License
 

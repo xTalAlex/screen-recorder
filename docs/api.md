@@ -4,7 +4,7 @@ The package exports a recorder session, an optional observable controller, micro
 
 ## Public exports
 
-- **Functions**: `createRecorderSession`, `createRecorderController`, `isRecordingSupported`, `listMicrophones`, `configureDiagnostics`, `getRecorderErrorCode`, `toRecorderError`.
+- **Functions**: `createRecorderSession`, `createRecorderController`, `isRecordingSupported`, `listMicrophones`, `configureDiagnostics`, `resetDiagnostics`, `getRecorderErrorCode`, `toRecorderError`.
 - **Defaults**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings`.
 - **Types**: `DiagnosticHandlers`, `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
 
@@ -49,7 +49,7 @@ Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameR
 | `requireMicrophone`     | Fail `start()` when microphone capture fails or returns no live audio track (default `false`).                             |
 | `onMicrophoneError`     | Called with a `RecorderError` when optional microphone capture fails.                                                      |
 
-Invalid capture option types throw `TypeError`; contradictory microphone options throw `RangeError`, both before any prompt.
+Invalid capture option types throw `TypeError`; contradictory microphone options throw `RangeError`, both before any prompt. Explicit `undefined` constraint members are ignored, typed constraints are validated and cyclic `advanced` references are rejected.
 
 ### Session methods
 
@@ -76,7 +76,7 @@ Invalid capture option types throw `TypeError`; contradictory microphone options
 
 Callbacks and `subscribe` listeners are isolated: synchronous exceptions and rejected async callbacks, including async listeners and `onWarning` handlers, are reported without interrupting the recording lifecycle, state updates or remaining listeners. `onElapsed` reports repeated failures only once per session. `classifyError` failures and invalid runtime codes fall back safely.
 
-Internal diagnostics default to `console.warn`/`console.error`, but can be replaced or silenced with `configureDiagnostics({ warning, error })`; dispatch never throws, even if a diagnostic hook or console method throws. A throwing `onWarning` handler reports through the diagnostic error hook and remains non-fatal.
+Internal diagnostics are global and default to protected `console.warn`/`console.error`. `configureDiagnostics({ warning, error })` replaces them for the whole page and returns a restore function; omitted handlers disable that diagnostic, including `configureDiagnostics()` which disables all console diagnostics. `resetDiagnostics()` restores the console defaults. Dispatch never throws, even if a diagnostic hook or console method throws; a throwing `onWarning` handler reports through the diagnostic error hook and remains non-fatal.
 
 Session-level `onStopped` and `onError` run while the session is still `ending`; await `stop()` or return from the callback before restarting. Controller completion notifications, including snapshots delivered to subscribers, wait until the session is `idle`, so callbacks and listeners can safely call `start()` again.
 
@@ -84,19 +84,19 @@ Session-level `onStopped` and `onError` run while the session is still `ending`;
 
 Creates an observable controller around a session. It accepts all `RecorderSettings` overrides plus `preview` (default `false`), `defaultMicrophoneLabelPrefix`, `listMicrophones`, `selectedMicrophoneId`, `microphoneMuted`, `microphone`, `systemAudio`, `requireMicrophone`, `onMicrophoneError`, `onStopped`, `onError`, `onWarning` and `classifyError`.
 
-| Method                                   | Description                                                                                               |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `getSnapshot()`                          | Returns the current frozen snapshot; its reference is stable until the next change.                       |
-| `subscribe(listener)`                    | Registers a listener and returns an unsubscribe function.                                                 |
-| `checkBrowserSupport()`                  | Checks support and updates `recordingSupported` only when it changes.                                     |
-| `loadMicrophones()`                      | Loads audio inputs; failures update `microphonesError` and reject with `RecorderError`.                   |
-| `setSelectedMicrophoneId(id)`            | Updates the microphone used for the next start.                                                           |
-| `setMicrophoneMuted(muted)`              | Updates `microphoneMuted` and the active microphone track.                                                |
-| `start(options?)`                        | Starts recording; resolves `true`/`false` or rejects with the snapshot error.                             |
-| `stop()`                                 | Stops recording; failures update the snapshot error.                                                      |
-| `pause()` / `resume()` / `togglePause()` | Controls active recording and pause state.                                                                |
-| `discard()`                              | Clears a completed (`stopped`/`error`) result and returns to `idle`.                                      |
-| `dispose()`                              | Cancels recording, clears listeners, suppresses pending completion notifications and moves to `disposed`. |
+| Method                                   | Description                                                                                                                                                                    |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getSnapshot()`                          | Returns the current frozen snapshot; its reference is stable until the next change.                                                                                            |
+| `subscribe(listener)`                    | Registers a listener and returns an unsubscribe function.                                                                                                                      |
+| `checkBrowserSupport()`                  | Checks support and updates `recordingSupported` only when it changes.                                                                                                          |
+| `loadMicrophones(options?)`              | Loads audio inputs with optional listing/permission options; failures update `microphonesError` and reject with `RecorderError`. Invalid options follow the same failure path. |
+| `setSelectedMicrophoneId(id)`            | Updates the microphone used for the next start.                                                                                                                                |
+| `setMicrophoneMuted(muted)`              | Updates `microphoneMuted` and the active microphone track.                                                                                                                     |
+| `start(options?)`                        | Starts recording; resolves `true`/`false` or rejects with the snapshot error.                                                                                                  |
+| `stop()`                                 | Stops recording; failures update the snapshot error.                                                                                                                           |
+| `pause()` / `resume()` / `togglePause()` | Controls active recording and pause state.                                                                                                                                     |
+| `discard()`                              | Clears a completed (`stopped`/`error`) result and returns to `idle`.                                                                                                           |
+| `dispose()`                              | Cancels recording, clears listeners, suppresses pending completion notifications and moves to `disposed`.                                                                      |
 
 Snapshots expose `status`, `recordingSupported`, `elapsedMs`, microphone state, `result`, `previewUrl` and `error`. Snapshots and microphone arrays are frozen. Listener sets are snapshotted at emit start, so unsubscribing during an emit affects later emits only. Preview URLs are revoked on `discard()`, `start()` and `dispose()`.
 
@@ -104,11 +104,25 @@ Invalid `start()` options throw before changing the snapshot. Other failures upd
 
 ### React example
 
-Use a lazy module singleton, provide `getServerSnapshot` for SSR and dispose it at application teardown:
+Keep the controller client-only, provide a static server snapshot and handle action promises:
 
 ```tsx
 import { useSyncExternalStore } from "react";
-import { createRecorderController } from "@talale/screen-recorder";
+import { createRecorderController, type RecorderSnapshot } from "@talale/screen-recorder";
+
+const serverSnapshot: RecorderSnapshot = {
+  status: "idle",
+  recordingSupported: null,
+  elapsedMs: 0,
+  microphoneMuted: false,
+  selectedMicrophoneId: "",
+  microphones: [],
+  microphonesLoading: false,
+  microphonesError: null,
+  result: null,
+  previewUrl: null,
+  error: null,
+};
 
 let recorder: ReturnType<typeof createRecorderController> | undefined;
 function getRecorder() {
@@ -121,19 +135,32 @@ export function disposeRecorder() {
   recorder = undefined;
 }
 
+function subscribe(listener: () => void) {
+  return getRecorder().subscribe(listener);
+}
+
+function getSnapshot() {
+  return typeof window === "undefined" ? serverSnapshot : getRecorder().getSnapshot();
+}
+
+function getServerSnapshot() {
+  return serverSnapshot;
+}
+
 export function RecordButton() {
-  const controller = getRecorder();
-  const snapshot = useSyncExternalStore(
-    controller.subscribe,
-    controller.getSnapshot,
-    controller.getSnapshot,
-  );
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const active = snapshot.status === "recording" || snapshot.status === "paused";
+
+  const toggle = () => {
+    if (typeof window === "undefined") return;
+    const action = active ? getRecorder().stop() : getRecorder().start();
+    void action.catch((error: unknown) => console.error(error));
+  };
 
   return (
     <button
       disabled={snapshot.status === "requesting" || snapshot.status === "stopping"}
-      onClick={() => (active ? controller.stop() : controller.start())}
+      onClick={toggle}
     >
       {active ? "Stop" : "Record"}
     </button>

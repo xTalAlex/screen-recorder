@@ -1,6 +1,6 @@
 # Browser support
 
-The package ships ES2020 syntax without runtime polyfills and targets the desktop browsers declared in `browserslist`, checked with `eslint-plugin-compat`. Mobile browsers and in-app WebViews are not supported because `getDisplayMedia` screen capture is unavailable or unreliable there. SSR imports are supported on Node.js 20+.
+The package ships ES2020 syntax without runtime polyfills and targets the desktop browsers declared in `browserslist`, checked with `eslint-plugin-compat`. Mobile browsers and in-app WebViews are not supported because `getDisplayMedia` screen capture is unavailable or unreliable there. SSR imports and the package toolchain target Node.js 22.18+; CI runs Node 22.18 and 24.
 
 ## Requirements
 

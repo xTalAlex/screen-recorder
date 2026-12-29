@@ -12,19 +12,23 @@ with the pre-1.0 caveats described in the README.
 
 - `listMicrophones()` no longer prompts implicitly by default, exposes required `groupId`,
   hides the `communications` alias like `default`, and propagates permission errors.
+- Removed unused public type exports (`ActiveRecording`, `CaptureOptions`,
+  `RecorderOptions`, `ScreenCapture`); recordings and captures remain opaque session
+  internals.
 
 ### Added
 
 - Playwright browser suite covering WebCodecs and MediaRecorder flows, auto-stop limits,
   microphone validation, browser-initiated screen-share stop and pause/resume, with a
   recorded manual real-browser checklist.
-- `configureDiagnostics()` and a clean-consumer smoke test against the packed tarball.
+- `configureDiagnostics()`, `resetDiagnostics()` and a clean-consumer smoke test against the
+  packed tarball.
 - CI browser job and pinned GitHub Actions with explicit permissions and job timeouts.
 
 ### Changed
 
-- Pinned runtime, dev and lockfile dependencies, added Node 22/24 CI coverage and included
-  CHANGELOG and docs in the published tarball.
+- Pinned runtime, dev and lockfile dependencies, aligned Node 22.18+ engines and CI,
+  enabled type-aware ESLint promise rules and included CHANGELOG and docs in the tarball.
 - Controller completion notifications, including snapshots delivered to subscribers, wait
   until the session returns to idle so callbacks and listeners can safely restart.
 - Added explicit `systemAudio: false` capture opt-out and documented first-wins finalization,
@@ -34,9 +38,6 @@ with the pre-1.0 caveats described in the README.
   changing its snapshot.
 - Controller `start()` forwards `microphoneConstraints`, rejects startup failures with the
   same `RecorderError` stored in the snapshot and invokes `onError` once.
-- Removed unused public type exports (`ActiveRecording`, `CaptureOptions`,
-  `RecorderOptions`, `ScreenCapture`); recordings and captures remain opaque session
-  internals.
 - Clarified silent-recording warnings to distinguish a disabled microphone from an empty
   audio capture.
 
@@ -61,6 +62,10 @@ with the pre-1.0 caveats described in the README.
   options; expose `loadMicrophones(options)` for explicit permission prompting.
 - Bound fallback cancellation by the shared startup deadline, allow video-only fallback when
   only audio dies, avoid duplicate system-audio/fallback warnings and test WebCodecs rollback.
+- Normalize capture streams to live tracks only, degrade optional microphones without
+  rejecting, preserve fallback causes, validate cyclic `advanced` constraints, clone/freeze
+  snapshot values without mutating caller objects, align Node 22.18 engines and CI, and fix
+  SSR/React documentation semantics.
 - Defer recorder size-limit and error callbacks before they act on the session, and guard
   pause/resume and shared finalization against callback reentrancy.
 - Isolate controller subscribers so one listener failure does not block the others.
