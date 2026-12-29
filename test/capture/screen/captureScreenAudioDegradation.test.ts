@@ -61,4 +61,24 @@ describe("captureScreen audio degradation windows", () => {
       undefined,
     );
   });
+
+  it("does not suppress the silence warning after an earlier audio warning", async () => {
+    stubMediaStream();
+    const endedAudio = createFakeTrack("audio", { readyState: "ended" });
+    media.getDisplayMedia.mockResolvedValue(
+      createFakeMediaStream([createFakeTrack("video"), endedAudio]),
+    );
+    const onWarning = vi.fn();
+
+    await captureScreen({ microphone: false, onWarning });
+
+    expect(onWarning).toHaveBeenCalledWith(
+      "Discarded audio tracks that ended during capture",
+      undefined,
+    );
+    expect(onWarning).toHaveBeenCalledWith(
+      "Screen recording has no audio and microphone capture is disabled; the recording will be silent",
+      undefined,
+    );
+  });
 });

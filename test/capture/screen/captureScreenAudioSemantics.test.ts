@@ -77,7 +77,7 @@ describe("captureScreen audio semantics", () => {
     await captureScreen({ onWarning });
 
     expect(onWarning).toHaveBeenCalledWith(
-      "Audio tracks ended while resuming audio context",
+      "Microphone track ended during capture; continuing without microphone audio",
       undefined,
     );
   });
