@@ -5,5 +5,6 @@ export {
   configureDiagnostics,
   reportError,
   reportWarning,
+  resetDiagnostics,
   type DiagnosticHandlers,
 } from "@src/support/report";

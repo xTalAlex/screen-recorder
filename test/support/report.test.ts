@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { configureDiagnostics, reportError, reportWarning } from "@src/support/report";
+import {
+  configureDiagnostics,
+  reportError,
+  reportWarning,
+  resetDiagnostics,
+} from "@src/support/report";
 
 describe("reportWarning", () => {
   afterEach(() => {
-    configureDiagnostics();
+    resetDiagnostics();
     vi.restoreAllMocks();
   });
 
@@ -32,6 +37,7 @@ describe("reportWarning", () => {
   it("contains rejected async warning handlers", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     reportWarning("warning", undefined, async () => {
       throw new Error("async handler failed");
     });
@@ -40,19 +46,24 @@ describe("reportWarning", () => {
     expect(error).toHaveBeenCalledWith("Recorder warning callback failed", expect.any(Error));
   });
 
-  it("allows diagnostics to be replaced or disabled", () => {
+  it("disables diagnostics by default and restores the console explicitly", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const diagnostic = vi.fn();
-    configureDiagnostics({ error: diagnostic, warning: diagnostic });
-
+    const restore = configureDiagnostics({ error: diagnostic, warning: diagnostic });
     reportWarning("warning", undefined);
     reportError("error", new Error("boom"));
-    configureDiagnostics({});
+    restore();
+    configureDiagnostics();
+    reportWarning("silent", undefined);
+    reportError("silent", new Error("boom"));
 
     expect(diagnostic).toHaveBeenCalledTimes(2);
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
+    resetDiagnostics();
+    reportWarning("restored", undefined);
+    expect(warn).toHaveBeenCalledWith("restored");
   });
 
   it("survives console methods that throw", () => {

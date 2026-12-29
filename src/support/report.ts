@@ -7,39 +7,51 @@ export interface DiagnosticHandlers {
   warning?: (message: string, error?: unknown) => void;
 }
 
-let diagnostics: DiagnosticHandlers = {};
+let diagnostics: DiagnosticHandlers | null = null;
 
-/** Configures or disables internal diagnostic fallbacks without affecting recording. */
-export function configureDiagnostics(handlers: DiagnosticHandlers = {}): void {
+/** Replaces diagnostics; omitted handlers disable them and the returned function restores previous behavior. */
+export function configureDiagnostics(handlers: DiagnosticHandlers = {}): () => void {
+  const previous = diagnostics;
   diagnostics = { ...handlers };
+  return () => {
+    diagnostics = previous;
+  };
 }
 
-/** Calls a diagnostic hook or console fallback without letting it throw or reject. */
+/** Restores the default console diagnostics after configuration or disabling. */
+export function resetDiagnostics(): void {
+  diagnostics = null;
+}
+
+/** Calls an installed diagnostic hook or the protected console fallback. */
 function dispatchDiagnostic(
-  handler: ((message: string, error: unknown) => void) | undefined,
+  key: keyof DiagnosticHandlers,
   message: string,
   error: unknown,
   fallback: () => void,
 ): void {
-  if (handler) {
-    try {
-      const result = handler(message, error) as unknown;
-      if (result !== undefined) void Promise.resolve(result).catch(() => {});
-    } catch {
-      // Diagnostics must never interrupt recorder lifecycle.
-    }
-  } else {
+  if (diagnostics === null) {
     try {
       fallback();
     } catch {
       // Console implementations can be replaced or throw in constrained runtimes.
     }
+  } else {
+    const handler = diagnostics[key];
+    if (handler) {
+      try {
+        const result = handler(message, error) as unknown;
+        if (result !== undefined) void Promise.resolve(result).catch(() => {});
+      } catch {
+        // Diagnostics must never interrupt recorder lifecycle.
+      }
+    }
   }
 }
 
-/** Reports a non-fatal recorder problem through configured diagnostics or console.error. */
+/** Reports a non-fatal recorder problem through diagnostics or console.error. */
 export function reportError(message: string, error: unknown): void {
-  dispatchDiagnostic(diagnostics.error, message, error, () => console.error(message, error));
+  dispatchDiagnostic("error", message, error, () => console.error(message, error));
 }
 
 /** Reports a recoverable recorder warning through a handler, diagnostics or console.warn. */
@@ -56,7 +68,7 @@ export function reportWarning(message: string, error: unknown, handler?: Warning
       reportError("Recorder warning callback failed", callbackError);
     }
   } else {
-    dispatchDiagnostic(diagnostics.warning, message, error, () => {
+    dispatchDiagnostic("warning", message, error, () => {
       if (error === undefined) console.warn(message);
       else console.warn(message, error);
     });

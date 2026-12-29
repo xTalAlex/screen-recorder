@@ -30,6 +30,7 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "getRecorderErrorCode",
   "isRecordingSupported",
   "listMicrophones",
+  "resetDiagnostics",
   "resolveRecorderSettings",
   "toRecorderError",
 ].sort();
