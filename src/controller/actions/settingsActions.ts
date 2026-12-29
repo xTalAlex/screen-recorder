@@ -39,7 +39,6 @@ export function createSettingsControls(
   }
 
   async function loadMicrophones(listOptions: ListMicrophonesOptions = {}): Promise<void> {
-    assertListMicrophonesOptions(listOptions);
     if (!isControllerDisposed(state)) {
       requestId += 1;
       const currentRequest = requestId;
@@ -48,6 +47,7 @@ export function createSettingsControls(
       store.emit();
       let failure: RecorderError | null = null;
       try {
+        assertListMicrophonesOptions(listOptions);
         const request: ListMicrophonesOptions = {
           defaultLabelPrefix:
             listOptions.defaultLabelPrefix ?? options.defaultMicrophoneLabelPrefix,

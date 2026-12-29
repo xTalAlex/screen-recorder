@@ -1,7 +1,34 @@
-type ConstraintPrimitive = boolean | string | number;
+const BOOLEAN_CONSTRAINTS = new Set([
+  "echoCancellation",
+  "noiseSuppression",
+  "autoGainControl",
+  "suppressLocalAudioPlayback",
+  "voiceIsolation",
+]);
+const STRING_CONSTRAINTS = new Set(["deviceId", "groupId", "facingMode", "resizeMode"]);
+const NUMBER_CONSTRAINTS = new Set([
+  "latency",
+  "sampleRate",
+  "sampleSize",
+  "channelCount",
+  "volume",
+]);
 
-/** Checks whether a value is a valid scalar media constraint. */
-function isConstraintPrimitive(value: unknown): value is ConstraintPrimitive {
+type ConstraintKind = "boolean" | "string" | "number" | "generic";
+
+/** Picks the runtime type expected for a microphone constraint field. */
+function constraintKind(key: string): ConstraintKind {
+  if (BOOLEAN_CONSTRAINTS.has(key)) return "boolean";
+  if (STRING_CONSTRAINTS.has(key)) return "string";
+  if (NUMBER_CONSTRAINTS.has(key)) return "number";
+  return "generic";
+}
+
+/** Checks whether a scalar matches one constraint kind. */
+function matchesScalar(value: unknown, kind: ConstraintKind): boolean {
+  if (kind === "boolean") return typeof value === "boolean";
+  if (kind === "string") return typeof value === "string";
+  if (kind === "number") return typeof value === "number" && Number.isFinite(value);
   return (
     typeof value === "boolean" ||
     typeof value === "string" ||
@@ -9,66 +36,57 @@ function isConstraintPrimitive(value: unknown): value is ConstraintPrimitive {
   );
 }
 
-const BOOLEAN_CONSTRAINTS = new Set(["echoCancellation", "noiseSuppression", "autoGainControl"]);
-
-/** Checks whether a field/object value matches its primitive constraint type. */
-function matchesConstraint(value: unknown, booleanField: boolean): boolean {
-  const validPrimitive = booleanField ? typeof value === "boolean" : isConstraintPrimitive(value);
-  const validArray =
-    Array.isArray(value) &&
-    value.every((entry) =>
-      booleanField ? typeof entry === "boolean" : isConstraintPrimitive(entry),
+/** Checks a scalar, array or nested exact/ideal/min/max constraint object. */
+function matchesConstraint(value: unknown, kind: ConstraintKind): boolean {
+  if (value === undefined) return true;
+  if (matchesScalar(value, kind)) return true;
+  if (Array.isArray(value)) {
+    return (
+      kind === "string" &&
+      value.length > 0 &&
+      value.every((entry) => entry === undefined || matchesScalar(entry, kind))
     );
-  const validObject =
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.entries(value).every(([key, entry]) => {
-      const allowed = booleanField
-        ? ["exact", "ideal"].includes(key)
-        : ["exact", "ideal", "min", "max"].includes(key);
-      const entryValid = booleanField
-        ? typeof entry === "boolean"
-        : isConstraintPrimitive(entry) ||
-          (Array.isArray(entry) && entry.every(isConstraintPrimitive));
-      return allowed && entryValid;
-    });
-  return validPrimitive || validArray || validObject;
-}
-
-/** Validates a primitive, array or nested media constraint value. */
-function assertConstraintValue(path: string, value: unknown, booleanField: boolean): void {
-  if (!matchesConstraint(value, booleanField)) {
-    throw new TypeError(`${path} must be a valid media constraint value`);
   }
+  if (typeof value !== "object" || value === null) return false;
+  const entries = Object.entries(value);
+  const defined = entries.filter(([, entry]) => entry !== undefined);
+  const allowed = kind === "generic" ? ["exact", "ideal", "min", "max"] : ["exact", "ideal"];
+  return (
+    entries.length > 0 &&
+    defined.length > 0 &&
+    entries.every(
+      ([key, entry]) =>
+        allowed.includes(key) && (entry === undefined || matchesScalar(entry, kind)),
+    )
+  );
 }
 
-/** Validates a map of microphone constraints recursively. */
+/** Validates a constraints map while detecting cycles through advanced entries. */
+function validateMap(value: unknown, path: string, active: WeakSet<object>): void {
+  const validObject = typeof value === "object" && value !== null && !Array.isArray(value);
+  if (!validObject) throw new TypeError(`${path} must be a media constraints object`);
+  if (active.has(value)) throw new TypeError(`${path} contains a cyclic advanced reference`);
+  active.add(value);
+  for (const [key, entry] of Object.entries(value)) {
+    if (key === "advanced") {
+      const validAdvanced =
+        Array.isArray(entry) &&
+        entry.every((item) => {
+          validateMap(item, `${path}.advanced`, active);
+          return true;
+        });
+      if (!validAdvanced) throw new TypeError(`${path}.advanced must be an array of constraints`);
+    } else if (!matchesConstraint(entry, constraintKind(key))) {
+      throw new TypeError(`${path}.${key} must be a valid media constraint value`);
+    }
+  }
+  active.delete(value);
+}
+
+/** Validates microphone constraints recursively and ignores explicit undefined members. */
 export function assertMicrophoneConstraintsMap(
   value: unknown,
   path = "microphoneConstraints",
 ): void {
-  const validMap =
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.entries(value).every(([key, entry]) => {
-      if (key === "advanced") {
-        const validAdvanced =
-          Array.isArray(entry) &&
-          entry.every((item) => {
-            try {
-              assertMicrophoneConstraintsMap(item, `${path}.advanced`);
-              return true;
-            } catch {
-              return false;
-            }
-          });
-        if (!validAdvanced) throw new TypeError(`${path}.advanced must be an array of constraints`);
-      } else {
-        assertConstraintValue(`${path}.${key}`, entry, BOOLEAN_CONSTRAINTS.has(key));
-      }
-      return true;
-    });
-  if (!validMap) throw new TypeError(`${path} must be a media constraints object`);
+  validateMap(value, path, new WeakSet());
 }

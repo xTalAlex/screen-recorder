@@ -28,4 +28,23 @@ describe("assertCaptureOptions runtime validation", () => {
       }),
     ).toThrow(TypeError);
   });
+
+  it("ignores explicit undefined members and rejects invalid typed values and cycles", () => {
+    expect(() =>
+      assertCaptureOptions({
+        microphoneConstraints: { echoCancellation: undefined, deviceId: undefined },
+      }),
+    ).not.toThrow();
+    expect(() =>
+      assertCaptureOptions({ microphoneConstraints: { latency: "fast" } as never }),
+    ).toThrow(TypeError);
+    expect(() =>
+      assertCaptureOptions({ microphoneConstraints: { echoCancellation: [] as never } }),
+    ).toThrow(TypeError);
+    const cyclic: Record<string, unknown> = {};
+    cyclic.advanced = [cyclic];
+    expect(() => assertCaptureOptions({ microphoneConstraints: cyclic as never })).toThrow(
+      "cyclic",
+    );
+  });
 });
