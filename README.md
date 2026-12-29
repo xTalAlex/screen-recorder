@@ -293,7 +293,7 @@ The package follows semantic versioning. While the version is below `1.0`, minor
 
 ## Browser support
 
-The package ships ES2020 syntax without runtime polyfills and targets the desktop browsers declared in `browserslist` (checked with `eslint-plugin-compat`). Mobile browsers and in-app WebViews are listed for reference but are not supported because `getDisplayMedia` screen capture is unavailable or unreliable there. SSR imports are supported on Node.js 20+.
+The package ships ES2020 syntax without runtime polyfills and targets the desktop browsers declared in `browserslist` (checked with `eslint-plugin-compat`). The emitted ES2020 syntax is compatible with the oldest declared target, Safari 14.1. Mobile browsers and in-app WebViews are listed for reference but are not supported because `getDisplayMedia` screen capture is unavailable or unreliable there. SSR imports are supported on Node.js 20+.
 
 ### Compatibility requirements
 
@@ -337,8 +337,12 @@ npm run format:check
 npm run typecheck
 npm run lint
 npm test
+npm run test:coverage
 npm run build
+npm run check:package
 ```
+
+CI runs formatting, type checking, linting (source and tests), coverage thresholds, build and package validation (`publint`, Are the Types Wrong and `npm pack --dry-run`).
 
 The package is ESM-only, built with [tsdown](https://tsdown.dev), and ships TypeScript declarations. `mediabunny` stays an external dependency and is only imported dynamically when a WebCodecs recording starts.
 
