@@ -17,6 +17,12 @@ with the pre-1.0 caveats described in the README.
 
 ### Changed
 
+- `listMicrophones()` no longer prompts implicitly by default, exposes `groupId`, hides the
+  `communications` alias like `default`, and propagates permission errors.
+- Controller completion notifications, including snapshots delivered to subscribers, wait
+  until the session returns to idle so callbacks and listeners can safely restart.
+- Added explicit `systemAudio: false` capture opt-out and documented first-wins finalization,
+  dispose suppression, timeout partial-result loss and fallback degradation semantics.
 - `start()` validates contradictory microphone options before capture and throws a
   `RangeError` instead of a `RecorderError`; controller `start()` does the same without
   changing its snapshot.
@@ -31,6 +37,16 @@ with the pre-1.0 caveats described in the README.
 ### Fixed
 
 - Stop paused recordings when the size budget is reached instead of waiting for resume.
+- Isolate synchronous and asynchronous callback failures, validate custom error codes,
+  protect throwing error getters and keep repeated elapsed-callback failures to one report.
+- Reject empty MediaRecorder results, preserve WebCodecs pause state on failed actions,
+  revalidate capture before fallback, bound sequential WebCodecs startup timeouts and report
+  fallback setting degradation.
+- Validate all capture option types, stop discarded microphone tracks after mix failures,
+  recheck audio liveness after context resume, reject empty or dead required microphones and
+  keep the unload guard active through finalization.
+- Freeze controller snapshots, document subscriber snapshot semantics, suppress disposed
+  deferred completions and clear stale track-ended handlers.
 - Defer recorder size-limit and error callbacks before they act on the session, and guard
   pause/resume and shared finalization against callback reentrancy.
 - Isolate controller subscribers so one listener failure does not block the others.
@@ -45,6 +61,12 @@ with the pre-1.0 caveats described in the README.
   treating the denial as share-picker cancellation.
 
 ## [0.4.0] - 2026-12-29
+
+### Breaking
+
+- `listMicrophones()` drops the synthetic `default` alias when physical devices are listed,
+  requests permission when the initial list is empty, and rejects unsupported environments
+  with an `unsupported` error.
 
 ### Changed
 
@@ -124,3 +146,11 @@ with the pre-1.0 caveats described in the README.
 ## [0.1.1] - 2026-12-23
 
 Patch release with no user-facing changes; package version bump after 0.1.0.
+
+## [0.1.0] - 2026-12-22
+
+### Added
+
+- Initial screen recording session with screen capture, WebCodecs encoding through
+  `mediabunny`, MediaRecorder fallback, pause/resume, size and duration limits, and a
+  structured `RecorderError` model.

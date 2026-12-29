@@ -1,0 +1,168 @@
+# API reference
+
+The package exports a recorder session, an optional observable controller, microphone listing, browser capability helpers and structured error utilities. See the [README](../README.md) for a quick start.
+
+## Public exports
+
+- **Functions**: `createRecorderSession`, `createRecorderController`, `isRecordingSupported`, `listMicrophones`, `getRecorderErrorCode`, `toRecorderError`.
+- **Defaults**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings`.
+- **Types**: `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
+
+## `createRecorderSession(options)`
+
+Creates a recorder session. Lifecycle callbacks are required; numeric settings are optional and use the defaults below. Invalid numeric settings throw `RangeError`.
+
+### Session callbacks
+
+| Option          | Required | Description                                                                   |
+| --------------- | -------- | ----------------------------------------------------------------------------- |
+| `onElapsed`     | yes      | Called every 200 ms with elapsed recording time, excluding pauses.            |
+| `onStopped`     | yes      | Called with the recording result when `stop()` completes.                     |
+| `onError`       | yes      | Called with a `RecorderError` when recording, encoding or stopping fails.     |
+| `onStateChange` | no       | Called with the new status whenever the session lifecycle changes.            |
+| `onWarning`     | no       | Receives recoverable capture and encoding warnings instead of `console.warn`. |
+
+### Recording settings
+
+| Option                         | Default    | Description                                                                          |
+| ------------------------------ | ---------- | ------------------------------------------------------------------------------------ |
+| `maxDurationMs`                | 10 minutes | Maximum recording duration; recording stops automatically.                           |
+| `sizeBudgetBytes`              | 50 MB      | Output size budget; recording stops at 90% of measured encoded bytes.                |
+| `frameRateFps`                 | 15         | Requested capture frame rate.                                                        |
+| `maxVideoWidth`                | 1280       | Requested maximum video width; WebCodecs scales to even dimensions within the bound. |
+| `maxVideoHeight`               | 720        | Requested maximum video height; same behavior as `maxVideoWidth`.                    |
+| `audioBitrateBps`              | 48000      | Audio bitrate for Opus/AAC encoding.                                                 |
+| `fallbackVideoBitrateBps`      | 600000     | Video bitrate for the `MediaRecorder` fallback.                                      |
+| `videoKeyframeIntervalSeconds` | 5          | Forced keyframe interval for WebCodecs encoding.                                     |
+
+Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameRateFps` 1–240, `audioBitrateBps` 1–1,000,000, `fallbackVideoBitrateBps` 1–100,000,000, `videoKeyframeIntervalSeconds` 1–3600. `undefined` overrides use defaults. WebCodecs audio is mono at 48 kHz; the fallback keeps browser defaults.
+
+### `session.start(options?)`
+
+| Option                  | Description                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `microphoneDeviceId`    | Select a specific microphone input.                                                                                        |
+| `microphoneMuted`       | Start with the microphone track muted.                                                                                     |
+| `microphone`            | Set `false` to skip microphone capture and its prompt (default `true`). Cannot be combined with `requireMicrophone: true`. |
+| `systemAudio`           | Set `false` to request video-only screen capture without system audio (default `true`).                                    |
+| `microphoneConstraints` | Constraints merged into the default microphone constraints.                                                                |
+| `requireMicrophone`     | Fail `start()` when microphone capture fails or returns no live audio track (default `false`).                             |
+| `onMicrophoneError`     | Called with a `RecorderError` when optional microphone capture fails.                                                      |
+
+Invalid capture option types throw `TypeError`; contradictory microphone options throw `RangeError`, both before any prompt.
+
+### Session methods
+
+| Method                      | Description                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `start(options?)`           | Requests capture and starts recording; resolves `true`/`false` or rejects with `RecorderError`. |
+| `stop()`                    | Stops recording and reports the result through `onStopped` or `onError`.                        |
+| `pause()` / `resume()`      | Pauses or resumes recording and elapsed time.                                                   |
+| `setMicrophoneMuted(muted)` | Mutes or unmutes the microphone track at runtime.                                               |
+| `getStatus()`               | Returns `idle`, `beginning`, `recording`, `paused`, `ending` or `disposed`.                     |
+| `dispose()`                 | Permanently cancels recording, releases capture and deactivates the unload guard.               |
+
+### Session lifecycle
+
+- `start()` moves through `beginning` to `recording`. It resolves `false` when the share picker is cancelled or the pending start is stopped/disposed, and rejects when capture fails or the session is not idle.
+- With `requireMicrophone: true`, a denied, missing, empty or dead microphone rejects with a `RecorderError` instead of continuing without microphone audio.
+- `stop()`, auto-stop and ended screen tracks move through `ending` and report one outcome. The first terminal operation that claims finalization wins; concurrent `stop()` or failure calls wait for the same outcome without duplicate notifications.
+- `cancel()` before `stop()` aborts recording; `cancel()` after `stop()` waits for finalization and preserves the result. Auto-stop follows the same first-claim rule.
+- `dispose()` is permanent and never invokes `onStopped` or `onError`. Disposing while stop or a deferred controller completion is pending suppresses that notification. `onStateChange("disposed")` still reports the state.
+- Empty output rejects in both WebCodecs and MediaRecorder. Timeout, finalization and cancel durations are bounded. If MediaRecorder stop times out, partial chunks are discarded.
+- Recordings never stop captured tracks themselves; the session releases capture tracks on stop, failure and dispose. The unload guard stays active until finalization completes.
+
+### Callbacks and reentrancy
+
+Callbacks and `subscribe` listeners are isolated: synchronous exceptions and rejected async callbacks are logged without interrupting the recording lifecycle, state updates or remaining listeners. `onElapsed` reports repeated failures only once per session. `classifyError` failures and invalid runtime codes fall back safely. A throwing `onWarning` handler falls back to `console.error`, which is the final diagnostic fallback.
+
+Session-level `onStopped` and `onError` run while the session is still `ending`; await `stop()` or return from the callback before restarting. Controller completion notifications, including snapshots delivered to subscribers, wait until the session is `idle`, so callbacks and listeners can safely call `start()` again.
+
+## `createRecorderController(options)`
+
+Creates an observable controller around a session. It accepts all `RecorderSettings` overrides plus `preview` (default `false`), `defaultMicrophoneLabelPrefix`, `listMicrophones`, `selectedMicrophoneId`, `microphoneMuted`, `microphone`, `systemAudio`, `requireMicrophone`, `onMicrophoneError`, `onStopped`, `onError`, `onWarning` and `classifyError`.
+
+| Method                                   | Description                                                                                               |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `getSnapshot()`                          | Returns the current frozen snapshot; its reference is stable until the next change.                       |
+| `subscribe(listener)`                    | Registers a listener and returns an unsubscribe function.                                                 |
+| `checkBrowserSupport()`                  | Checks support and updates `recordingSupported` only when it changes.                                     |
+| `loadMicrophones()`                      | Loads audio inputs; failures update `microphonesError` and reject with `RecorderError`.                   |
+| `setSelectedMicrophoneId(id)`            | Updates the microphone used for the next start.                                                           |
+| `setMicrophoneMuted(muted)`              | Updates `microphoneMuted` and the active microphone track.                                                |
+| `start(options?)`                        | Starts recording; resolves `true`/`false` or rejects with the snapshot error.                             |
+| `stop()`                                 | Stops recording; failures update the snapshot error.                                                      |
+| `pause()` / `resume()` / `togglePause()` | Controls active recording and pause state.                                                                |
+| `discard()`                              | Clears a completed (`stopped`/`error`) result and returns to `idle`.                                      |
+| `dispose()`                              | Cancels recording, clears listeners, suppresses pending completion notifications and moves to `disposed`. |
+
+Snapshots expose `status`, `recordingSupported`, `elapsedMs`, microphone state, `result`, `previewUrl` and `error`. Snapshots and microphone arrays are frozen. Listener sets are snapshotted at emit start, so unsubscribing during an emit affects later emits only. Preview URLs are revoked on `discard()`, `start()` and `dispose()`.
+
+Invalid `start()` options throw before changing the snapshot. Other failures update the snapshot and invoke `onError` once.
+
+### React example
+
+Use a lazy module singleton so the controller is not recreated on every render:
+
+```tsx
+import { useSyncExternalStore } from "react";
+import { createRecorderController } from "@talale/screen-recorder";
+
+let recorder: ReturnType<typeof createRecorderController> | undefined;
+function getRecorder() {
+  recorder ??= createRecorderController({ preview: true });
+  return recorder;
+}
+
+export function RecordButton() {
+  const controller = getRecorder();
+  const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+
+  return (
+    <button
+      disabled={snapshot.status === "requesting" || snapshot.status === "stopping"}
+      onClick={() => (snapshot.status === "recording" ? controller.stop() : controller.start())}
+    >
+      {snapshot.status === "recording" ? "Stop" : "Record"}
+    </button>
+  );
+}
+```
+
+## Errors
+
+Reported errors use one plain shape:
+
+```ts
+interface RecorderError {
+  code: "unsupported" | "permission-denied" | "cancelled" | "recording-failed";
+  message: string;
+  cause?: unknown;
+}
+```
+
+| Code                | Meaning                                                  |
+| ------------------- | -------------------------------------------------------- |
+| `unsupported`       | Screen capture or encoding is not supported.             |
+| `permission-denied` | Permission was denied or blocked.                        |
+| `cancelled`         | The operation was aborted.                               |
+| `recording-failed`  | Capture, encoding or stopping failed for another reason. |
+
+`cause` preserves the original browser error. Share-picker cancellation remains `false` from `start()`, not an error. Invalid numeric settings and contradictory microphone options throw `RangeError`; invalid capture option types throw `TypeError`. The default classifier and wrapper are exported as `getRecorderErrorCode(error)` and `toRecorderError(error, classify?)`. Throwing or invalid custom classifiers are logged and fall back to the default classification or existing normalized code.
+
+## `listMicrophones(options?)`
+
+Lists audio inputs with `deviceId`, `groupId` and `label`. Empty and duplicate ids are removed, as are the synthetic `default` and `communications` aliases when physical devices are listed. It does not prompt by default; pass `requestPermission: true` to request permission when labels are hidden or devices are missing. Permission denials and unexpected failures reject with `RecorderError`; a missing-device `NotFoundError` keeps the current list. Unsupported environments reject with `unsupported`. `defaultLabelPrefix` customizes generic labels (default `"Microphone"`).
+
+## `isRecordingSupported()`
+
+Returns whether the current browser is in a secure context, exposes `getDisplayMedia` and has either `VideoEncoder` or `MediaRecorder`. Codec and MIME support are checked when recording starts.
+
+## Warnings and fallbacks
+
+- Missing system audio warns when only microphone audio is available; `systemAudio: false` suppresses that expectation.
+- Mixer fallback reports dropped track counts without labels or device ids. Discarded tracks are stopped.
+- A selected microphone that disappeared falls back to the default device with a privacy-safe warning.
+- WebCodecs encoder plans include video plus requested audio or fall back completely; they never silently produce video-only WebCodecs output.
+- `MediaRecorder` fallback warns that resolution scaling, frame-rate encoding and keyframe settings may be ignored. `maxVideoWidth`/`maxVideoHeight` are not post-processed.
+- Tracks that end during audio-context resume are detected and reported.
