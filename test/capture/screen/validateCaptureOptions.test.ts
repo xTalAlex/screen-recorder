@@ -50,6 +50,15 @@ describe("assertCaptureOptions runtime validation", () => {
     expect(() =>
       assertCaptureOptions({ microphoneConstraints: { echoCancellation: [] as never } }),
     ).toThrow(TypeError);
+    expect(() =>
+      assertCaptureOptions({ microphoneConstraints: { deviceId: [undefined] } as never }),
+    ).toThrow(TypeError);
+    expect(() =>
+      assertCaptureOptions({ microphoneConstraints: { sampleRate: { min: 50000, max: 40000 } } }),
+    ).toThrow(TypeError);
+    expect(() => assertCaptureOptions({ microphoneConstraints: { sampleRate: -1 } })).toThrow(
+      TypeError,
+    );
     const cyclic: Record<string, unknown> = {};
     cyclic.advanced = [cyclic];
     expect(() => assertCaptureOptions({ microphoneConstraints: cyclic as never })).toThrow(

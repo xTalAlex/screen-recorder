@@ -28,11 +28,11 @@ function constraintKind(key: string): ConstraintKind {
 function matchesScalar(value: unknown, kind: ConstraintKind): boolean {
   if (kind === "boolean") return typeof value === "boolean";
   if (kind === "string") return typeof value === "string";
-  if (kind === "number") return typeof value === "number" && Number.isFinite(value);
+  if (kind === "number") return typeof value === "number" && Number.isFinite(value) && value >= 0;
   return (
     typeof value === "boolean" ||
     typeof value === "string" ||
-    (typeof value === "number" && Number.isFinite(value))
+    (typeof value === "number" && Number.isFinite(value) && value >= 0)
   );
 }
 
@@ -41,7 +41,7 @@ function matchesNestedValue(value: unknown, kind: ConstraintKind): boolean {
   const stringArray =
     kind === "string" &&
     Array.isArray(value) &&
-    value.length > 0 &&
+    value.some((entry) => entry !== undefined) &&
     value.every((entry) => entry === undefined || typeof entry === "string");
   return value === undefined || matchesScalar(value, kind) || stringArray;
 }
@@ -54,9 +54,13 @@ function matchesConstraint(value: unknown, kind: ConstraintKind): boolean {
   const defined = entries.filter(([, entry]) => entry !== undefined);
   const allowed =
     kind === "boolean" || kind === "string" ? ["exact", "ideal"] : ["exact", "ideal", "min", "max"];
+  const min = entries.find(([key]) => key === "min")?.[1];
+  const max = entries.find(([key]) => key === "max")?.[1];
+  const validRange = typeof min !== "number" || typeof max !== "number" || min <= max;
   return (
     entries.length > 0 &&
     defined.length > 0 &&
+    validRange &&
     entries.every(([key, entry]) => allowed.includes(key) && matchesNestedValue(entry, kind))
   );
 }
