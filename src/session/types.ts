@@ -12,6 +12,8 @@ export interface RecorderStartOptions {
   microphoneMuted?: boolean;
   /** Set to false to skip microphone capture entirely (default: true). */
   microphone?: boolean;
+  /** Set to false to request video-only screen capture without system audio (default: true). */
+  systemAudio?: boolean;
   /** Constraint overrides merged into the default microphone constraints. */
   microphoneConstraints?: MediaTrackConstraints;
   /** Fails start when microphone capture is unavailable. */

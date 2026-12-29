@@ -39,6 +39,8 @@ export interface RecorderControllerOptions extends RecorderSettingsOverrides {
   microphoneMuted?: boolean;
   /** Default value for the microphone opt-in when starting (default: true). */
   microphone?: boolean;
+  /** Default for system audio capture when starting (default: true). */
+  systemAudio?: boolean;
   /** Default value for requireMicrophone when starting. */
   requireMicrophone?: boolean;
   /** Default callback when optional microphone capture fails. */

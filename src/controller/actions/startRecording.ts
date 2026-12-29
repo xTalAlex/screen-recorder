@@ -5,7 +5,8 @@ import { type ControllerStore } from "@src/controller/state";
 import { isControllerDisposed, transitionControllerStatus } from "@src/controller/status";
 import type { RecorderControllerStartOptions } from "@src/controller/types";
 import { toRecorderError } from "@src/errors";
-import { assertMicrophoneOptions } from "@src/capture/screen/validateCaptureOptions";
+import { assertCaptureOptions } from "@src/capture/screen/validateCaptureOptions";
+import type { CaptureOptions } from "@src/capture/screen";
 import type { RecorderSession } from "@src/session/types";
 
 /** Creates the async start action used by the recorder controller. */
@@ -30,7 +31,7 @@ export function createStartAction(
         microphoneMuted: nextMuted,
       };
       const sessionOptions = buildStartOptions(pendingState, startOptions, defaults);
-      assertMicrophoneOptions(sessionOptions);
+      assertCaptureOptions(sessionOptions as CaptureOptions);
       clearResult(state);
       state.elapsedMs = 0;
       state.error = null;

@@ -21,7 +21,7 @@ describe("requestMicrophone device fallback", () => {
     expect(getUserMedia.mock.calls[1]?.[0].audio.deviceId).toBeUndefined();
   });
 
-  it("warns with the selected device and fallback label", async () => {
+  it("warns without exposing device identifiers or labels", async () => {
     const missing = Object.assign(new Error("missing"), { name: "NotFoundError" });
     const getUserMedia = vi
       .fn()
@@ -36,7 +36,7 @@ describe("requestMicrophone device fallback", () => {
     await requestMicrophone("stale-mic", undefined, onWarning);
 
     expect(onWarning).toHaveBeenCalledWith(
-      'Microphone "stale-mic" is unavailable; using Built-in Mic',
+      "Selected microphone is unavailable; using the default microphone",
       missing,
     );
   });

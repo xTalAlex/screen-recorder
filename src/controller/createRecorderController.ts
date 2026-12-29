@@ -18,6 +18,7 @@ export function createRecorderController(
     selectedMicrophoneId,
     microphoneMuted,
     microphone,
+    systemAudio,
     requireMicrophone,
     onMicrophoneError,
     onStopped,
@@ -39,7 +40,14 @@ export function createRecorderController(
       onError,
     }),
   });
-  const defaults = { microphone, requireMicrophone, onMicrophoneError, classifyError, onError };
+  const defaults = {
+    microphone,
+    systemAudio,
+    requireMicrophone,
+    onMicrophoneError,
+    classifyError,
+    onError,
+  };
   const recording = createRecordingControls(store, session, defaults);
   const settingsControls = createSettingsControls(store, session, options);
 

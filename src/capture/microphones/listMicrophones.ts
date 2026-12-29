@@ -1,5 +1,5 @@
 import type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones/types";
-import { createUnsupportedBrowserError, isPermissionDenied, toRecorderError } from "@src/errors";
+import { createUnsupportedBrowserError, toRecorderError } from "@src/errors";
 import { cleanupSafely } from "@src/support/safeRun";
 
 /** Checks whether the environment exposes audio input enumeration. */
@@ -24,23 +24,23 @@ function needsPermission(inputs: MediaDeviceInfo[], requestPermission: boolean):
   return requestPermission && (inputs.length === 0 || inputs.some((device) => !device.label));
 }
 
-/** Checks whether a permission failure should degrade to the current device list. */
-function canContinueWithoutPermission(error: unknown): boolean {
+/** Checks whether a missing device failure should degrade to the current list. */
+function canContinueWithoutDevice(error: unknown): boolean {
   const name = (error as { name?: unknown } | null)?.name;
-  return isPermissionDenied(error) || name === "NotFoundError";
+  return name === "NotFoundError";
 }
 
 /** Requests permission briefly so browsers reveal device labels and ids. */
 async function requestLabels(options: ListMicrophonesOptions): Promise<MediaDeviceInfo[]> {
   let inputs = await enumerateAudioInputs();
-  const requestPermission = options.requestPermission ?? true;
+  const requestPermission = options.requestPermission ?? false;
   if (needsPermission(inputs, requestPermission)) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => cleanupSafely(() => track.stop()));
       inputs = await enumerateAudioInputs();
     } catch (error) {
-      if (!canContinueWithoutPermission(error)) throw error;
+      if (!canContinueWithoutDevice(error)) throw error;
     }
   }
   return inputs;
@@ -56,13 +56,14 @@ function uniqueInputs(inputs: MediaDeviceInfo[]): MediaDeviceInfo[] {
   });
 }
 
-/** Drops the synthetic default alias when physical devices are also listed. */
+/** Drops synthetic aliases when physical devices are also listed. */
 function withoutDefaultAlias(inputs: MediaDeviceInfo[]): MediaDeviceInfo[] {
-  const hasPhysicalDevice = inputs.some((device) => device.deviceId !== "default");
-  return inputs.filter((device) => !hasPhysicalDevice || device.deviceId !== "default");
+  const aliases = new Set(["default", "communications"]);
+  const hasPhysicalDevice = inputs.some((device) => !aliases.has(device.deviceId));
+  return inputs.filter((device) => !hasPhysicalDevice || !aliases.has(device.deviceId));
 }
 
-/** Lists available microphones, requesting permission when labels are hidden. */
+/** Lists available microphones, optionally requesting permission for labels. */
 export async function listMicrophones(
   options: ListMicrophonesOptions = {},
 ): Promise<MicrophoneDevice[]> {
@@ -71,6 +72,7 @@ export async function listMicrophones(
     const inputs = withoutDefaultAlias(uniqueInputs(await requestLabels(options)));
     return inputs.map((device, index) => ({
       deviceId: device.deviceId,
+      groupId: device.groupId ?? "",
       label: device.label || `${labelPrefix} ${index + 1}`,
     }));
   } catch (error) {

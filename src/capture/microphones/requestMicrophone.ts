@@ -37,9 +37,8 @@ export async function requestMicrophone(
     stream = await mediaDevices.getUserMedia({
       audio: buildMicrophoneConstraints(undefined, overrides),
     });
-    const fallbackLabel = stream.getAudioTracks?.()[0]?.label || "default microphone";
     reportWarning(
-      `Microphone "${deviceId}" is unavailable; using ${fallbackLabel}`,
+      "Selected microphone is unavailable; using the default microphone",
       error,
       onWarning,
     );

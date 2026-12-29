@@ -46,7 +46,7 @@ describe("createRecorderController microphone dispose", () => {
     const listener = vi.fn();
     controller.subscribe(listener);
 
-    pending.resolve([{ deviceId: "mic-1", label: "Late" }]);
+    pending.resolve([{ deviceId: "mic-1", groupId: "g1", label: "Late" }]);
     await loading;
 
     expect(listener).not.toHaveBeenCalled();

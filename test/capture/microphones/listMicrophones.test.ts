@@ -24,25 +24,29 @@ describe("listMicrophones", () => {
 
   it("returns labeled microphones", async () => {
     enumerateDevicesMock.mockResolvedValue([
-      { kind: "audioinput", deviceId: "mic-1", label: "USB Mic" },
+      { kind: "audioinput", deviceId: "mic-1", groupId: "g1", label: "USB Mic" },
       { kind: "videoinput", deviceId: "cam-1", label: "Camera" },
     ]);
 
-    await expect(listMicrophones()).resolves.toEqual([{ deviceId: "mic-1", label: "USB Mic" }]);
+    await expect(listMicrophones()).resolves.toEqual([
+      { deviceId: "mic-1", groupId: "g1", label: "USB Mic" },
+    ]);
     expect(getUserMediaMock).not.toHaveBeenCalled();
   });
 
   it("requests permission and reloads labels when they are hidden", async () => {
     const stop = vi.fn();
     enumerateDevicesMock
-      .mockResolvedValueOnce([{ kind: "audioinput", deviceId: "mic-1", label: "" }])
-      .mockResolvedValueOnce([{ kind: "audioinput", deviceId: "mic-1", label: "Built-in Mic" }]);
+      .mockResolvedValueOnce([{ kind: "audioinput", deviceId: "mic-1", groupId: "g1", label: "" }])
+      .mockResolvedValueOnce([
+        { kind: "audioinput", deviceId: "mic-1", groupId: "g1", label: "Built-in Mic" },
+      ]);
     getUserMediaMock.mockResolvedValue({
       getTracks: () => [{ stop }],
     });
 
-    await expect(listMicrophones()).resolves.toEqual([
-      { deviceId: "mic-1", label: "Built-in Mic" },
+    await expect(listMicrophones({ requestPermission: true })).resolves.toEqual([
+      { deviceId: "mic-1", groupId: "g1", label: "Built-in Mic" },
     ]);
     expect(getUserMediaMock).toHaveBeenCalledWith({ audio: true });
     expect(stop).toHaveBeenCalled();
@@ -53,7 +57,7 @@ describe("listMicrophones", () => {
     const failure = Object.assign(new Error("boom"), { name: "UnknownError" });
     getUserMediaMock.mockRejectedValue(failure);
 
-    await expect(listMicrophones()).rejects.toMatchObject({
+    await expect(listMicrophones({ requestPermission: true })).rejects.toMatchObject({
       code: "recording-failed",
       message: "boom",
       cause: failure,

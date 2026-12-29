@@ -70,14 +70,14 @@ describe("createRecorderController microphone errors", () => {
 
     const firstLoad = controller.loadMicrophones();
     const secondLoad = controller.loadMicrophones();
-    second.resolve([{ deviceId: "mic-2", label: "Second" }]);
+    second.resolve([{ deviceId: "mic-2", groupId: "g2", label: "Second" }]);
     await secondLoad;
-    first.resolve([{ deviceId: "mic-1", label: "First" }]);
+    first.resolve([{ deviceId: "mic-1", groupId: "g1", label: "First" }]);
     await firstLoad;
 
     expect(controller.getSnapshot()).toMatchObject({
       microphonesLoading: false,
-      microphones: [{ deviceId: "mic-2", label: "Second" }],
+      microphones: [{ deviceId: "mic-2", groupId: "g2", label: "Second" }],
     });
   });
 });

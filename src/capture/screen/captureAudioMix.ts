@@ -59,9 +59,21 @@ export async function prepareCaptureAudio(
   micStream: MediaStream | null,
   onWarning?: WarningHandler,
   microphoneEnabled = true,
+  systemAudioExpected = true,
 ): Promise<MixedAudio> {
-  const tracks = [...screenStream.getAudioTracks(), ...(micStream?.getAudioTracks() ?? [])];
+  const screenTracks = screenStream.getAudioTracks();
+  const micTracks = micStream?.getAudioTracks() ?? [];
+  const tracks = [...screenTracks, ...micTracks];
   const liveTracks = filterLiveAudioTracks(tracks, onWarning);
+  const hasScreenAudio = screenTracks.some(isLiveTrack);
+  const hasMicrophoneAudio = micTracks.some(isLiveTrack);
+  if (systemAudioExpected && !hasScreenAudio && hasMicrophoneAudio) {
+    reportWarning(
+      "Screen audio is unavailable; recording microphone audio only",
+      undefined,
+      onWarning,
+    );
+  }
   const mixed = mixAudioTracks(liveTracks, onWarning);
   try {
     if (mixed.track === null) {
@@ -69,7 +81,14 @@ export async function prepareCaptureAudio(
     } else {
       assertLiveAudioTrack(mixed.track);
     }
+    const liveSources = liveTracks.filter(isLiveTrack);
     await resumeAudioContext(mixed.context, onWarning);
+    if (liveSources.some((track) => !isLiveTrack(track))) {
+      reportWarning("Audio tracks ended while resuming audio context", undefined, onWarning);
+    }
+    if (mixed.track !== null) {
+      assertLiveAudioTrack(mixed.track);
+    }
   } catch (error) {
     if (mixed.context !== null) {
       cleanupSafely(() => void mixed.context?.close().catch(() => {}));

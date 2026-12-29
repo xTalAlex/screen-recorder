@@ -41,6 +41,7 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
     frameRateFps: options.frameRateFps,
     maxVideoWidth: options.maxVideoWidth,
     maxVideoHeight: options.maxVideoHeight,
+    systemAudio: options.systemAudio,
   });
   let micStream: MediaStream | null = null;
   let audio: { track: MediaStreamTrack | null; context: AudioContext | null } = {
@@ -68,6 +69,7 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
       micStream,
       options.onWarning,
       options.microphone !== false,
+      options.systemAudio !== false,
     );
     capture = { screenStream, micStream, videoTrack, audioTrack: audio.track, release };
   } catch (error) {

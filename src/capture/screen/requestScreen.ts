@@ -5,6 +5,7 @@ export interface ScreenRequestOptions {
   frameRateFps?: number;
   maxVideoWidth?: number;
   maxVideoHeight?: number;
+  systemAudio?: boolean;
 }
 
 /** Builds video constraints including optional downscale limits. */
@@ -26,6 +27,6 @@ function buildVideoConstraints(options: ScreenRequestOptions): MediaTrackConstra
 export async function requestScreen(options: ScreenRequestOptions = {}): Promise<MediaStream> {
   return navigator.mediaDevices.getDisplayMedia({
     video: buildVideoConstraints(options),
-    audio: true,
+    audio: options.systemAudio !== false,
   });
 }

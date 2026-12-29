@@ -19,6 +19,9 @@ export function buildCaptureOptions(
   if (startOptions.microphone !== undefined) {
     options.microphone = startOptions.microphone;
   }
+  if (startOptions.systemAudio !== undefined) {
+    options.systemAudio = startOptions.systemAudio;
+  }
   if (startOptions.microphoneConstraints !== undefined) {
     options.microphoneConstraints = startOptions.microphoneConstraints;
   }

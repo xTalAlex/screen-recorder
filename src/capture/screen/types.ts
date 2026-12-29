@@ -10,6 +10,8 @@ export interface CaptureOptions {
   maxVideoHeight?: number;
   /** Set to false to skip microphone capture entirely (default: true). */
   microphone?: boolean;
+  /** Set to false to request video-only screen capture without system audio (default: true). */
+  systemAudio?: boolean;
   /** Constraint overrides merged into the default microphone constraints. */
   microphoneConstraints?: MediaTrackConstraints;
   /** Fails capture when microphone access fails instead of continuing silent. */

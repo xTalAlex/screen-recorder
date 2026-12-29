@@ -17,7 +17,7 @@ describe("captureScreen mixer fallback warning", () => {
     vi.unstubAllGlobals();
   });
 
-  it("names the retained and dropped tracks when mixing fails", async () => {
+  it("reports dropped tracks without exposing labels", async () => {
     stubMediaStream();
     const screenVideo = createFakeTrack("video");
     const screenAudio = createFakeTrack("audio", { label: "System Audio" });
@@ -43,8 +43,9 @@ describe("captureScreen mixer fallback warning", () => {
     const capture = await captureScreen({ onWarning });
 
     expect(capture.audioTrack).toBe(screenAudio);
+    expect(micAudio.stop).toHaveBeenCalled();
     expect(onWarning).toHaveBeenCalledWith(
-      expect.stringContaining("System Audio"),
+      "Failed to mix audio tracks; using only the first audio track and dropping 1 track(s)",
       expect.any(Error),
     );
     expect(onWarning.mock.calls[0]?.[0]).toContain("dropping 1 track(s)");
