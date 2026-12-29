@@ -40,8 +40,8 @@ describe("captureScreen privacy options", () => {
     expect(media.getDisplayMedia).toHaveBeenCalledWith(
       expect.objectContaining({
         video: expect.objectContaining({
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          width: { ideal: 1280, max: 1280 },
+          height: { ideal: 720, max: 720 },
         }),
       }),
     );

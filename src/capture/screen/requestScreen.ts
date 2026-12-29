@@ -11,13 +11,13 @@ export interface ScreenRequestOptions {
 function buildVideoConstraints(options: ScreenRequestOptions): MediaTrackConstraints {
   const frameRateFps = options.frameRateFps ?? DEFAULT_FRAME_RATE_FPS;
   const constraints: MediaTrackConstraints = {
-    frameRate: { ideal: frameRateFps, max: frameRateFps * 2 },
+    frameRate: { ideal: frameRateFps, max: frameRateFps },
   };
   if (options.maxVideoWidth !== undefined) {
-    constraints.width = { ideal: options.maxVideoWidth };
+    constraints.width = { ideal: options.maxVideoWidth, max: options.maxVideoWidth };
   }
   if (options.maxVideoHeight !== undefined) {
-    constraints.height = { ideal: options.maxVideoHeight };
+    constraints.height = { ideal: options.maxVideoHeight, max: options.maxVideoHeight };
   }
   return constraints;
 }

@@ -34,7 +34,7 @@ describe("captureScreen", () => {
       video: {
         frameRate: {
           ideal: DEFAULT_FRAME_RATE_FPS,
-          max: DEFAULT_FRAME_RATE_FPS * 2,
+          max: DEFAULT_FRAME_RATE_FPS,
         },
       },
       audio: true,

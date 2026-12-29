@@ -28,7 +28,7 @@ describe("captureScreen options and fallbacks", () => {
     await captureScreen({ frameRateFps: 24 });
 
     expect(media.getDisplayMedia).toHaveBeenCalledWith({
-      video: { frameRate: { ideal: 24, max: 48 } },
+      video: { frameRate: { ideal: 24, max: 24 } },
       audio: true,
     });
   });
