@@ -9,6 +9,7 @@ export async function failSession(state: SessionState, error: unknown): Promise<
   const recorderError = toRecorderError(error);
   if (state.status === "beginning") {
     invalidateStartAttempt(state);
+    releaseCapture(state);
     transitionSessionStatus(state, "idle");
     state.onError(recorderError);
   } else {
