@@ -14,8 +14,8 @@ describe("reportWarning", () => {
     const handler = vi.fn();
     const cause = new Error("boom");
 
-    reportWarning("mixer-fallback", "warning", cause, handler);
-    reportWarning("silent-recording", "silent", undefined, handler);
+    reportWarning({ code: "mixer-fallback", message: "warning", cause }, handler);
+    reportWarning({ code: "silent-recording", message: "silent" }, handler);
 
     expect(handler).toHaveBeenNthCalledWith(1, {
       code: "mixer-fallback",
@@ -30,7 +30,7 @@ describe("reportWarning", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() =>
-      reportWarning("silent-recording", "warning", undefined, () => {
+      reportWarning({ code: "silent-recording", message: "warning" }, () => {
         throw new Error("handler failed");
       }),
     ).not.toThrow();
@@ -41,7 +41,7 @@ describe("reportWarning", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
-    reportWarning("silent-recording", "warning", undefined, async () => {
+    reportWarning({ code: "silent-recording", message: "warning" }, async () => {
       throw new Error("async handler failed");
     });
     await Promise.resolve();

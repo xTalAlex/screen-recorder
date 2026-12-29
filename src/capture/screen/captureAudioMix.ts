@@ -1,7 +1,7 @@
 import { mixAudioTracks, type MixedAudio } from "@src/capture/audio/mixAudioTracks";
 import { isLiveTrack, normalizeMediaStream } from "@src/capture/screen/captureAudioStreams";
 import { createRecordingError } from "@src/errors";
-import { resumeAudioContext, silentRecordingMessage } from "@src/capture/screen/captureAudioResume";
+import { resumeAudioContext } from "@src/capture/screen/captureAudioResume";
 export { AUDIO_RESUME_TIMEOUT_MS } from "@src/capture/screen/captureAudioResume";
 import {
   reportDiscardedAudioTracks,
@@ -75,7 +75,7 @@ export async function prepareCaptureAudio(
     }
     if (!requireMicrophone && !finalMicAlive) mic = null;
     if (finalTrack === null) {
-      reportSilentRecording(silentRecordingMessage(microphoneEnabled), onWarning);
+      reportSilentRecording(microphoneEnabled, onWarning);
     }
     return { track: finalTrack, context: mixed.context, screenStream: screen, micStream: mic };
   } catch (error) {

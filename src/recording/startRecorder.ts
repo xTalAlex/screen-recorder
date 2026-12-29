@@ -5,6 +5,7 @@ import { prepareFallbackCapture } from "@src/recording/prepareFallback";
 import { createWebCodecsRecording } from "@src/recording/webcodecs/createWebCodecsRecording";
 import { validateCapture } from "@src/recording/validateCapture";
 import { reportWarning } from "@src/support/report";
+import { RECORDER_WARNING_FACTORIES } from "@src/support/warnings";
 
 /** Starts recording with WebCodecs when available, otherwise MediaRecorder. */
 export async function startRecorder(
@@ -34,9 +35,7 @@ export async function startRecorder(
   if (recording === null) {
     const fallbackCapture = prepareFallbackCapture(capture, options.onWarning, cause);
     reportWarning(
-      "media-recorder-fallback",
-      `${reason}; using MediaRecorder fallback without resolution scaling, frame-rate encoding or keyframe settings`,
-      cause,
+      RECORDER_WARNING_FACTORIES["media-recorder-fallback"](reason, cause),
       options.onWarning,
     );
     recording = createMediaRecorderRecording(fallbackCapture, options);

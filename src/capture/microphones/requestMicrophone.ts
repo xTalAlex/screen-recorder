@@ -1,6 +1,7 @@
 import { createUnsupportedBrowserError, isDeviceSelectionError } from "@src/errors";
 import { reportWarning } from "@src/support/report";
 import type { WarningHandler } from "@src/support/types";
+import { RECORDER_WARNING_FACTORIES } from "@src/support/warnings";
 
 const DEFAULT_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   echoCancellation: true,
@@ -38,12 +39,7 @@ export async function requestMicrophone(
     stream = await mediaDevices.getUserMedia({
       audio: buildMicrophoneConstraints(undefined, overrides),
     });
-    reportWarning(
-      "microphone-fallback",
-      "Selected microphone is unavailable; using the default microphone",
-      error,
-      onWarning,
-    );
+    reportWarning(RECORDER_WARNING_FACTORIES["microphone-fallback"](error), onWarning);
   }
   return stream;
 }

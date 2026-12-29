@@ -2,6 +2,7 @@ import type { ScreenCapture } from "@src/capture/screen";
 import { createRecordingError } from "@src/errors";
 import { reportWarning } from "@src/support/report";
 import type { WarningHandler } from "@src/support/types";
+import { RECORDER_WARNING_FACTORIES } from "@src/support/warnings";
 
 /** Validates video for fallback and drops an audio track that ended meanwhile. */
 export function prepareFallbackCapture(
@@ -17,12 +18,7 @@ export function prepareFallbackCapture(
     (capture.audioTrack.kind === "audio" && capture.audioTrack.readyState !== "ended");
   let fallback = capture;
   if (!audioLive) {
-    reportWarning(
-      "audio-ended-before-fallback",
-      "Audio track ended before MediaRecorder fallback; continuing video-only",
-      undefined,
-      onWarning,
-    );
+    reportWarning(RECORDER_WARNING_FACTORIES["audio-ended-before-fallback"](), onWarning);
     fallback = { ...capture, audioTrack: null };
   }
   return fallback;

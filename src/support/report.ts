@@ -1,14 +1,5 @@
 import { dispatchErrorDiagnostic, dispatchWarningDiagnostic } from "@src/support/diagnostics";
-import type { RecorderWarning, RecorderWarningCode, WarningHandler } from "@src/support/types";
-
-/** Creates a structured warning, omitting an absent cause. */
-function createWarning(
-  code: RecorderWarningCode,
-  message: string,
-  cause: unknown,
-): RecorderWarning {
-  return cause === undefined ? { code, message } : { code, message, cause };
-}
+import type { RecorderWarning, WarningHandler } from "@src/support/types";
 
 /** Reports a non-fatal recorder problem through diagnostics or console.error. */
 export function reportError(message: string, error: unknown): void {
@@ -30,13 +21,7 @@ function invokeWarningHandler(warning: RecorderWarning, handler: WarningHandler)
 }
 
 /** Reports a recoverable recorder warning through a handler, diagnostics or console.warn. */
-export function reportWarning(
-  code: RecorderWarningCode,
-  message: string,
-  cause: unknown,
-  handler?: WarningHandler,
-): void {
-  const warning = createWarning(code, message, cause);
+export function reportWarning(warning: RecorderWarning, handler?: WarningHandler): void {
   if (handler) {
     invokeWarningHandler(warning, handler);
   } else {

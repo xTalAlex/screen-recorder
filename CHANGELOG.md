@@ -16,6 +16,8 @@ with the pre-1.0 caveats described in the README.
 
 ### Changed
 
+- Centralized warning codes and structured warning factories in a single runtime
+  catalog, with documentation checks for every warning code.
 - Updated ESLint and `@eslint/js` to v10, tsdown to 0.23.13 and pinned GitHub Actions
   `checkout`/`setup-node` to v7.
 

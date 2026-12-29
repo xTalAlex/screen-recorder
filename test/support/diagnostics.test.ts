@@ -16,11 +16,11 @@ describe("diagnostics", () => {
     const errorHandler = vi.fn();
     const restore = configureDiagnostics({ error: errorHandler, warning });
 
-    reportWarning("silent-recording", "warning", undefined);
+    reportWarning({ code: "silent-recording", message: "warning" });
     reportError("error", new Error("boom"));
     restore();
     configureDiagnostics();
-    reportWarning("silent-recording", "silent", undefined);
+    reportWarning({ code: "silent-recording", message: "silent" });
     reportError("silent", new Error("boom"));
 
     expect(warning).toHaveBeenCalledWith({ code: "silent-recording", message: "warning" });
@@ -28,7 +28,7 @@ describe("diagnostics", () => {
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
     resetDiagnostics();
-    reportWarning("silent-recording", "restored", undefined);
+    reportWarning({ code: "silent-recording", message: "restored" });
     expect(warn).toHaveBeenCalledWith("restored");
   });
 
@@ -39,13 +39,13 @@ describe("diagnostics", () => {
     const restoreFirst = configureDiagnostics({ warning: first });
     const restoreSecond = configureDiagnostics({ warning: second });
     restoreFirst();
-    reportWarning("silent-recording", "second", undefined);
+    reportWarning({ code: "silent-recording", message: "second" });
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledWith({ code: "silent-recording", message: "second" });
     restoreSecond();
-    reportWarning("silent-recording", "first-restored", undefined);
+    reportWarning({ code: "silent-recording", message: "first-restored" });
     restoreFirst();
-    reportWarning("silent-recording", "console", undefined);
+    reportWarning({ code: "silent-recording", message: "console" });
 
     expect(first).toHaveBeenCalledWith({ code: "silent-recording", message: "first-restored" });
     expect(warn).toHaveBeenCalledWith("console");
@@ -55,7 +55,7 @@ describe("diagnostics", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const cause = new Error("boom");
 
-    reportWarning("mixer-fallback", "warning", cause);
+    reportWarning({ code: "mixer-fallback", message: "warning", cause });
     expect(warn).toHaveBeenCalledWith("warning", cause);
 
     warn.mockImplementation(() => {
@@ -65,7 +65,7 @@ describe("diagnostics", () => {
       throw new Error("error failed");
     });
 
-    expect(() => reportWarning("silent-recording", "warning", undefined)).not.toThrow();
+    expect(() => reportWarning({ code: "silent-recording", message: "warning" })).not.toThrow();
     expect(() => reportError("error", cause)).not.toThrow();
   });
 
@@ -78,8 +78,8 @@ describe("diagnostics", () => {
       .mockRejectedValueOnce(new Error("async"));
     configureDiagnostics({ warning });
 
-    expect(() => reportWarning("silent-recording", "warning", undefined)).not.toThrow();
-    reportWarning("silent-recording", "warning", undefined);
+    expect(() => reportWarning({ code: "silent-recording", message: "warning" })).not.toThrow();
+    reportWarning({ code: "silent-recording", message: "warning" });
     await Promise.resolve();
 
     expect(warning).toHaveBeenCalledTimes(2);
