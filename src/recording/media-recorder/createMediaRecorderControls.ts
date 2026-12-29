@@ -80,15 +80,15 @@ export function createMediaRecorderControls(
 
   const pause = (): void => {
     if (recorder.state === "recording") {
-      elapsed.pause();
       recorder.pause();
+      elapsed.pause();
     }
   };
 
   const resume = (): void => {
     if (recorder.state === "paused") {
-      elapsed.resume();
       recorder.resume();
+      elapsed.resume();
     }
   };
 
