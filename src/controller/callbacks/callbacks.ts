@@ -34,7 +34,9 @@ export function createSessionCallbacks(
   let pendingCompletion: (() => void) | null = null;
 
   function flushCompletion(): void {
-    if (sessionStatus === "idle" && pendingCompletion !== null && !isControllerDisposed(state)) {
+    if (isControllerDisposed(state)) {
+      pendingCompletion = null;
+    } else if (sessionStatus === "idle" && pendingCompletion !== null) {
       const notify = pendingCompletion;
       pendingCompletion = null;
       notify();
@@ -48,6 +50,7 @@ export function createSessionCallbacks(
     },
     onStateChange(nextSessionStatus) {
       sessionStatus = nextSessionStatus;
+      if (nextSessionStatus === "disposed") pendingCompletion = null;
       const status = mapSessionStatus(nextSessionStatus, state.status);
       if (status !== state.status) {
         transitionControllerStatus(state, status);

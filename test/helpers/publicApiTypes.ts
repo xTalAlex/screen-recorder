@@ -1,4 +1,5 @@
 import type {
+  DiagnosticHandlers,
   ListMicrophonesOptions,
   MicrophoneDevice,
   MicrophoneLister,
@@ -22,6 +23,7 @@ import type {
 
 /** Compile-time contract for every type exported from the package root. */
 export type PublicTypeContract = [
+  DiagnosticHandlers,
   ListMicrophonesOptions,
   MicrophoneDevice,
   MicrophoneLister,

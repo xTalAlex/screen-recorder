@@ -17,6 +17,18 @@ describe("recorder error classifier validation", () => {
     expect(result.cause).toBe(error);
   });
 
+  it("survives exotic cause and message getters without spreading them", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = { code: "recording-failed", message: "failed" };
+    Object.defineProperty(error, "cause", {
+      get() {
+        throw new Error("cause getter failed");
+      },
+    });
+
+    expect(() => toRecorderError(error, () => "unsupported")).not.toThrow();
+  });
+
   it("survives an error whose name getter throws", () => {
     const error = {};
     Object.defineProperty(error, "name", {

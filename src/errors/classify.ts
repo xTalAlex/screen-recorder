@@ -2,16 +2,28 @@ import type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "
 import { getErrorMessage, getErrorName, isRecorderErrorCode } from "@src/errors/errorShape";
 import { reportError } from "@src/support/report";
 
+/** Safely reads a normalized RecorderError without invoking exotic getters twice. */
+function readRecorderError(error: unknown): RecorderError | null {
+  let normalized: RecorderError | null = null;
+  try {
+    const candidate = error as { code?: unknown; message?: unknown; cause?: unknown } | null;
+    if (isRecorderErrorCode(candidate?.code) && typeof candidate?.message === "string") {
+      const code = candidate.code;
+      const message = candidate.message;
+      normalized =
+        candidate.cause === undefined
+          ? { code, message }
+          : { code, message, cause: candidate.cause };
+    }
+  } catch {
+    normalized = null;
+  }
+  return normalized;
+}
+
 /** Checks whether a value already follows the RecorderError shape. */
 export function isRecorderError(error: unknown): error is RecorderError {
-  let valid = false;
-  try {
-    const candidate = error as { code?: unknown; message?: unknown } | null;
-    valid = isRecorderErrorCode(candidate?.code) && typeof candidate?.message === "string";
-  } catch {
-    valid = false;
-  }
-  return valid;
+  return readRecorderError(error) !== null;
 }
 
 /** Classifies raw capture/encoding errors into stable recorder error codes. */
@@ -53,13 +65,15 @@ export function toRecorderError(
   error: unknown,
   classify: RecorderErrorClassifier = getRecorderErrorCode,
 ): RecorderError {
+  const normalized = readRecorderError(error);
   let result: RecorderError;
-  if (isRecorderError(error)) {
+  if (normalized !== null) {
+    const source = normalized.cause ?? error;
     const code =
       classify === getRecorderErrorCode
-        ? error.code
-        : classifySafely(classify, error.cause ?? error, () => error.code);
-    result = code === error.code ? error : { ...error, code };
+        ? normalized.code
+        : classifySafely(classify, source, () => normalized.code);
+    result = code === normalized.code ? (error as RecorderError) : { ...normalized, code };
   } else {
     result = {
       code: classifySafely(classify, error, () => getRecorderErrorCode(error)),

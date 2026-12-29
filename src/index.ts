@@ -34,4 +34,5 @@ export {
   resolveRecorderSettings,
 } from "@src/settings";
 export type { RecorderSettings, RecorderSettingsOverrides } from "@src/settings";
-export type { WarningHandler } from "@src/support/report";
+export { configureDiagnostics } from "@src/support/report";
+export type { DiagnosticHandlers, WarningHandler } from "@src/support/report";

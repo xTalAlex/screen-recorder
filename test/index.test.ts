@@ -24,6 +24,7 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "DEFAULT_RECORDER_SETTINGS",
   "DEFAULT_SIZE_BUDGET_BYTES",
   "DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS",
+  "configureDiagnostics",
   "createRecorderController",
   "createRecorderSession",
   "getRecorderErrorCode",

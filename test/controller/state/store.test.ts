@@ -53,13 +53,18 @@ describe("controller store", () => {
     expect(second).toHaveBeenCalledTimes(1);
   });
 
-  it("freezes snapshots and microphone arrays", () => {
+  it("deep-freezes snapshots, microphones and error/result objects", () => {
     const state = createControllerState({});
     state.microphones = [{ deviceId: "mic-1", groupId: "g1", label: "Mic" }];
-    const store = createControllerStore(state);
+    state.result = { blob: new Blob(["data"]), mimeType: "video/webm", durationMs: 1 };
+    state.error = { code: "recording-failed", message: "failed" };
+    const snapshot = createControllerStore(state).getSnapshot();
 
-    expect(Object.isFrozen(store.getSnapshot())).toBe(true);
-    expect(Object.isFrozen(store.getSnapshot().microphones)).toBe(true);
+    expect(Object.isFrozen(snapshot)).toBe(true);
+    expect(Object.isFrozen(snapshot.microphones)).toBe(true);
+    expect(Object.isFrozen(snapshot.microphones[0])).toBe(true);
+    expect(Object.isFrozen(snapshot.result)).toBe(true);
+    expect(Object.isFrozen(snapshot.error)).toBe(true);
   });
 
   it("isolates subscriber failures and keeps notifying", () => {
@@ -75,5 +80,21 @@ describe("controller store", () => {
     expect(() => store.emit()).not.toThrow();
     expect(after).toHaveBeenCalledTimes(1);
     expect(report).toHaveBeenCalledWith("Recorder listener failed", error);
+  });
+
+  it("isolates rejected async listeners and keeps notifying", async () => {
+    const report = vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = createControllerStore(createControllerState());
+    const after = vi.fn();
+    store.subscribe(async () => {
+      throw new Error("async listener failed");
+    });
+    store.subscribe(after);
+
+    store.emit();
+    await Promise.resolve();
+
+    expect(after).toHaveBeenCalledTimes(1);
+    expect(report).toHaveBeenCalledWith("Recorder listener failed", expect.any(Error));
   });
 });

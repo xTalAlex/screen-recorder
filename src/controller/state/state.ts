@@ -42,19 +42,36 @@ export function createControllerState(initial: ControllerInitialState = {}): Con
   };
 }
 
-/** Builds an immutable snapshot from mutable controller state. */
+/** Freezes a nested object when possible without breaking exotic values. */
+function freezeValue<T>(value: T): T {
+  if (typeof value === "object" && value !== null) {
+    try {
+      Object.freeze(value);
+    } catch {
+      // Exotic objects can reject freezing; leave them usable.
+    }
+  }
+  return value;
+}
+
+/** Builds a deeply frozen snapshot from mutable controller state. */
 export function createControllerSnapshot(state: ControllerState): RecorderSnapshot {
+  const microphones = state.microphones.map((device) => {
+    const copy = { ...device };
+    freezeValue(copy);
+    return copy;
+  });
   return Object.freeze({
     status: state.status,
     recordingSupported: state.recordingSupported,
     elapsedMs: state.elapsedMs,
     microphoneMuted: state.microphoneMuted,
     selectedMicrophoneId: state.selectedMicrophoneId,
-    microphones: Object.freeze(state.microphones.slice()) as MicrophoneDevice[],
+    microphones: Object.freeze(microphones) as MicrophoneDevice[],
     microphonesLoading: state.microphonesLoading,
-    microphonesError: state.microphonesError,
-    result: state.result,
+    microphonesError: freezeValue(state.microphonesError),
+    result: freezeValue(state.result),
     previewUrl: state.previewUrl,
-    error: state.error,
+    error: freezeValue(state.error),
   });
 }
