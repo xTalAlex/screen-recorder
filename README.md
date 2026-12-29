@@ -83,7 +83,7 @@ try {
 ### What happens
 
 1. `start()` asks the browser for screen capture and, unless `microphone: false`, for a microphone track. A denied or missing microphone does not block recording unless `requireMicrophone: true` is set; recording continues with screen audio or video only.
-2. Audio tracks from the screen and microphone are mixed with the Web Audio API when needed. If mixing or audio context resumption fails, recording continues with the first available track and a warning is reported.
+2. Audio tracks from the screen and microphone are mixed with the Web Audio API when needed. If mixing or audio context resumption fails or times out, recording continues and a warning names the retained and dropped tracks, a silent recording, or a muted context. A selected microphone that disappeared falls back to the default device with a warning.
 3. Video and audio are encoded with WebCodecs through `mediabunny`, falling back to `MediaRecorder` when WebCodecs, codecs or startup fail.
 4. `stop()` finalizes the recording and delivers `{ blob, mimeType, durationMs }` to `onStopped`.
 5. `dispose()` releases capture tracks and listeners and cancels any pending or active recording.
@@ -106,7 +106,7 @@ User callbacks (`onElapsed`, `onStopped`, `onError`, `onStateChange`, `onMicroph
 
 Underlying `ActiveRecording` controls follow the same contract in both encoding modes:
 
-- `stop()` is idempotent and finalizes the recording. Calling `stop()` after `cancel()` rejects with a `cancelled` error.
+- `stop()` is idempotent and finalizes the recording. Calling `stop()` after `cancel()` rejects with a `cancelled` error. Stopping, finalizing and cancelling are bounded by internal timeouts, and encoder handlers are detached once the recording settles.
 - `cancel()` before `stop()` aborts the recording and releases encoder resources; `cancel()` after `stop()` waits for finalization instead of interrupting it.
 - The first encoder error wins and is reported by `stop()`.
 - Recordings do not own captured tracks: `stop()` and `cancel()` never stop `ScreenCapture` tracks. Use the session (which releases capture automatically) or call `capture.release()` yourself.
@@ -195,7 +195,7 @@ Creates a recorder session. Callbacks are required unless marked optional; all n
 | `maxDurationMs`                | 10 minutes | Maximum recording duration; recording stops automatically.                                                                                                                                                                                                                                                    |
 | `sizeBudgetBytes`              | 50 MB      | Output size budget; recording stops at 90% using measured encoded bytes. WebCodecs counts packet bytes (without container overhead) and derives the target video bitrate from the budget and duration; the fallback checks bytes per data chunk, so its limit may be approximate by up to one chunk interval. |
 | `frameRateFps`                 | 15         | Capture frame rate.                                                                                                                                                                                                                                                                                           |
-| `maxVideoWidth`                | 1280       | Maximum video width (2–7680, integer). Passed as a `getDisplayMedia` hint; WebCodecs scales and preserves aspect ratio with even dimensions. Fallback browsers may ignore the hint.                                                                                                                           |
+| `maxVideoWidth`                | 1280       | Maximum video width (2–7680, integer). Passed as a `getDisplayMedia` constraint (ideal and max); WebCodecs scales and preserves aspect ratio with even dimensions. Fallback browsers may ignore it.                                                                                                           |
 | `maxVideoHeight`               | 720        | Maximum video height (2–7680, integer). Same behavior as `maxVideoWidth`.                                                                                                                                                                                                                                     |
 | `audioBitrateBps`              | 48000      | Audio bitrate for Opus/AAC encoding (48 kbps mono).                                                                                                                                                                                                                                                           |
 | `fallbackVideoBitrateBps`      | 600000     | Video bitrate used by the `MediaRecorder` fallback.                                                                                                                                                                                                                                                           |
@@ -205,14 +205,14 @@ Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameR
 
 #### `start(options?)`
 
-| Option                  | Description                                                                                                                              |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `microphoneDeviceId`    | Select a specific microphone input.                                                                                                      |
-| `microphoneMuted`       | Start with the microphone track muted.                                                                                                   |
-| `microphone`            | Set to `false` to skip microphone capture and its permission prompt entirely (default: `true`).                                          |
-| `microphoneConstraints` | Extra constraints merged into the default microphone constraints (echo cancellation, noise suppression and auto gain are on by default). |
-| `requireMicrophone`     | Fail `start()` if microphone capture fails instead of continuing without it (default: `false`).                                          |
-| `onMicrophoneError`     | Called with a `RecorderError` when optional microphone capture fails and recording continues.                                            |
+| Option                  | Description                                                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `microphoneDeviceId`    | Select a specific microphone input.                                                                                                                |
+| `microphoneMuted`       | Start with the microphone track muted.                                                                                                             |
+| `microphone`            | Set to `false` to skip microphone capture and its permission prompt entirely (default: `true`). Cannot be combined with `requireMicrophone: true`. |
+| `microphoneConstraints` | Extra constraints merged into the default microphone constraints (echo cancellation, noise suppression and auto gain are on by default).           |
+| `requireMicrophone`     | Fail `start()` if microphone capture fails instead of continuing without it (default: `false`).                                                    |
+| `onMicrophoneError`     | Called with a `RecorderError` when optional microphone capture fails and recording continues.                                                      |
 
 #### Returned session
 
@@ -271,7 +271,7 @@ Returns whether the current browser is in a secure context, exposes `getDisplayM
 
 ### `listMicrophones(options?)`
 
-Lists available audio input devices, filtering empty and duplicate device ids. When labels are hidden it requests microphone permission to reveal them; pass `requestPermission: false` to skip the prompt (labels are then generic). Pass `defaultLabelPrefix` to customize unlabeled device names (default: `"Microphone"`). Rejects with a `RecorderError` if device enumeration fails.
+Lists available audio input devices, filtering empty and duplicate device ids and the synthetic `default` alias when physical devices are listed. When labels are hidden or the initial list is empty it requests microphone permission to reveal devices and labels; pass `requestPermission: false` to skip the prompt (labels are then generic). A denied permission or missing device leaves the current list (possibly empty), while unexpected failures reject with a `RecorderError`. Unsupported environments reject with code `unsupported`. Pass `defaultLabelPrefix` to customize unlabeled device names (default: `"Microphone"`).
 
 ### Exported defaults and types
 
@@ -283,7 +283,7 @@ Lists available audio input devices, filtering empty and duplicate device ids. W
 All processing happens in the browser. The package performs no uploads, network requests, analytics or telemetry, and it stores nothing beyond the in-memory streams and `Blob` you receive. Browser permission prompts are triggered by:
 
 - `start()` / `captureScreen()` for screen capture, and for microphone capture unless `microphone: false`.
-- `listMicrophones()` when device labels are hidden, unless `requestPermission: false`.
+- `listMicrophones()` when device labels are hidden or no devices are listed yet, unless `requestPermission: false`.
 
 Microphone labels and device ids can reveal hardware details; only load and display them when your UI needs device selection. Object URLs created for previews or downloads stay local until you revoke them.
 
