@@ -37,5 +37,6 @@ export function releaseCapture(state: SessionState): void {
     state.capture.videoTrack.removeEventListener("ended", state.onTrackEnded);
     state.capture.release();
     state.capture = null;
+    state.onTrackEnded = () => {};
   }
 }

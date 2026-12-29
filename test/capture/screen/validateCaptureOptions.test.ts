@@ -15,4 +15,17 @@ describe("assertCaptureOptions runtime validation", () => {
     expect(() => assertCaptureOptions({ onWarning: "warn" as never })).toThrow(TypeError);
     expect(() => assertCaptureOptions({ onMicrophoneError: {} as never })).toThrow(TypeError);
   });
+
+  it("rejects invalid nested microphone constraints", () => {
+    expect(() =>
+      assertCaptureOptions({
+        microphoneConstraints: { echoCancellation: { ideal: "yes" as never } },
+      }),
+    ).toThrow(TypeError);
+    expect(() =>
+      assertCaptureOptions({
+        microphoneConstraints: { deviceId: { unknown: "mic-1" } as never },
+      }),
+    ).toThrow(TypeError);
+  });
 });

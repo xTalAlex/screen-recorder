@@ -5,6 +5,7 @@ import { getSessionStatus, transitionSessionStatus } from "@src/session/status";
 import type { SessionState } from "@src/session/lifecycle/state";
 import { buildCaptureOptions } from "@src/session/lifecycle/begin/captureOptions";
 import { assertCaptureOptions } from "@src/capture/screen/validateCaptureOptions";
+import type { CaptureOptions } from "@src/capture/screen";
 import { startRecording } from "@src/session/lifecycle/begin/startRecording";
 import {
   beginStartAttempt,
@@ -24,6 +25,7 @@ export async function beginSession(
   if (state.status !== "idle") {
     throw toRecorderError(new Error("Recorder session is already active"));
   }
+  assertCaptureOptions(startOptions as CaptureOptions);
   const captureOptions = buildCaptureOptions(settings, startOptions, state.onWarning);
   assertCaptureOptions(captureOptions);
   const controller = beginStartAttempt(state);

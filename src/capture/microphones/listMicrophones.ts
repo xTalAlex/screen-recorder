@@ -1,4 +1,5 @@
 import type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones/types";
+import { assertListMicrophonesOptions } from "@src/capture/microphones/validateListMicrophonesOptions";
 import { createUnsupportedBrowserError, toRecorderError } from "@src/errors";
 import { cleanupSafely } from "@src/support/safeRun";
 
@@ -67,6 +68,7 @@ function withoutDefaultAlias(inputs: MediaDeviceInfo[]): MediaDeviceInfo[] {
 export async function listMicrophones(
   options: ListMicrophonesOptions = {},
 ): Promise<MicrophoneDevice[]> {
+  assertListMicrophonesOptions(options);
   try {
     const labelPrefix = options.defaultLabelPrefix ?? "Microphone";
     const inputs = withoutDefaultAlias(uniqueInputs(await requestLabels(options)));

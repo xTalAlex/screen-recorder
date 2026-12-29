@@ -45,6 +45,20 @@ describe("captureScreen audio semantics", () => {
     expect(onWarning).not.toHaveBeenCalled();
   });
 
+  it("stops and ignores screen audio returned despite systemAudio being disabled", async () => {
+    stubMediaStream();
+    const screenAudio = createFakeTrack("audio");
+    media.getDisplayMedia.mockResolvedValue(
+      createFakeMediaStream([createFakeTrack("video"), screenAudio]),
+    );
+    media.getUserMedia.mockResolvedValue(createFakeMediaStream([createFakeTrack("audio")]));
+
+    const capture = await captureScreen({ systemAudio: false });
+
+    expect(screenAudio.stop).toHaveBeenCalled();
+    expect(capture.audioTrack).not.toBe(screenAudio);
+  });
+
   it("revalidates source track liveness after resuming the audio context", async () => {
     stubMediaStream();
     const screenAudio = createFakeTrack("audio");

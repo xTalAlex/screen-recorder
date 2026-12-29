@@ -1,4 +1,6 @@
 import { listMicrophones as defaultListMicrophones } from "@src/capture/microphones/listMicrophones";
+import type { ListMicrophonesOptions } from "@src/capture/microphones";
+import { assertListMicrophonesOptions } from "@src/capture/microphones/validateListMicrophonesOptions";
 import { invokeCallback } from "@src/support/callbacks";
 import type { ControllerStore } from "@src/controller/state";
 import { isControllerDisposed } from "@src/controller/status";
@@ -10,7 +12,7 @@ import { isRecordingSupported } from "@src/support/capabilities";
 /** Capability and microphone actions exposed by the controller. */
 export interface SettingsControls {
   checkBrowserSupport(): boolean | null;
-  loadMicrophones(): Promise<void>;
+  loadMicrophones(options?: ListMicrophonesOptions): Promise<void>;
   setSelectedMicrophoneId(deviceId: string): void;
   setMicrophoneMuted(muted: boolean): void;
 }
@@ -36,7 +38,8 @@ export function createSettingsControls(
     return state.recordingSupported;
   }
 
-  async function loadMicrophones(): Promise<void> {
+  async function loadMicrophones(listOptions: ListMicrophonesOptions = {}): Promise<void> {
+    assertListMicrophonesOptions(listOptions);
     if (!isControllerDisposed(state)) {
       requestId += 1;
       const currentRequest = requestId;
@@ -45,9 +48,14 @@ export function createSettingsControls(
       store.emit();
       let failure: RecorderError | null = null;
       try {
-        const microphones = await list({
-          defaultLabelPrefix: options.defaultMicrophoneLabelPrefix,
-        });
+        const request: ListMicrophonesOptions = {
+          defaultLabelPrefix:
+            listOptions.defaultLabelPrefix ?? options.defaultMicrophoneLabelPrefix,
+        };
+        if (listOptions.requestPermission !== undefined) {
+          request.requestPermission = listOptions.requestPermission;
+        }
+        const microphones = await list(request);
         if (!isControllerDisposed(state) && currentRequest === requestId) {
           state.microphones = microphones;
         }

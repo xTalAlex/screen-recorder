@@ -5,6 +5,10 @@ import {
 } from "@src/errors";
 import { captureMicrophone } from "@src/capture/screen/captureAudio";
 import { prepareCaptureAudio } from "@src/capture/screen/captureAudioMix";
+import {
+  releaseCaptureAudio,
+  validateCapturedMicrophone,
+} from "@src/capture/screen/captureScreenResources";
 import { requestScreen } from "@src/capture/screen/requestScreen";
 import { assertCaptureOptions } from "@src/capture/screen/validateCaptureOptions";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
@@ -15,17 +19,6 @@ function assertLiveVideoTrack(track: MediaStreamTrack): void {
   if (track.readyState === "ended") {
     throw createRecordingError("Screen capture video track ended");
   }
-}
-
-/** Stops every track and closes the mixer context, continuing past failures. */
-function releaseCaptureAudio(
-  screenStream: MediaStream,
-  micStream: MediaStream | null,
-  context: AudioContext | null,
-): void {
-  screenStream.getTracks().forEach((track) => cleanupSafely(() => track.stop()));
-  micStream?.getTracks().forEach((track) => cleanupSafely(() => track.stop()));
-  if (context !== null) cleanupSafely(() => void context.close().catch(() => {}));
 }
 
 /** Requests screen + microphone capture and mixes the available audio tracks. */
@@ -43,6 +36,9 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
     maxVideoHeight: options.maxVideoHeight,
     systemAudio: options.systemAudio,
   });
+  if (options.systemAudio === false) {
+    screenStream.getAudioTracks().forEach((track) => cleanupSafely(() => track.stop()));
+  }
   let micStream: MediaStream | null = null;
   let audio: { track: MediaStreamTrack | null; context: AudioContext | null } = {
     track: null,
@@ -59,9 +55,7 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
   let capture: ScreenCapture;
   try {
     const videoTrack = screenStream.getVideoTracks()[0];
-    if (!videoTrack) {
-      throw createMissingVideoTrackError();
-    }
+    if (!videoTrack) throw createMissingVideoTrackError();
     micStream = await captureMicrophone(options);
     assertLiveVideoTrack(videoTrack);
     audio = await prepareCaptureAudio(
@@ -70,6 +64,11 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
       options.onWarning,
       options.microphone !== false,
       options.systemAudio !== false,
+    );
+    micStream = validateCapturedMicrophone(
+      micStream,
+      options.requireMicrophone === true,
+      options.onWarning,
     );
     capture = { screenStream, micStream, videoTrack, audioTrack: audio.track, release };
   } catch (error) {

@@ -61,13 +61,12 @@ export async function prepareCaptureAudio(
   microphoneEnabled = true,
   systemAudioExpected = true,
 ): Promise<MixedAudio> {
-  const screenTracks = screenStream.getAudioTracks();
+  const screenTracks = systemAudioExpected ? screenStream.getAudioTracks() : [];
   const micTracks = micStream?.getAudioTracks() ?? [];
   const tracks = [...screenTracks, ...micTracks];
   const liveTracks = filterLiveAudioTracks(tracks, onWarning);
-  const hasScreenAudio = screenTracks.some(isLiveTrack);
   const hasMicrophoneAudio = micTracks.some(isLiveTrack);
-  if (systemAudioExpected && !hasScreenAudio && hasMicrophoneAudio) {
+  if (systemAudioExpected && screenTracks.length === 0 && hasMicrophoneAudio) {
     reportWarning(
       "Screen audio is unavailable; recording microphone audio only",
       undefined,

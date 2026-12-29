@@ -1,4 +1,5 @@
 import type { CaptureOptions } from "@src/capture/screen/types";
+import { assertMicrophoneConstraintsMap } from "@src/capture/screen/validateConstraints";
 
 /** Validates an optional numeric capture option against its supported range. */
 function assertOptionalRange(
@@ -35,12 +36,7 @@ function assertOptionalString(name: string, value: unknown): void {
 
 /** Validates optional microphone constraint objects. */
 function assertMicrophoneConstraints(value: unknown): void {
-  if (
-    value !== undefined &&
-    (typeof value !== "object" || value === null || Array.isArray(value))
-  ) {
-    throw new TypeError("microphoneConstraints must be an object");
-  }
+  if (value !== undefined) assertMicrophoneConstraintsMap(value);
 }
 
 /** Rejects contradictory microphone options before any capture prompt. */

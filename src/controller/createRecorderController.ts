@@ -70,7 +70,7 @@ export function createRecorderController(
     getSnapshot: () => store.getSnapshot(),
     subscribe: (listener) => store.subscribe(listener),
     checkBrowserSupport: () => settingsControls.checkBrowserSupport(),
-    loadMicrophones: () => settingsControls.loadMicrophones(),
+    loadMicrophones: (loadOptions) => settingsControls.loadMicrophones(loadOptions),
     setSelectedMicrophoneId: (deviceId) => settingsControls.setSelectedMicrophoneId(deviceId),
     setMicrophoneMuted: (muted) => settingsControls.setMicrophoneMuted(muted),
     start: (startOptions) => recording.start(startOptions),

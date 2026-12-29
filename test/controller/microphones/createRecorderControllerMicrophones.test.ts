@@ -69,6 +69,17 @@ describe("createRecorderController microphones", () => {
     expect(controller.getSnapshot().microphones).toEqual([{ deviceId: "mic-7", label: "Studio" }]);
   });
 
+  it("forwards explicit microphone listing options", async () => {
+    microphoneMocks.listMicrophones.mockResolvedValueOnce([]);
+
+    await controller.loadMicrophones({ requestPermission: true, defaultLabelPrefix: "Mic" });
+
+    expect(microphoneMocks.listMicrophones).toHaveBeenCalledWith({
+      defaultLabelPrefix: "Mic",
+      requestPermission: true,
+    });
+  });
+
   it("passes selected microphone and mute state to the session", async () => {
     controller.setSelectedMicrophoneId("mic-2");
     controller.setMicrophoneMuted(true);

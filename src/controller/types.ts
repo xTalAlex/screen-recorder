@@ -63,7 +63,7 @@ export interface RecorderController {
   getSnapshot(): RecorderSnapshot;
   subscribe(listener: () => void): () => void;
   checkBrowserSupport(): boolean | null;
-  loadMicrophones(): Promise<void>;
+  loadMicrophones(options?: ListMicrophonesOptions): Promise<void>;
   setSelectedMicrophoneId(deviceId: string): void;
   setMicrophoneMuted(muted: boolean): void;
   start(options?: RecorderControllerStartOptions): Promise<boolean>;
