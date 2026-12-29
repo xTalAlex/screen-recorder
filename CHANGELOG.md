@@ -8,6 +8,26 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+### Added
+
+- Playwright browser suite covering WebCodecs and MediaRecorder flows, auto-stop limits,
+  microphone validation, browser-initiated screen-share stop and pause/resume, with a
+  recorded manual real-browser checklist.
+- CI browser job and pinned GitHub Actions with explicit permissions and job timeouts.
+
+### Changed
+
+- `start()` validates contradictory microphone options before capture and throws a
+  `RangeError` instead of a `RecorderError`; controller `start()` does the same without
+  changing its snapshot.
+- Controller `start()` forwards `microphoneConstraints`, rejects startup failures with the
+  same `RecorderError` stored in the snapshot and invokes `onError` once.
+- Removed unused public type exports (`ActiveRecording`, `CaptureOptions`,
+  `RecorderOptions`, `ScreenCapture`); recordings and captures remain opaque session
+  internals.
+- Clarified silent-recording warnings to distinguish a disabled microphone from an empty
+  audio capture.
+
 ### Fixed
 
 - Preserve recording chunks and duration when MediaRecorder stops on its own after the
