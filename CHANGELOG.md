@@ -21,24 +21,25 @@ with the pre-1.0 caveats described in the README.
 - Playwright browser suite covering WebCodecs and MediaRecorder flows, auto-stop limits,
   microphone validation, browser-initiated screen-share stop and pause/resume, with a
   manual real-browser checklist template.
+- Explicit `systemAudio: false` capture opt-out.
 - `configureDiagnostics()`, `resetDiagnostics()` and a clean-consumer smoke test against the
   packed tarball.
-- CI browser job and pinned GitHub Actions with explicit permissions and job timeouts.
 
 ### Changed
 
+- CI browser job, pinned GitHub Actions with explicit permissions and job timeouts.
 - Pinned runtime, dev and lockfile dependencies, kept Node 20+ runtime engines while
   declaring Node 22.18+ dev tooling and CI, enabled type-aware ESLint promise rules and
   included CHANGELOG and docs in the tarball.
 - Controller completion notifications, including snapshots delivered to subscribers, wait
   until the session returns to idle so callbacks and listeners can safely restart.
-- Added explicit `systemAudio: false` capture opt-out and documented first-wins finalization,
-  dispose suppression, timeout partial-result loss and fallback degradation semantics.
+- Documented first-wins finalization, dispose suppression, timeout partial-result loss and
+  fallback degradation semantics.
 - `start()` validates contradictory microphone options before capture and throws a
   `RangeError` instead of a `RecorderError`; controller `start()` does the same without
   changing its snapshot.
 - Controller `start()` forwards `microphoneConstraints`, rejects startup failures with the
-  same `RecorderError` stored in the snapshot and invokes `onError` once.
+  corresponding `RecorderError` stored in the snapshot and invokes `onError` once.
 - Clarified silent-recording warnings to distinguish a disabled microphone from an empty
   audio capture.
 
@@ -67,6 +68,11 @@ with the pre-1.0 caveats described in the README.
   rejecting, preserve fallback causes, validate cyclic `advanced` constraints, clone/freeze
   snapshot values without mutating caller objects, align Node 22.18 engines and CI, and fix
   SSR/React documentation semantics.
+- Reject invalid constraint ranges and negative values, keep optional microphones degrading
+  on every liveness window, warn for dead mixer destinations and preserve exotic snapshot
+  immutability without sharing mutable causes.
+- Keep publish runs serialized per tag without dropping queued tags, complete WebCodecs
+  rollback tests and align changelog sections.
 - Defer recorder size-limit and error callbacks before they act on the session, and guard
   pause/resume and shared finalization against callback reentrancy.
 - Isolate controller subscribers so one listener failure does not block the others.
