@@ -37,7 +37,9 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md",
+    "docs"
   ],
   "browserslist": [
     "Chrome >= 119",
@@ -61,26 +63,27 @@
     "lint": "eslint src test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:package": "publint && attw --pack . --profile esm-only --no-emoji && npm pack --dry-run"
+    "check:package": "publint && attw --pack . --profile esm-only --no-emoji && npm pack --dry-run",
+    "smoke:package": "node scripts/smokePackage.mjs"
   },
   "dependencies": {
-    "mediabunny": "^1.66.8"
+    "mediabunny": "1.66.8"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.6",
-    "@babel/core": "^7.29.21",
-    "@babel/eslint-parser": "^7.29.20",
-    "@babel/preset-typescript": "^7.29.17",
-    "@eslint/js": "^9.39.5",
-    "@playwright/test": "^1.66.1",
-    "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^9.39.5",
-    "eslint-plugin-compat": "^7.0.2",
-    "happy-dom": "^21.0.4",
-    "prettier": "^3.10.3",
-    "publint": "^0.3.25",
-    "tsdown": "^0.23.1",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "@arethetypeswrong/cli": "0.18.6",
+    "@babel/core": "7.29.21",
+    "@babel/eslint-parser": "7.29.20",
+    "@babel/preset-typescript": "7.29.17",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.66.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "eslint-plugin-compat": "7.0.2",
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.3",
+    "publint": "0.3.25",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
   }
 }
