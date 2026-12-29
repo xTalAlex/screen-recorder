@@ -4,9 +4,9 @@ The package exports a recorder session, an optional observable controller, micro
 
 ## Public exports
 
-- **Functions**: `createRecorderSession`, `createRecorderController`, `isRecordingSupported`, `listMicrophones`, `getRecorderErrorCode`, `toRecorderError`.
+- **Functions**: `createRecorderSession`, `createRecorderController`, `isRecordingSupported`, `listMicrophones`, `configureDiagnostics`, `getRecorderErrorCode`, `toRecorderError`.
 - **Defaults**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings`.
-- **Types**: `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
+- **Types**: `DiagnosticHandlers`, `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
 
 ## `createRecorderSession(options)`
 
@@ -67,14 +67,16 @@ Invalid capture option types throw `TypeError`; contradictory microphone options
 - `start()` moves through `beginning` to `recording`. It resolves `false` when the share picker is cancelled or the pending start is stopped/disposed, and rejects when capture fails or the session is not idle.
 - With `requireMicrophone: true`, a denied, missing, empty or dead microphone rejects with a `RecorderError` instead of continuing without microphone audio.
 - `stop()`, auto-stop and ended screen tracks move through `ending` and report one outcome. The first terminal operation that claims finalization wins; concurrent `stop()` or failure calls wait for the same outcome without duplicate notifications.
-- `cancel()` before `stop()` aborts recording; `cancel()` after `stop()` waits for finalization and preserves the result. Auto-stop follows the same first-claim rule.
+- An automatic stop that already claimed finalization preserves its result; concurrent failure or stop requests share that outcome instead of cancelling it.
 - `dispose()` is permanent and never invokes `onStopped` or `onError`. Disposing while stop or a deferred controller completion is pending suppresses that notification. `onStateChange("disposed")` still reports the state.
 - Empty output rejects in both WebCodecs and MediaRecorder. Timeout, finalization and cancel durations are bounded. If MediaRecorder stop times out, partial chunks are discarded.
 - Recordings never stop captured tracks themselves; the session releases capture tracks on stop, failure and dispose. The unload guard stays active until finalization completes.
 
 ### Callbacks and reentrancy
 
-Callbacks and `subscribe` listeners are isolated: synchronous exceptions and rejected async callbacks are logged without interrupting the recording lifecycle, state updates or remaining listeners. `onElapsed` reports repeated failures only once per session. `classifyError` failures and invalid runtime codes fall back safely. A throwing `onWarning` handler falls back to `console.error`, which is the final diagnostic fallback.
+Callbacks and `subscribe` listeners are isolated: synchronous exceptions and rejected async callbacks, including async listeners and `onWarning` handlers, are reported without interrupting the recording lifecycle, state updates or remaining listeners. `onElapsed` reports repeated failures only once per session. `classifyError` failures and invalid runtime codes fall back safely.
+
+Internal diagnostics default to `console.warn`/`console.error`, but can be replaced or silenced with `configureDiagnostics({ warning, error })`; dispatch never throws, even if a diagnostic hook or console method throws. A throwing `onWarning` handler reports through the diagnostic error hook and remains non-fatal.
 
 Session-level `onStopped` and `onError` run while the session is still `ending`; await `stop()` or return from the callback before restarting. Controller completion notifications, including snapshots delivered to subscribers, wait until the session is `idle`, so callbacks and listeners can safely call `start()` again.
 
@@ -102,7 +104,7 @@ Invalid `start()` options throw before changing the snapshot. Other failures upd
 
 ### React example
 
-Use a lazy module singleton so the controller is not recreated on every render:
+Use a lazy module singleton, provide `getServerSnapshot` for SSR and dispose it at application teardown:
 
 ```tsx
 import { useSyncExternalStore } from "react";
@@ -114,16 +116,26 @@ function getRecorder() {
   return recorder;
 }
 
+export function disposeRecorder() {
+  recorder?.dispose();
+  recorder = undefined;
+}
+
 export function RecordButton() {
   const controller = getRecorder();
-  const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const snapshot = useSyncExternalStore(
+    controller.subscribe,
+    controller.getSnapshot,
+    controller.getSnapshot,
+  );
+  const active = snapshot.status === "recording" || snapshot.status === "paused";
 
   return (
     <button
       disabled={snapshot.status === "requesting" || snapshot.status === "stopping"}
-      onClick={() => (snapshot.status === "recording" ? controller.stop() : controller.start())}
+      onClick={() => (active ? controller.stop() : controller.start())}
     >
-      {snapshot.status === "recording" ? "Stop" : "Record"}
+      {active ? "Stop" : "Record"}
     </button>
   );
 }
@@ -160,9 +172,9 @@ Returns whether the current browser is in a secure context, exposes `getDisplayM
 
 ## Warnings and fallbacks
 
-- Missing system audio warns when only microphone audio is available; `systemAudio: false` suppresses that expectation.
+- Missing system audio warns when only microphone audio is available; `systemAudio: false` suppresses that expectation and ignores/stops any screen audio the browser returns anyway.
 - Mixer fallback reports dropped track counts without labels or device ids. Discarded tracks are stopped.
 - A selected microphone that disappeared falls back to the default device with a privacy-safe warning.
 - WebCodecs encoder plans include video plus requested audio or fall back completely; they never silently produce video-only WebCodecs output.
-- `MediaRecorder` fallback warns that resolution scaling, frame-rate encoding and keyframe settings may be ignored. `maxVideoWidth`/`maxVideoHeight` are not post-processed.
-- Tracks that end during audio-context resume are detected and reported.
+- `MediaRecorder` fallback emits one warning that resolution scaling, frame-rate encoding and keyframe settings may be ignored. If only audio died before fallback, recording continues video-only with a warning.
+- Tracks that end during audio-context resume are detected and reported. A required microphone that ends after acquisition or during resume rejects capture; an optional dead microphone becomes `null`.

@@ -8,17 +8,23 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+### Breaking
+
+- `listMicrophones()` no longer prompts implicitly by default, exposes required `groupId`,
+  hides the `communications` alias like `default`, and propagates permission errors.
+
 ### Added
 
 - Playwright browser suite covering WebCodecs and MediaRecorder flows, auto-stop limits,
   microphone validation, browser-initiated screen-share stop and pause/resume, with a
   recorded manual real-browser checklist.
+- `configureDiagnostics()` and a clean-consumer smoke test against the packed tarball.
 - CI browser job and pinned GitHub Actions with explicit permissions and job timeouts.
 
 ### Changed
 
-- `listMicrophones()` no longer prompts implicitly by default, exposes `groupId`, hides the
-  `communications` alias like `default`, and propagates permission errors.
+- Pinned runtime, dev and lockfile dependencies, added Node 22/24 CI coverage and included
+  CHANGELOG and docs in the published tarball.
 - Controller completion notifications, including snapshots delivered to subscribers, wait
   until the session returns to idle so callbacks and listeners can safely restart.
 - Added explicit `systemAudio: false` capture opt-out and documented first-wins finalization,
@@ -45,8 +51,16 @@ with the pre-1.0 caveats described in the README.
 - Validate all capture option types, stop discarded microphone tracks after mix failures,
   recheck audio liveness after context resume, reject empty or dead required microphones and
   keep the unload guard active through finalization.
-- Freeze controller snapshots, document subscriber snapshot semantics, suppress disposed
-  deferred completions and clear stale track-ended handlers.
+- Deep-freeze controller snapshots and nested microphone/result/error objects, contain async
+  listeners and warning handlers, protect console/diagnostic failures and clear pending
+  completion closures after dispose.
+- Reject dead required microphones after acquisition and audio-context resume, enforce
+  `systemAudio: false` even if screen audio is returned, and clear track-ended handlers on
+  normal capture release.
+- Validate direct-session callbacks, nested microphone constraints and microphone listing
+  options; expose `loadMicrophones(options)` for explicit permission prompting.
+- Bound fallback cancellation by the shared startup deadline, allow video-only fallback when
+  only audio dies, avoid duplicate system-audio/fallback warnings and test WebCodecs rollback.
 - Defer recorder size-limit and error callbacks before they act on the session, and guard
   pause/resume and shared finalization against callback reentrancy.
 - Isolate controller subscribers so one listener failure does not block the others.
@@ -70,9 +84,6 @@ with the pre-1.0 caveats described in the README.
 
 ### Changed
 
-- Microphone listing drops the synthetic `default` alias when physical devices are present,
-  requests permission when the initial list is empty, and rejects unsupported environments
-  with an `unsupported` error.
 - Screen capture requests cap frame rate and video dimensions with `max` constraints.
 - Contradictory `microphone: false` and `requireMicrophone: true` options are rejected before
   prompting for capture.

@@ -94,7 +94,7 @@ recorder.dispose();
 unsubscribe();
 ```
 
-See the [API reference](docs/api.md#controller) for controller options, snapshot fields and the React example.
+See the [API reference](docs/api.md#createrecordercontrolleroptions) for controller options, snapshot fields and the React example.
 
 ## Documentation
 
