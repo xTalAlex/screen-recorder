@@ -1,0 +1,88 @@
+import type { Page } from "@playwright/test";
+
+export interface FakeCaptureOptions {
+  width?: number;
+  height?: number;
+  fps?: number;
+  audio?: boolean;
+  microphone?: boolean;
+}
+
+type CleanupHolder = { __fakeCaptureCleanup?: () => void };
+
+/** Serves the library page and installs a canvas-backed fake screen capture. */
+export async function installFakeCapture(page: Page, options: FakeCaptureOptions = {}) {
+  await page.goto("/test/browser/harness.html");
+  await page.click("#activate");
+  await page.evaluate(async (config) => {
+    const width = config.width ?? 640;
+    const height = config.height ?? 360;
+    const fps = config.fps ?? 15;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    document.body.append(canvas);
+    const context = canvas.getContext("2d")!;
+    let tick = 0;
+    const draw = () => {
+      tick += 1;
+      context.fillStyle = `hsl(${tick % 360} 80% 45%)`;
+      context.fillRect(0, 0, width, height);
+      context.fillStyle = "#fff";
+      context.fillRect((tick * 7) % width, 20, 80, 80);
+    };
+    draw();
+    const timer = window.setInterval(draw, 1000 / fps);
+    const videoTrack = canvas.captureStream(fps).getVideoTracks()[0]!;
+    const audioTracks: MediaStreamTrack[] = [];
+    let audioContext: AudioContext | null = null;
+    const addTone = (frequency: number) => {
+      const oscillator = audioContext!.createOscillator();
+      oscillator.frequency.value = frequency;
+      const gain = audioContext!.createGain();
+      gain.gain.value = 0.1;
+      const destination = audioContext!.createMediaStreamDestination();
+      oscillator.connect(gain).connect(destination);
+      oscillator.start();
+      return destination.stream.getAudioTracks()[0]!;
+    };
+    if (config.audio || config.microphone) {
+      audioContext = new AudioContext();
+      await audioContext.resume();
+    }
+    const micTrack = config.microphone ? addTone(660) : null;
+    const screenAudio = config.audio ? addTone(440) : null;
+    if (screenAudio !== null) audioTracks.push(screenAudio);
+    const devices = Object.getPrototypeOf(navigator.mediaDevices) as MediaDevices;
+    Object.defineProperty(devices, "getDisplayMedia", {
+      configurable: true,
+      value: async () =>
+        new MediaStream(screenAudio === null ? [videoTrack] : [videoTrack, screenAudio]),
+    });
+    Object.defineProperty(devices, "getUserMedia", {
+      configurable: true,
+      value: async () => {
+        if (micTrack === null) {
+          throw Object.assign(new Error("Microphone permission denied"), {
+            name: "NotAllowedError",
+          });
+        }
+        return new MediaStream([micTrack]);
+      },
+    });
+    (globalThis as unknown as CleanupHolder).__fakeCaptureCleanup = () => {
+      window.clearInterval(timer);
+      videoTrack.stop();
+      micTrack?.stop();
+      audioTracks.forEach((track) => track.stop());
+      void audioContext?.close();
+    };
+  }, options);
+}
+
+/** Stops the fake capture tracks and timers created for the test. */
+export async function cleanupFakeCapture(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (globalThis as unknown as CleanupHolder).__fakeCaptureCleanup?.();
+  });
+}
