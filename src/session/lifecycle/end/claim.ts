@@ -17,8 +17,23 @@ export function claimRecording(state: SessionState): ActiveRecording | null {
 
 /** Releases the ending claim, returning the session to the idle state. */
 export function releaseClaim(state: SessionState): void {
-  if (getSessionStatus(state) === "ending") transitionSessionStatus(state, "idle");
   state.endingPromise = null;
+  if (getSessionStatus(state) === "ending") transitionSessionStatus(state, "idle");
+}
+
+/** Creates a settled-once promise gate used to publish a finalization early. */
+function createGate(): {
+  promise: Promise<void>;
+  resolve(): void;
+  reject(error: unknown): void;
+} {
+  let resolveGate: () => void = () => {};
+  let rejectGate: (error: unknown) => void = () => {};
+  const promise = new Promise<void>((resolve, reject) => {
+    resolveGate = resolve;
+    rejectGate = reject;
+  });
+  return { promise, resolve: () => resolveGate(), reject: (error) => rejectGate(error) };
 }
 
 /** Runs one ending finalization, sharing it with concurrent stop or failure calls. */
@@ -29,11 +44,15 @@ export async function runEndingClaim(
   if (state.endingPromise !== null) {
     await state.endingPromise;
   } else {
+    const gate = createGate();
+    state.endingPromise = gate.promise;
     const recording = claimRecording(state);
     if (recording !== null) {
       const ending = finalize(recording).finally(() => releaseClaim(state));
-      state.endingPromise = ending;
-      await ending;
+      ending.then(gate.resolve, gate.reject);
+      await gate.promise;
+    } else {
+      state.endingPromise = null;
     }
   }
 }

@@ -5,8 +5,10 @@ import type { SessionState } from "@src/session/lifecycle/state";
 export function pauseSession(state: SessionState): void {
   if (state.status === "recording" && state.recording !== null) {
     state.recording.pause();
-    state.clock.pause();
-    transitionSessionStatus(state, "paused");
+    if (state.status === "recording") {
+      state.clock.pause();
+      transitionSessionStatus(state, "paused");
+    }
   }
 }
 
@@ -14,7 +16,9 @@ export function pauseSession(state: SessionState): void {
 export function resumeSession(state: SessionState): void {
   if (state.status === "paused" && state.recording !== null) {
     state.recording.resume();
-    state.clock.resume();
-    transitionSessionStatus(state, "recording");
+    if (state.status === "paused") {
+      state.clock.resume();
+      transitionSessionStatus(state, "recording");
+    }
   }
 }

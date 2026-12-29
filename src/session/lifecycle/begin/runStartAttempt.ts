@@ -6,6 +6,7 @@ import { endSession } from "@src/session/lifecycle/end/endSession";
 import { failSession } from "@src/session/lifecycle/end/failSession";
 import { transitionSessionStatus } from "@src/session/status";
 import { applyMicrophoneMute, type SessionState } from "@src/session/lifecycle/state";
+import { deferAction } from "@src/support/defer";
 import {
   isCurrentStartAttempt,
   releaseAttemptCapture,
@@ -33,14 +34,21 @@ export async function runStartAttempt(
     const recording = await startRecorder(capture, {
       settings,
       onError: (error) => {
-        if (isCurrentStartAttempt(state, controller)) void failSession(state, error);
+        if (isCurrentStartAttempt(state, controller)) {
+          deferAction(() => {
+            if (isCurrentStartAttempt(state, controller)) void failSession(state, error);
+          });
+        }
       },
       onSizeLimit: () => {
         if (isCurrentStartAttempt(state, controller)) {
-          if (state.status === "recording" || state.status === "paused") {
-            void endSession(state);
-          } else {
+          if (state.status === "beginning") {
             pendingSizeLimit = true;
+          } else if (state.status === "recording" || state.status === "paused") {
+            deferAction(() => {
+              const active = state.status === "recording" || state.status === "paused";
+              if (isCurrentStartAttempt(state, controller) && active) void endSession(state);
+            });
           }
         }
       },

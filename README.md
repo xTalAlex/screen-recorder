@@ -93,6 +93,8 @@ Recordings are accumulated in memory as a `Blob` before `onStopped`, so keep `si
 
 User callbacks (`onElapsed`, `onStopped`, `onError`, `onStateChange`, `onMicrophoneError`, `onWarning`) are isolated: if one throws, the error is logged and the recording lifecycle continues. Recoverable warnings use `console.warn` unless you provide `onWarning(message, error)`.
 
+Internal recorder error and size-limit notifications are deferred to a microtask before they call back into the session, so callbacks can call public methods without breaking a status transition; a reentrant `stop()` or failure waits for the same finalization. Actions started from callbacks remain asynchronous, so use the returned promise or `getStatus()` instead of expecting completion before the callback returns.
+
 ### Session lifecycle
 
 - `start()` moves the session through `beginning` to `recording`.
