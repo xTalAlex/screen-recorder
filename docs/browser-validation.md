@@ -21,7 +21,9 @@ contradictory start options), so no project is skipped entirely.
 ## Manual checklist before 1.0
 
 Run with real hardware and record date, browser version, OS, and outcome for each column.
-Safari is mandatory because headless WebKit cannot validate the encoding paths.
+Safari is mandatory because headless WebKit cannot validate the encoding paths. Include a
+run with a small `sizeBudgetBytes` where the budget is reached while paused, without
+resuming, to verify the paused auto-stop path.
 
 | Check                                                               | Chrome | Firefox | Safari |
 | ------------------------------------------------------------------- | ------ | ------- | ------ |
@@ -33,4 +35,5 @@ Safari is mandatory because headless WebKit cannot validate the encoding paths.
 | Optional microphone denial keeps recording; required denial rejects | ☐      | ☐       | ☐      |
 | Pause/resume excludes paused time and produces a playable file      | ☐      | ☐       | ☐      |
 | `maxDurationMs` and `sizeBudgetBytes` auto-stop as configured       | ☐      | ☐       | ☐      |
+| Size-limit auto-stop also fires while paused                        | ☐      | ☐       | ☐      |
 | `dispose()` releases tracks, timers and object URLs                 | ☐      | ☐       | ☐      |

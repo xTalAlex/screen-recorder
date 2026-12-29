@@ -301,7 +301,7 @@ The package ships ES2020 syntax without runtime polyfills and targets the deskto
 ### Compatibility requirements
 
 - A secure context (HTTPS or localhost) and a user gesture to open the screen-share picker.
-- `navigator.mediaDevices.getDisplayMedia` with screen video capture support.
+- `navigator.mediaDevices.getDisplayMedia` with screen video capture support. System audio is requested together with screen capture and has no separate opt-out option in this package; the browser or OS may still omit it depending on user choice and platform.
 - `navigator.mediaDevices.getUserMedia` only when microphone capture is enabled (it is enabled by default; pass `microphone: false` to skip it).
 - Encoding via WebCodecs (`VideoEncoder`, plus `AudioEncoder` when audio is captured) or a `MediaRecorder` fallback.
 - `AudioContext` when system audio and microphone audio are both captured and need mixing.
