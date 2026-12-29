@@ -48,4 +48,35 @@ describe("MediaRecorder stop and cancel semantics", () => {
       message: "Screen recording was cancelled",
     });
   });
+
+  it("rejects stop when recorder.stop throws", async () => {
+    const { capture } = createFakeCapture();
+    const recording = createMediaRecorderRecording(capture);
+    const recorder = FakeMediaRecorder.instances[0]!;
+    const cause = new Error("stop failed");
+    recorder.stop = () => {
+      throw cause;
+    };
+
+    await expect(recording.stop()).rejects.toMatchObject({
+      message: "Screen recording failed",
+      cause,
+    });
+  });
+
+  it("detaches handlers after a successful stop and ignores late events", async () => {
+    const { capture } = createFakeCapture();
+    const onError = vi.fn();
+    const recording = createMediaRecorderRecording(capture, { onError });
+    const recorder = FakeMediaRecorder.instances[0]!;
+    const lateError = recorder.onerror;
+
+    await recording.stop();
+
+    expect(recorder.ondataavailable).toBeNull();
+    expect(recorder.onstop).toBeNull();
+    expect(recorder.onerror).toBeNull();
+    lateError?.({ error: new Error("late failure") });
+    expect(onError).not.toHaveBeenCalled();
+  });
 });

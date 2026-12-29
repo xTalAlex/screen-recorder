@@ -4,9 +4,9 @@ import { createElapsedStopwatch } from "@src/clock";
 import { createSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/sizeLimit";
 import type { ActiveRecording, RecorderOptions } from "@src/recording/types";
 import { createMediaRecorderControls } from "@src/recording/media-recorder/createMediaRecorderControls";
+import { detachRecorderHandlers } from "@src/recording/media-recorder/mediaRecorderState";
 import { pickMediaRecorderMimeType } from "@src/recording/pickMediaRecorderMimeType";
 import { createRecordingFailedError } from "@src/errors";
-import { cleanupSafely } from "@src/support/safeRun";
 
 /** Builds MediaRecorder options with an optional preferred MIME type. */
 function buildOptions(mimeType: string | null, settings: RecorderSettings): MediaRecorderOptions {
@@ -77,10 +77,7 @@ export function createMediaRecorderRecording(
   try {
     recorder.start(1000);
   } catch (error) {
-    cleanupSafely(() => {
-      recorder.ondataavailable = null;
-      recorder.onerror = null;
-    });
+    detachRecorderHandlers(recorder);
     throw createRecordingFailedError(error);
   }
   return { mode: "mediarecorder", ...controls };

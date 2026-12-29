@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createMediaRecorderRecording } from "@src/recording/media-recorder/createMediaRecorderRecording";
+import { STOP_TIMEOUT_MS } from "@src/recording/timeouts";
 import { createFakeCapture } from "./helpers/fakeCapture";
 import { FakeMediaRecorder } from "./helpers/fakeMediaRecorder";
 import { installMediaRecorderStubs } from "./helpers/mediaRecorderStubs";
@@ -49,5 +50,28 @@ describe("createMediaRecorderRecording cancellation and support", () => {
     const { capture } = createFakeCapture();
 
     expect(() => createMediaRecorderRecording(capture)).toThrow("Screen recording failed");
+  });
+
+  it("rejects stop and bounds cancel when onstop never fires", async () => {
+    const { capture } = createFakeCapture();
+    const recording = createMediaRecorderRecording(capture);
+    const recorder = FakeMediaRecorder.instances[0]!;
+    recorder.stop = vi.fn();
+
+    const stopping = recording.stop();
+    let cancelled = false;
+    const cancelling = recording.cancel().then(() => {
+      cancelled = true;
+    });
+    const rejection = expect(stopping).rejects.toThrow("Timed out stopping screen recording");
+
+    await vi.advanceTimersByTimeAsync(STOP_TIMEOUT_MS);
+    await rejection;
+    await cancelling;
+
+    expect(cancelled).toBe(true);
+    expect(recorder.ondataavailable).toBeNull();
+    expect(recorder.onstop).toBeNull();
+    expect(recorder.onerror).toBeNull();
   });
 });
