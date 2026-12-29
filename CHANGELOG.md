@@ -8,6 +8,8 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Changed
 
 - Microphone listing drops the synthetic `default` alias when physical devices are present,
