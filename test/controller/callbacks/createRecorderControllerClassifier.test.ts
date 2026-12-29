@@ -42,7 +42,7 @@ describe("createRecorderController custom error classification", () => {
       cause: error,
     });
     expect(classifyError).toHaveBeenCalledWith(error);
-    expect(controller.getSnapshot().error).toBe(rejection);
+    expect(controller.getSnapshot().error).toEqual(rejection);
     expect(onError).toHaveBeenCalledWith(rejection);
   });
 

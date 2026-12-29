@@ -69,7 +69,7 @@ describe("createRecorderController callbacks", () => {
     const rejection = await controller.loadMicrophones().catch((caught) => caught);
 
     expect(rejection).toMatchObject({ message: "Microphone failure", cause: failure });
-    expect(controller.getSnapshot().microphonesError).toBe(rejection);
+    expect(controller.getSnapshot().microphonesError).toEqual(rejection);
     expect(onError).toHaveBeenCalledWith(rejection);
   });
 });

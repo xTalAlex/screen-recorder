@@ -48,7 +48,7 @@ describe("createRecorderController errors", () => {
       cause: error,
     });
     expect(controller.getSnapshot().status).toBe("error");
-    expect(controller.getSnapshot().error).toBe(rejection);
+    expect(controller.getSnapshot().error).toEqual(rejection);
   });
 
   it("preserves a structured error rejected by the session", async () => {
@@ -58,7 +58,7 @@ describe("createRecorderController errors", () => {
     const rejection = await controller.start().catch((caught) => caught);
 
     expect(rejection).toBe(error);
-    expect(controller.getSnapshot().error).toBe(error);
+    expect(controller.getSnapshot().error).toEqual(error);
   });
 
   it("maps recording errors and keeps the result empty", async () => {
@@ -73,6 +73,6 @@ describe("createRecorderController errors", () => {
       previewUrl: null,
       error: { code: "recording-failed", message: "Encoder failed" },
     });
-    expect(controller.getSnapshot().error).toBe(error);
+    expect(controller.getSnapshot().error).toEqual(error);
   });
 });

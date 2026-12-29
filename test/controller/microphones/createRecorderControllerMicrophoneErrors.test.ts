@@ -58,7 +58,7 @@ describe("createRecorderController microphone errors", () => {
       microphonesLoading: false,
       microphones: [{ deviceId: "mic-1", label: "USB Mic" }],
     });
-    expect(controller.getSnapshot().microphonesError).toBe(rejection);
+    expect(controller.getSnapshot().microphonesError).toEqual(rejection);
   });
 
   it("ignores stale microphone responses from earlier requests", async () => {

@@ -1,4 +1,5 @@
 import type { MicrophoneDevice } from "@src/capture/microphones/types";
+import { cloneSnapshotValue } from "@src/controller/state/snapshotClone";
 import type { RecorderControllerStatus } from "@src/controller/status";
 import type { RecorderSnapshot } from "@src/controller/types";
 import type { RecorderError } from "@src/errors";
@@ -42,25 +43,9 @@ export function createControllerState(initial: ControllerInitialState = {}): Con
   };
 }
 
-/** Freezes a nested object when possible without breaking exotic values. */
-function freezeValue<T>(value: T): T {
-  if (typeof value === "object" && value !== null) {
-    try {
-      Object.freeze(value);
-    } catch {
-      // Exotic objects can reject freezing; leave them usable.
-    }
-  }
-  return value;
-}
-
 /** Builds a deeply frozen snapshot from mutable controller state. */
 export function createControllerSnapshot(state: ControllerState): RecorderSnapshot {
-  const microphones = state.microphones.map((device) => {
-    const copy = { ...device };
-    freezeValue(copy);
-    return copy;
-  });
+  const microphones = state.microphones.map((device) => cloneSnapshotValue({ ...device }));
   return Object.freeze({
     status: state.status,
     recordingSupported: state.recordingSupported,
@@ -69,9 +54,9 @@ export function createControllerSnapshot(state: ControllerState): RecorderSnapsh
     selectedMicrophoneId: state.selectedMicrophoneId,
     microphones: Object.freeze(microphones) as MicrophoneDevice[],
     microphonesLoading: state.microphonesLoading,
-    microphonesError: freezeValue(state.microphonesError),
-    result: freezeValue(state.result),
+    microphonesError: cloneSnapshotValue(state.microphonesError),
+    result: cloneSnapshotValue(state.result),
     previewUrl: state.previewUrl,
-    error: freezeValue(state.error),
+    error: cloneSnapshotValue(state.error),
   });
 }
