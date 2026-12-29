@@ -11,6 +11,7 @@ export interface SessionState {
   capture: ScreenCapture | null;
   recording: ActiveRecording | null;
   endingPromise: Promise<void> | null;
+  startController: AbortController | null;
   status: SessionStatus;
   microphoneMuted: boolean;
   clock: RecordingClock;

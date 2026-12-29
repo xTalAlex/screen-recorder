@@ -17,6 +17,7 @@ export function createRecorderSession(options: RecorderSessionOptions): Recorder
     capture: null,
     recording: null,
     endingPromise: null,
+    startController: null,
     status: "idle",
     microphoneMuted: false,
     clock: createRecordingClock({
