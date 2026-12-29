@@ -45,6 +45,7 @@ describe("createRecorderController preview", () => {
     const result = createRecordingResult();
     harness.getCallbacks().onStateChange?.("ending");
     harness.getCallbacks().onStopped(result);
+    harness.getCallbacks().onStateChange?.("idle");
 
     expect(urls.create).toHaveBeenCalledWith(result.blob);
     expect(controller.getSnapshot().previewUrl).toBe("blob:preview");

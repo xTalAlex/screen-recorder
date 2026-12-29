@@ -45,7 +45,7 @@ describe("createRecorderController reentrant completion callbacks", () => {
     callbacks.onStopped(createRecordingResult());
 
     expect(restart).toBeNull();
-    expect(controller.getSnapshot().previewUrl).toBe("blob:preview");
+    expect(controller.getSnapshot().previewUrl).toBeNull();
     callbacks.onStateChange?.("idle");
 
     expect(restart).not.toBeNull();

@@ -59,8 +59,10 @@ export function createSessionCallbacks(
       setResult(state, result, options.preview);
       state.elapsedMs = result.durationMs;
       transitionControllerStatus(state, "stopped");
-      store.emit();
-      pendingCompletion = () => invokeCallback(() => options.onStopped?.(result));
+      pendingCompletion = () => {
+        store.emit();
+        invokeCallback(() => options.onStopped?.(result));
+      };
       flushCompletion();
     },
     onError(error) {
@@ -68,8 +70,10 @@ export function createSessionCallbacks(
       clearResult(state);
       state.error = recorderError;
       transitionControllerStatus(state, "error");
-      store.emit();
-      pendingCompletion = () => invokeCallback(() => options.onError?.(recorderError));
+      pendingCompletion = () => {
+        store.emit();
+        invokeCallback(() => options.onError?.(recorderError));
+      };
       flushCompletion();
     },
   };

@@ -66,6 +66,7 @@ describe("createRecorderController errors", () => {
     harness.getCallbacks().onStateChange?.("ending");
     const error = toRecorderError(new Error("Encoder failed"));
     harness.getCallbacks().onError(error);
+    harness.getCallbacks().onStateChange?.("idle");
     expect(controller.getSnapshot()).toMatchObject({
       status: "error",
       result: null,
