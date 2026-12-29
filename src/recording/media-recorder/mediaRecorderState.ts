@@ -14,24 +14,23 @@ export function stopRecorderSafely(recorder: MediaRecorder): void {
   if (recorder.state !== "inactive") cleanupSafely(() => recorder.stop());
 }
 
-/** Tracks the first recorder error and rejects any pending stop operation. */
+/** Tracks the first recorder error and rejects the shared stop result. */
 export interface RecorderErrorState {
   getError(): Error | null;
-  setPendingReject(reject: ((error: Error) => void) | null): void;
   fail(error: Error): void;
   markSettled(): void;
   handleError(event: Event): void;
 }
 
-/** Creates error state that detaches handlers and settles a pending stop. */
+/** Creates error state that detaches handlers and rejects the stop result. */
 export function createRecorderErrorState(
   recorder: MediaRecorder,
   onError: ((error: Error) => void) | undefined,
+  onReject: (error: Error) => void,
   clearTimer: () => void,
 ): RecorderErrorState {
   let recorderError: Error | null = null;
   let settled = false;
-  let pendingReject: ((error: Error) => void) | null = null;
 
   const markSettled = (): void => {
     settled = true;
@@ -41,9 +40,7 @@ export function createRecorderErrorState(
     settled = true;
     clearTimer();
     detachRecorderHandlers(recorder);
-    const reject = pendingReject;
-    pendingReject = null;
-    if (reject !== null) reject(error);
+    onReject(error);
   };
 
   const handleError = (event: Event): void => {
@@ -57,9 +54,6 @@ export function createRecorderErrorState(
 
   return {
     getError: () => recorderError,
-    setPendingReject: (reject) => {
-      pendingReject = reject;
-    },
     fail,
     markSettled,
     handleError,

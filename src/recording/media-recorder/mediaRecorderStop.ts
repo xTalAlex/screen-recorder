@@ -8,6 +8,7 @@ import {
   detachRecorderHandlers,
   stopRecorderSafely,
 } from "@src/recording/media-recorder/mediaRecorderState";
+import { createRecorderResultState } from "@src/recording/media-recorder/mediaRecorderResult";
 import type { MediaRecorderControlsDeps } from "@src/recording/media-recorder/types";
 import { STOP_TIMEOUT_MS } from "@src/recording/timeouts";
 import type { RecordingResult } from "@src/recording/types";
@@ -24,52 +25,48 @@ export function createMediaRecorderStop(
   deps: MediaRecorderControlsDeps,
 ): MediaRecorderStopControls {
   const { recorder, chunks, mimeType, elapsed, onError } = deps;
+  const result = createRecorderResultState();
   let stopPromise: Promise<RecordingResult> | null = null;
   let cancelPromise: Promise<void> | null = null;
-  let timeout: ReturnType<typeof setTimeout> | null = null;
+  const errors = createRecorderErrorState(recorder, onError, result.fail, result.clearTimer);
 
-  const clearTimer = (): void => {
-    if (timeout !== null) {
-      clearTimeout(timeout);
-      timeout = null;
+  recorder.onstop = () => {
+    if (!result.isFinished()) {
+      result.clearTimer();
+      detachRecorderHandlers(recorder);
+      errors.markSettled();
+      result.finish({
+        blob: new Blob(chunks, { type: mimeType }),
+        mimeType,
+        durationMs: Math.max(1, Math.round(elapsed.getElapsedMs())),
+      });
     }
   };
-  const errors = createRecorderErrorState(recorder, onError, clearTimer);
 
-  const createStopPromise = (): Promise<RecordingResult> =>
-    new Promise<RecordingResult>((resolve, reject) => {
-      const durationMs = Math.max(1, Math.round(elapsed.getElapsedMs()));
-      const recorderError = errors.getError();
-      if (recorderError !== null) {
+  const resolveStop = (): Promise<RecordingResult> => {
+    if (!result.isFinished()) {
+      const timer = setTimeout(() => {
+        errors.fail(createRecordingError("Timed out stopping screen recording"));
         stopRecorderSafely(recorder);
-        reject(recorderError);
-      } else {
-        errors.setPendingReject(reject);
-        recorder.onstop = () => {
-          clearTimer();
-          detachRecorderHandlers(recorder);
-          errors.markSettled();
-          errors.setPendingReject(null);
-          resolve({ blob: new Blob(chunks, { type: mimeType }), mimeType, durationMs });
-        };
-        timeout = setTimeout(() => {
-          errors.fail(createRecordingError("Timed out stopping screen recording"));
-          stopRecorderSafely(recorder);
-        }, STOP_TIMEOUT_MS);
-        try {
-          recorder.stop();
-        } catch (error) {
-          errors.fail(createRecordingFailedError(error));
-        }
+      }, STOP_TIMEOUT_MS);
+      result.setTimer(timer);
+      try {
+        if (recorder.state !== "inactive") recorder.stop();
+      } catch (error) {
+        errors.fail(createRecordingFailedError(error));
       }
-    });
+    }
+    return result.promise;
+  };
 
   const stop = (): Promise<RecordingResult> => {
     if (stopPromise === null) {
-      stopPromise =
-        cancelPromise !== null
-          ? Promise.reject(createRecordingCancelledError())
-          : createStopPromise();
+      if (cancelPromise !== null) {
+        stopPromise = Promise.reject(createRecordingCancelledError());
+      } else {
+        const recorderError = errors.getError();
+        stopPromise = recorderError === null ? resolveStop() : Promise.reject(recorderError);
+      }
     }
     return stopPromise;
   };
@@ -80,6 +77,7 @@ export function createMediaRecorderStop(
         if (stopPromise !== null) {
           await stopPromise.catch(() => {});
         } else {
+          result.fail(createRecordingCancelledError());
           detachRecorderHandlers(recorder);
           errors.markSettled();
           stopRecorderSafely(recorder);
