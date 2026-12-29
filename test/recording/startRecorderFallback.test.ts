@@ -42,16 +42,20 @@ describe("startRecorder fallback warnings", () => {
     );
   });
 
-  it("does not fall back to MediaRecorder when capture video ended", async () => {
+  it("does not fall back when video ended and preserves the WebCodecs cause", async () => {
     vi.stubGlobal("VideoEncoder", function VideoEncoder() {});
     vi.stubGlobal("AudioEncoder", function AudioEncoder() {});
     const capture = createCapture();
+    const cause = new Error("webcodecs failed");
     mocks.createWebCodecsRecording.mockImplementationOnce(async () => {
       (capture.videoTrack as { readyState: string }).readyState = "ended";
-      return null;
+      throw cause;
     });
 
-    await expect(startRecorder(capture)).rejects.toThrow("Screen capture video track ended");
+    await expect(startRecorder(capture)).rejects.toMatchObject({
+      message: "Screen capture video track ended",
+      cause,
+    });
     expect(mocks.createMediaRecorderRecording).not.toHaveBeenCalled();
   });
 

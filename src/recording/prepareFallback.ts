@@ -6,10 +6,11 @@ import { reportWarning, type WarningHandler } from "@src/support/report";
 export function prepareFallbackCapture(
   capture: ScreenCapture,
   onWarning?: WarningHandler,
+  cause?: unknown,
 ): ScreenCapture {
   const videoLive =
     capture.videoTrack.kind === "video" && capture.videoTrack.readyState !== "ended";
-  if (!videoLive) throw createRecordingError("Screen capture video track ended");
+  if (!videoLive) throw createRecordingError("Screen capture video track ended", cause);
   const audioLive =
     capture.audioTrack === null ||
     (capture.audioTrack.kind === "audio" && capture.audioTrack.readyState !== "ended");

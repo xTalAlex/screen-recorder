@@ -32,7 +32,7 @@ export async function startRecorder(
   }
 
   if (recording === null) {
-    const fallbackCapture = prepareFallbackCapture(capture, options.onWarning);
+    const fallbackCapture = prepareFallbackCapture(capture, options.onWarning, cause);
     reportWarning(
       `${reason}; using MediaRecorder fallback without resolution scaling, frame-rate encoding or keyframe settings`,
       cause,

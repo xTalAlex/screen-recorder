@@ -42,4 +42,16 @@ describe("WebCodecs shared startup deadline", () => {
     await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS - 6_000 + 1);
     await rejection;
   });
+
+  it("subtracts synchronous output setup from the startup budget", async () => {
+    vi.setSystemTime(0);
+    mediabunnyState.onVideoSourceCreated = () => vi.setSystemTime(6_000);
+    mediabunnyState.output.start.mockReturnValue(new Promise<void>(() => {}));
+    mediabunnyState.output.cancel.mockReturnValue(new Promise<void>(() => {}));
+
+    const attempt = createWebCodecsRecording(createFakeCapture(), {});
+    const rejection = expect(attempt).rejects.toThrow("Timed out starting WebCodecs output");
+    await vi.advanceTimersByTimeAsync(4_001);
+    await rejection;
+  });
 });

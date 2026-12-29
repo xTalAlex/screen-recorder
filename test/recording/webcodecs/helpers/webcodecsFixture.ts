@@ -20,6 +20,7 @@ export const mediabunnyState = {
     resume: vi.fn(),
     errorPromise: Promise.resolve(),
   },
+  onVideoSourceCreated: undefined as (() => void) | undefined,
   audioSource: {
     close: vi.fn(),
     pause: vi.fn(),
@@ -50,6 +51,7 @@ export function createFakeCapture(): ScreenCapture {
 /** Resets fake mediabunny state and encoder plan responses between tests. */
 export function resetWebCodecsFixture(): void {
   mediabunnyState.buffer = new ArrayBuffer(8);
+  mediabunnyState.onVideoSourceCreated = undefined;
   mediabunnyState.videoConfig = null;
   mediabunnyState.videoSource.errorPromise = Promise.resolve();
   mediabunnyState.audioSource.errorPromise = Promise.resolve();

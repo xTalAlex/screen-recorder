@@ -65,7 +65,11 @@ export async function createRecordingOutput(
     if (audioSource !== null) audioSource.errorPromise.catch(encoderError.report);
     output.addVideoTrack(videoSource);
     if (audioSource !== null) output.addAudioTrack(audioSource);
-    await withTimeout(output.start(), startTimeoutMs, "Timed out starting WebCodecs output");
+    await withTimeout(
+      output.start(),
+      Math.max(0, deadline - Date.now()),
+      "Timed out starting WebCodecs output",
+    );
     const startError = encoderError.getError();
     if (startError !== null) throw startError;
     sizeLimit.commit();
