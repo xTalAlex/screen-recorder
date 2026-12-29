@@ -1,31 +1,46 @@
 import type { ListMicrophonesOptions, MicrophoneDevice } from "@src/capture/microphones/types";
-import { toRecorderError } from "@src/errors";
+import { createUnsupportedBrowserError, isPermissionDenied, toRecorderError } from "@src/errors";
 import { cleanupSafely } from "@src/support/safeRun";
 
-/** Reads audio input devices from the browser, if enumeration is available. */
-async function enumerateAudioInputs(): Promise<MediaDeviceInfo[]> {
-  let devices: MediaDeviceInfo[] = [];
-  if (
+/** Checks whether the environment exposes audio input enumeration. */
+function hasDeviceEnumeration(): boolean {
+  return (
     typeof navigator !== "undefined" &&
     typeof navigator.mediaDevices?.enumerateDevices === "function"
-  ) {
-    devices = await navigator.mediaDevices.enumerateDevices();
+  );
+}
+
+/** Reads label-capable audio input devices from the browser. */
+async function enumerateAudioInputs(): Promise<MediaDeviceInfo[]> {
+  if (!hasDeviceEnumeration()) {
+    throw createUnsupportedBrowserError("Microphone listing is not supported by this browser");
   }
+  const devices = await navigator.mediaDevices.enumerateDevices();
   return devices.filter((device) => device.kind === "audioinput" && device.deviceId !== "");
 }
 
-/** Requests permission briefly so browsers reveal device labels. */
+/** Checks whether permission should be requested to reveal labels or devices. */
+function needsPermission(inputs: MediaDeviceInfo[], requestPermission: boolean): boolean {
+  return requestPermission && (inputs.length === 0 || inputs.some((device) => !device.label));
+}
+
+/** Checks whether a permission failure should degrade to the current device list. */
+function canContinueWithoutPermission(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null)?.name;
+  return isPermissionDenied(error) || name === "NotFoundError";
+}
+
+/** Requests permission briefly so browsers reveal device labels and ids. */
 async function requestLabels(options: ListMicrophonesOptions): Promise<MediaDeviceInfo[]> {
   let inputs = await enumerateAudioInputs();
-  const labelsHidden = inputs.some((device) => !device.label);
   const requestPermission = options.requestPermission ?? true;
-  if (labelsHidden && requestPermission) {
+  if (needsPermission(inputs, requestPermission)) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => cleanupSafely(() => track.stop()));
       inputs = await enumerateAudioInputs();
-    } catch {
-      inputs = inputs.filter((device) => device.deviceId !== "default");
+    } catch (error) {
+      if (!canContinueWithoutPermission(error)) throw error;
     }
   }
   return inputs;

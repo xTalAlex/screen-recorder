@@ -2,6 +2,7 @@ export {
   createMissingVideoTrackError,
   isCaptureCancelled,
   isDeviceSelectionError,
+  isPermissionDenied,
 } from "@src/errors/capture";
 export { getRecorderErrorCode, isRecorderError, toRecorderError } from "@src/errors/classify";
 export type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors/types";

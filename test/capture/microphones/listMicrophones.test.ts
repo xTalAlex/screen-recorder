@@ -48,6 +48,24 @@ describe("listMicrophones", () => {
     expect(stop).toHaveBeenCalled();
   });
 
+  it("rethrows unexpected permission request failures", async () => {
+    enumerateDevicesMock.mockResolvedValue([]);
+    const failure = Object.assign(new Error("boom"), { name: "UnknownError" });
+    getUserMediaMock.mockRejectedValue(failure);
+
+    await expect(listMicrophones()).rejects.toMatchObject({
+      code: "recording-failed",
+      message: "boom",
+      cause: failure,
+    });
+  });
+
+  it("rejects environments without device enumeration as unsupported", async () => {
+    vi.stubGlobal("navigator", { mediaDevices: {} });
+
+    await expect(listMicrophones()).rejects.toMatchObject({ code: "unsupported" });
+  });
+
   it("rejects enumeration failures with a structured error", async () => {
     const error = new Error("Permission denied");
     error.name = "NotAllowedError";

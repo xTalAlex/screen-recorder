@@ -32,6 +32,26 @@ describe("listMicrophones options", () => {
     expect(microphones).toEqual([{ deviceId: "mic-1", label: "Microphone 1" }]);
   });
 
+  it("keeps the device list when the permission request is denied", async () => {
+    enumerateDevicesMock.mockResolvedValue([]);
+    getUserMediaMock.mockRejectedValue(
+      Object.assign(new Error("denied"), { name: "NotAllowedError" }),
+    );
+
+    await expect(listMicrophones()).resolves.toEqual([]);
+  });
+
+  it("requests permission when the initial device list is empty", async () => {
+    const stop = vi.fn();
+    enumerateDevicesMock
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ kind: "audioinput", deviceId: "mic-1", label: "USB Mic" }]);
+    getUserMediaMock.mockResolvedValue({ getTracks: () => [{ stop }] });
+
+    await expect(listMicrophones()).resolves.toEqual([{ deviceId: "mic-1", label: "USB Mic" }]);
+    expect(getUserMediaMock).toHaveBeenCalledWith({ audio: true });
+  });
+
   it("drops empty and duplicate device ids", async () => {
     enumerateDevicesMock.mockResolvedValue([
       { kind: "audioinput", deviceId: "", label: "Hidden" },

@@ -14,3 +14,9 @@ export function isDeviceSelectionError(error: unknown): boolean {
   const name = (error as { name?: unknown } | null)?.name;
   return name === "OverconstrainedError" || name === "NotFoundError";
 }
+
+/** Checks whether an error means the user denied a media permission. */
+export function isPermissionDenied(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null)?.name;
+  return name === "NotAllowedError" || name === "SecurityError";
+}

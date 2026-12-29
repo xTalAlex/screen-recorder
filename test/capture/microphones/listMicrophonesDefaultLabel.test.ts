@@ -24,7 +24,9 @@ describe("listMicrophones default labels", () => {
 
   it("uses a default label prefix for unlabeled devices", async () => {
     enumerateDevicesMock.mockResolvedValue([{ kind: "audioinput", deviceId: "mic-1", label: "" }]);
-    getUserMediaMock.mockRejectedValue(new Error("denied"));
+    getUserMediaMock.mockRejectedValue(
+      Object.assign(new Error("denied"), { name: "NotAllowedError" }),
+    );
 
     await expect(listMicrophones({ defaultLabelPrefix: "Microfono" })).resolves.toEqual([
       { deviceId: "mic-1", label: "Microfono 1" },
