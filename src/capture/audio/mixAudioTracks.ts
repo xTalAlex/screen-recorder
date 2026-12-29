@@ -35,8 +35,14 @@ function mixWithAudioContext(tracks: MediaStreamTrack[], onWarning?: WarningHand
     }
     mixed = { track, context: activeContext };
   } catch (error) {
-    reportWarning("Failed to mix audio tracks, using first track", error, onWarning);
+    const label = tracks[0]?.label || "first audio track";
+    const dropped = tracks.slice(1).map((track) => track.label || "unlabeled audio");
     releaseMixer(context, sources);
+    reportWarning(
+      `Failed to mix audio tracks; using only ${label} and dropping ${dropped.length} track(s) (${dropped.join(", ")})`,
+      error,
+      onWarning,
+    );
   }
 
   return mixed;
