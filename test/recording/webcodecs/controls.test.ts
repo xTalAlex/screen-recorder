@@ -32,6 +32,18 @@ describe("WebCodecs recording controls", () => {
     });
   });
 
+  it("keeps the paused flag unchanged when pause fails", async () => {
+    const recording = await createWebCodecsRecording(createFakeCapture(), {});
+    mediabunnyState.videoSource.pause.mockImplementationOnce(() => {
+      throw new Error("pause failed");
+    });
+
+    expect(() => recording?.pause()).toThrow("pause failed");
+    recording?.pause();
+
+    expect(mediabunnyState.videoSource.pause).toHaveBeenCalledTimes(2);
+  });
+
   it("cancels the output on setup failures without stopping capture tracks", async () => {
     mediabunnyState.output.start.mockRejectedValueOnce(new Error("start failed"));
     const capture = createFakeCapture();

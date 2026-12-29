@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createDeferred } from "../helpers/deferred";
+import { createRecordingResult } from "../helpers/recordingResultFixture";
 import { installSessionHarness } from "../helpers/sessionHarness";
 import { pipelineMocks } from "../helpers/sessionMocks";
 
@@ -16,6 +18,7 @@ describe("recorder session stop", () => {
   });
 
   afterEach(() => {
+    harness.session.dispose();
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.resetAllMocks();
@@ -44,5 +47,22 @@ describe("recorder session stop", () => {
     await harness.session.stop();
     await expect(harness.session.start()).resolves.toBe(true);
     expect(pipelineMocks.startRecorder).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the unload guard active while stop is finalizing", async () => {
+    const stop = createDeferred<ReturnType<typeof createRecordingResult>>();
+    harness.stopMock.mockReturnValueOnce(stop.promise);
+    await harness.session.start();
+
+    const stopping = harness.session.stop();
+    const during = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(during);
+    expect(during.defaultPrevented).toBe(true);
+
+    stop.resolve(createRecordingResult());
+    await stopping;
+    const after = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(after);
+    expect(after.defaultPrevented).toBe(false);
   });
 });

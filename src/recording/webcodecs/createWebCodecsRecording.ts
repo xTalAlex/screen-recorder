@@ -10,22 +10,28 @@ import { withTimeout } from "@src/support/withTimeout";
 
 type Mediabunny = typeof import("mediabunny");
 
+/** Returns the remaining startup budget, clamped to zero. */
+function remainingTimeout(deadline: number): number {
+  return Math.max(0, deadline - Date.now());
+}
+
 /** Builds an ActiveRecording backed by WebCodecs sources from mediabunny. */
 export async function createWebCodecsRecording(
   capture: ScreenCapture,
   options: RecorderOptions = {},
 ): Promise<ActiveRecording | null> {
   const settings = resolveRecorderSettings(options.settings);
+  const deadline = Date.now() + START_TIMEOUT_MS;
   const mediabunny: Mediabunny = await withTimeout(
     import("mediabunny"),
-    START_TIMEOUT_MS,
+    remainingTimeout(deadline),
     "Timed out loading WebCodecs encoder",
   );
   const { width, height } = getScaledVideoSize(capture.videoTrack, settings);
   const hasAudio = capture.audioTrack !== null;
   const plan = await withTimeout(
     pickEncoderPlan(mediabunny, width, height, hasAudio, settings),
-    START_TIMEOUT_MS,
+    remainingTimeout(deadline),
     "Timed out probing WebCodecs codecs",
   );
   let recording: ActiveRecording | null = null;
@@ -36,6 +42,7 @@ export async function createWebCodecsRecording(
       hasAudio,
       settings,
       recorderOptions: options,
+      startTimeoutMs: remainingTimeout(deadline),
     });
     const controls = createWebCodecsControls({
       ...output,

@@ -23,6 +23,7 @@ describe("MediaRecorder stop and cancel semantics", () => {
       recorder.state = "inactive";
     };
 
+    recorder.ondataavailable?.({ data: new Blob(["data"]) });
     const stopping = recording.stop();
     let cancelled = false;
     const cancelling = recording.cancel().then(() => {
@@ -70,6 +71,7 @@ describe("MediaRecorder stop and cancel semantics", () => {
     const recording = createMediaRecorderRecording(capture, { onError });
     const recorder = FakeMediaRecorder.instances[0]!;
     const lateError = recorder.onerror;
+    recorder.ondataavailable?.({ data: new Blob(["data"]) });
 
     await recording.stop();
 

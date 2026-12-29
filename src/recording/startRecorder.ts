@@ -20,6 +20,13 @@ export async function startRecorder(
   if (hasWebCodecs) {
     try {
       recording = await createWebCodecsRecording(capture, options);
+      if (recording === null) {
+        reportWarning(
+          "No compatible WebCodecs codec pair is available, using MediaRecorder fallback",
+          undefined,
+          options.onWarning,
+        );
+      }
     } catch (error) {
       reportWarning("WebCodecs recording failed, using fallback", error, options.onWarning);
       recording = null;
@@ -27,6 +34,12 @@ export async function startRecorder(
   }
 
   if (recording === null) {
+    validateCapture(capture);
+    reportWarning(
+      "MediaRecorder fallback ignores resolution scaling, frame-rate encoding and keyframe settings",
+      undefined,
+      options.onWarning,
+    );
     recording = createMediaRecorderRecording(capture, options);
   }
 

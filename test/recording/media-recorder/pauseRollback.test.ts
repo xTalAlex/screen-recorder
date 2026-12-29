@@ -29,6 +29,7 @@ describe("MediaRecorder pause and resume clock updates", () => {
       throw new Error("pause failed");
     };
 
+    recorder.ondataavailable?.({ data: new Blob(["data"]) });
     now = 1000;
     expect(() => recording.pause()).toThrow("pause failed");
     now = 2000;
@@ -42,6 +43,7 @@ describe("MediaRecorder pause and resume clock updates", () => {
     const recording = createMediaRecorderRecording(capture);
     const recorder = FakeMediaRecorder.instances[0]!;
 
+    recorder.ondataavailable?.({ data: new Blob(["data"]) });
     now = 1000;
     recording.pause();
     recorder.resume = () => {

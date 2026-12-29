@@ -35,11 +35,16 @@ export function createMediaRecorderStop(
       result.clearTimer();
       detachRecorderHandlers(recorder);
       errors.markSettled();
-      result.finish({
-        blob: new Blob(chunks, { type: mimeType }),
-        mimeType,
-        durationMs: Math.max(1, Math.round(elapsed.getElapsedMs())),
-      });
+      const blob = new Blob(chunks, { type: mimeType });
+      if (blob.size === 0) {
+        errors.fail(createRecordingError("Screen recording produced no data"));
+      } else {
+        result.finish({
+          blob,
+          mimeType,
+          durationMs: Math.max(1, Math.round(elapsed.getElapsedMs())),
+        });
+      }
     }
   };
 

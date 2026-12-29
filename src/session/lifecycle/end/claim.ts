@@ -7,7 +7,6 @@ export function claimRecording(state: SessionState): ActiveRecording | null {
   let recording: ActiveRecording | null = null;
   if (state.status === "recording" || state.status === "paused") {
     state.clock.stop();
-    state.unloadGuard.deactivate();
     recording = state.recording;
     state.recording = null;
     transitionSessionStatus(state, "ending");
@@ -18,6 +17,7 @@ export function claimRecording(state: SessionState): ActiveRecording | null {
 /** Releases the ending claim, returning the session to the idle state. */
 export function releaseClaim(state: SessionState): void {
   state.endingPromise = null;
+  state.unloadGuard.deactivate();
   if (getSessionStatus(state) === "ending") transitionSessionStatus(state, "idle");
 }
 

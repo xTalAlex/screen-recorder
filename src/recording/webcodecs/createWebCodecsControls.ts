@@ -1,5 +1,6 @@
 import type { ActiveRecording } from "@src/recording/types";
 import { STOP_TIMEOUT_MS } from "@src/recording/timeouts";
+import { cleanupSafely } from "@src/support/safeRun";
 import { withTimeout } from "@src/support/withTimeout";
 import type { WebCodecsControlDeps, WebCodecsControlState } from "@src/recording/webcodecs/types";
 import {
@@ -38,18 +39,30 @@ export function createWebCodecsControls(
   };
   const pause = (): void => {
     if (!state.cancelled && state.stopPromise === null && !state.paused) {
-      state.paused = true;
       deps.videoSource.pause();
-      deps.audioSource?.pause();
-      deps.elapsed.pause();
+      try {
+        deps.audioSource?.pause();
+        deps.elapsed.pause();
+        state.paused = true;
+      } catch (error) {
+        cleanupSafely(() => deps.audioSource?.resume());
+        cleanupSafely(() => deps.videoSource.resume());
+        throw error;
+      }
     }
   };
   const resume = (): void => {
     if (!state.cancelled && state.stopPromise === null && state.paused) {
-      state.paused = false;
       deps.videoSource.resume();
-      deps.audioSource?.resume();
-      deps.elapsed.resume();
+      try {
+        deps.audioSource?.resume();
+        deps.elapsed.resume();
+        state.paused = false;
+      } catch (error) {
+        cleanupSafely(() => deps.audioSource?.pause());
+        cleanupSafely(() => deps.videoSource.pause());
+        throw error;
+      }
     }
   };
   return { stop, cancel, pause, resume };

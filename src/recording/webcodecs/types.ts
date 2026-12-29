@@ -25,6 +25,7 @@ export interface RecordingOutputOptions {
   hasAudio: boolean;
   settings: RecorderSettings;
   recorderOptions: RecorderOptions;
+  startTimeoutMs?: number;
 }
 
 /** Dependencies required to control a WebCodecs recording. */
