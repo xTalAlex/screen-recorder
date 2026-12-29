@@ -48,7 +48,7 @@ export async function installFakeCapture(page: Page, options: FakeCaptureOptions
     };
     if (config.audio || config.microphone) {
       audioContext = new AudioContext();
-      await audioContext.resume();
+      void audioContext.resume().catch(() => {});
     }
     const micTrack = config.microphone ? addTone(660) : null;
     const screenAudio = config.audio ? addTone(440) : null;
