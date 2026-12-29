@@ -4,6 +4,7 @@ export interface FakeCaptureOptions {
   fps?: number;
   audio?: boolean;
   microphone?: boolean;
+  noise?: boolean;
 }
 
 export interface CleanupHolder {
