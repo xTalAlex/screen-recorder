@@ -3,7 +3,7 @@ import type { EncodedPacket } from "mediabunny";
 import type { ScreenCapture } from "@src/capture/screen";
 import type { EncoderPlan } from "@src/encoding";
 import { createDeferredSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/sizeLimit";
-import { START_TIMEOUT_MS } from "@src/recording/timeouts";
+import { START_TIMEOUT_MS, STOP_TIMEOUT_MS } from "@src/recording/timeouts";
 import { createEncoderErrorTracker } from "@src/recording/webcodecs/output/encoderErrorTracker";
 import { createMediabunnyOutput } from "@src/recording/webcodecs/output/createMediabunnyOutput";
 import { createRecordingSources } from "@src/recording/webcodecs/output/sources";
@@ -21,7 +21,11 @@ async function cancelOutput(
 ): Promise<void> {
   if (videoSource !== null) cleanupSafely(() => videoSource.close());
   if (audioSource !== null) cleanupSafely(() => audioSource.close());
-  await output.cancel().catch(() => {});
+  await withTimeout(
+    output.cancel(),
+    STOP_TIMEOUT_MS,
+    "Timed out cancelling WebCodecs output",
+  ).catch(() => {});
 }
 
 /** Creates and starts a mediabunny output with tracked encoded bytes. */
