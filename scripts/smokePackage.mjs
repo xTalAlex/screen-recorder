@@ -17,8 +17,9 @@ try {
   });
   writeFileSync(
     join(directory, "smoke.mjs"),
-    'import { createRecorderController, getRecorderErrorCode, toRecorderError } from "@talale/screen-recorder";\n' +
-      'if (typeof createRecorderController !== "function") throw new Error("Controller export missing");\n' +
+    'import { configureDiagnostics, createRecorderController, getRecorderErrorCode, resetDiagnostics, toRecorderError } from "@talale/screen-recorder";\n' +
+      'if (typeof createRecorderController !== "function" || typeof configureDiagnostics !== "function" || typeof resetDiagnostics !== "function") throw new Error("Public exports missing");\n' +
+      "const restore = configureDiagnostics(); restore(); resetDiagnostics();\n" +
       'const denied = Object.assign(new Error("denied"), { name: "NotAllowedError" });\n' +
       "const error = toRecorderError(denied);\n" +
       'if (error.code !== "permission-denied" || getRecorderErrorCode(denied) !== "permission-denied") throw new Error("Error API failed");\n',
