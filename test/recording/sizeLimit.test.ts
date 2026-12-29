@@ -9,6 +9,11 @@ describe("recording size limit", () => {
     expect(getAutoStopSizeBytes(settings)).toBe(900);
   });
 
+  it("keeps a positive threshold for tiny budgets", () => {
+    const settings = resolveRecorderSettings({ sizeBudgetBytes: 1 });
+    expect(getAutoStopSizeBytes(settings)).toBe(1);
+  });
+
   it("notifies the size limit only once", () => {
     const onLimit = vi.fn();
     const notify = createSizeLimitNotifier(100, onLimit);

@@ -3,7 +3,7 @@ import { invokeCallback } from "@src/support/callbacks";
 
 /** Computes the encoded byte threshold that triggers an automatic stop. */
 export function getAutoStopSizeBytes(settings: RecorderSettings): number {
-  return Math.round(settings.sizeBudgetBytes * AUTO_STOP_SIZE_RATIO);
+  return Math.max(1, Math.round(settings.sizeBudgetBytes * AUTO_STOP_SIZE_RATIO));
 }
 
 /** Returns a callback that invokes `onLimit` once when bytes reach the limit. */
