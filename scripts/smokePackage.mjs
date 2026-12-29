@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+execFileSync("npm", ["run", "build"], { stdio: "inherit" });
 const directory = mkdtempSync(join(tmpdir(), "screen-recorder-smoke-"));
 try {
   const packed = JSON.parse(
