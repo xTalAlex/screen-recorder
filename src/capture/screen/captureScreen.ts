@@ -1,9 +1,7 @@
-import { mixAudioTracks } from "@src/capture/audio";
-import { captureMicrophone } from "@src/capture/screen/captureAudio";
+import { captureMicrophone, prepareCaptureAudio } from "@src/capture/screen/captureAudio";
 import { requestScreen } from "@src/capture/screen/requestScreen";
 import type { CaptureOptions, ScreenCapture } from "@src/capture/screen/types";
 import { createMissingVideoTrackError, createUnsupportedBrowserError } from "@src/errors";
-import { reportWarning } from "@src/support/report";
 import { cleanupSafely } from "@src/support/safeRun";
 
 /** Stops every track and closes the mixer context, continuing past failures. */
@@ -51,15 +49,7 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
       throw createMissingVideoTrackError();
     }
     micStream = await captureMicrophone(options);
-    const audioTracks = [...screenStream.getAudioTracks(), ...(micStream?.getAudioTracks() ?? [])];
-    audio = mixAudioTracks(audioTracks, options.onWarning);
-    await audio.context?.resume().catch((error) => {
-      reportWarning(
-        "Audio context could not resume; recording may be silent",
-        error,
-        options.onWarning,
-      );
-    });
+    audio = await prepareCaptureAudio(screenStream, micStream, options.onWarning);
     capture = { screenStream, micStream, videoTrack, audioTrack: audio.track, release };
   } catch (error) {
     release();
