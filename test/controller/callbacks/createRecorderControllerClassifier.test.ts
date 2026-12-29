@@ -61,6 +61,7 @@ describe("createRecorderController custom error classification", () => {
     normalized.cause = cause;
 
     harness.getCallbacks().onError(normalized);
+    harness.getCallbacks().onStateChange?.("idle");
 
     expect(controller.getSnapshot().error).toMatchObject({
       code: "cancelled",

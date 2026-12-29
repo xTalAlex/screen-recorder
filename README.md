@@ -91,9 +91,9 @@ try {
 
 Recordings are accumulated in memory as a `Blob` before `onStopped`, so keep `sizeBudgetBytes` and `maxDurationMs` bounded for the target devices. Revoke object URLs created for downloads or previews when they are no longer needed.
 
-User callbacks (`onElapsed`, `onStopped`, `onError`, `onStateChange`, `onMicrophoneError`, `onWarning`) and controller `subscribe` listeners are isolated: if one throws, the error is logged and the recording lifecycle or remaining listeners continue. Recoverable warnings use `console.warn` unless you provide `onWarning(message, error)`.
+User callbacks (`onElapsed`, `onStopped`, `onError`, `onStateChange`, `onMicrophoneError`, `onWarning`), controller `subscribe` listeners and `classifyError` are isolated: if one throws, the error is logged and the recording lifecycle, state updates and remaining listeners continue. A failing `classifyError` falls back to the default classification, or keeps the existing code for an already normalized error. Recoverable warnings use `console.warn` unless you provide `onWarning(message, error)`.
 
-Internal recorder error and size-limit notifications are deferred to a microtask before they call back into the session, so callbacks can call public methods without breaking a status transition; a reentrant `stop()` or failure waits for the same finalization. Actions started from callbacks remain asynchronous, so use the returned promise or `getStatus()` instead of expecting completion before the callback returns.
+Internal recorder error and size-limit notifications are deferred to a microtask before they call back into the session, so callbacks can call public methods without breaking a status transition; a reentrant `stop()` or failure waits for the same finalization. Controller `onStopped` and controller `onError` notifications caused by a stop or recording failure are delivered after the session returns to idle, so those callbacks can safely call `start()` again. Session-level completion callbacks still run while the session is ending, so await `stop()` or return from the callback before restarting. Actions started from callbacks remain asynchronous, so use the returned promise or `getStatus()` instead of expecting completion before the callback returns.
 
 ### Session lifecycle
 

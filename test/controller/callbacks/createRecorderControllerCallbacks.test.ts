@@ -36,6 +36,8 @@ describe("createRecorderController callbacks", () => {
     const result = createRecordingResult();
 
     harness.getCallbacks().onStopped(result);
+    expect(onStopped).not.toHaveBeenCalled();
+    harness.getCallbacks().onStateChange?.("idle");
 
     expect(onStopped).toHaveBeenCalledWith(result);
   });
@@ -49,6 +51,8 @@ describe("createRecorderController callbacks", () => {
     const error = toRecorderError(new Error("Encoder failed"));
 
     harness.getCallbacks().onError(error);
+    expect(onError).not.toHaveBeenCalled();
+    harness.getCallbacks().onStateChange?.("idle");
 
     expect(onError).toHaveBeenCalledWith(error);
   });

@@ -1,10 +1,14 @@
 import { invokeCallback } from "@src/support/callbacks";
 import { clearResult, setResult } from "@src/controller/preview";
 import type { ControllerStore } from "@src/controller/state";
-import { mapSessionStatus, transitionControllerStatus } from "@src/controller/status";
+import {
+  isControllerDisposed,
+  mapSessionStatus,
+  transitionControllerStatus,
+} from "@src/controller/status";
 import { toRecorderError, type RecorderError, type RecorderErrorClassifier } from "@src/errors";
 import type { RecordingResult } from "@src/recording/types";
-import type { RecorderSessionOptions } from "@src/session/types";
+import type { RecorderSessionOptions, SessionStatus } from "@src/session/types";
 
 /** Session callbacks required by the recorder controller. */
 export type ControllerSessionCallbacks = Pick<
@@ -26,24 +30,38 @@ export function createSessionCallbacks(
   options: CallbackOptions,
 ): ControllerSessionCallbacks {
   const { state } = store;
+  let sessionStatus: SessionStatus = "idle";
+  let pendingCompletion: (() => void) | null = null;
+
+  function flushCompletion(): void {
+    if (sessionStatus === "idle" && pendingCompletion !== null && !isControllerDisposed(state)) {
+      const notify = pendingCompletion;
+      pendingCompletion = null;
+      notify();
+    }
+  }
+
   return {
     onElapsed(ms) {
       state.elapsedMs = ms;
       store.emit();
     },
-    onStateChange(sessionStatus) {
-      const status = mapSessionStatus(sessionStatus, state.status);
+    onStateChange(nextSessionStatus) {
+      sessionStatus = nextSessionStatus;
+      const status = mapSessionStatus(nextSessionStatus, state.status);
       if (status !== state.status) {
         transitionControllerStatus(state, status);
         store.emit();
       }
+      flushCompletion();
     },
     onStopped(result) {
       setResult(state, result, options.preview);
       state.elapsedMs = result.durationMs;
       transitionControllerStatus(state, "stopped");
       store.emit();
-      invokeCallback(() => options.onStopped?.(result));
+      pendingCompletion = () => invokeCallback(() => options.onStopped?.(result));
+      flushCompletion();
     },
     onError(error) {
       const recorderError = toRecorderError(error, options.classifyError);
@@ -51,7 +69,8 @@ export function createSessionCallbacks(
       state.error = recorderError;
       transitionControllerStatus(state, "error");
       store.emit();
-      invokeCallback(() => options.onError?.(recorderError));
+      pendingCompletion = () => invokeCallback(() => options.onError?.(recorderError));
+      flushCompletion();
     },
   };
 }

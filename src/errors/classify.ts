@@ -1,4 +1,5 @@
 import type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "@src/errors/types";
+import { reportError } from "@src/support/report";
 
 const RECORDER_ERROR_CODES = new Set<RecorderErrorCode>([
   "unsupported",
@@ -46,6 +47,21 @@ export function getRecorderErrorCode(error: unknown): RecorderErrorCode {
   return code;
 }
 
+/** Applies a classifier without letting its failure break error reporting. */
+function classifySafely(
+  classify: RecorderErrorClassifier,
+  error: unknown,
+  fallback: RecorderErrorCode,
+): RecorderErrorCode {
+  let code = fallback;
+  try {
+    code = classify(error);
+  } catch (classifierError) {
+    reportError("Recorder error classifier failed", classifierError);
+  }
+  return code;
+}
+
 /** Wraps an unknown error into the plain shape exposed by recorder APIs. */
 export function toRecorderError(
   error: unknown,
@@ -53,12 +69,14 @@ export function toRecorderError(
 ): RecorderError {
   let result: RecorderError;
   if (isRecorderError(error)) {
-    const source = error.cause ?? error;
-    const code = classify === getRecorderErrorCode ? error.code : classify(source);
+    const code =
+      classify === getRecorderErrorCode
+        ? error.code
+        : classifySafely(classify, error.cause ?? error, error.code);
     result = code === error.code ? error : { ...error, code };
   } else {
     result = {
-      code: classify(error),
+      code: classifySafely(classify, error, getRecorderErrorCode(error)),
       message: getErrorMessage(error),
       cause: error,
     };
