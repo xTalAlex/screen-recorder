@@ -12,11 +12,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@src/recording/webcodecs/createWebCodecsRecording", () => mocks);
 vi.mock("@src/recording/media-recorder/createMediaRecorderRecording", () => mocks);
 
-/** Creates a capture stub with a controllable video liveness state. */
-function createCapture(readyState = "live"): ScreenCapture {
+/** Creates a capture stub with controllable track liveness states. */
+function createCapture(readyState = "live", audioState = "live"): ScreenCapture {
   return {
     videoTrack: { kind: "video", readyState },
-    audioTrack: null,
+    audioTrack: { kind: "audio", readyState: audioState },
   } as unknown as ScreenCapture;
 }
 
@@ -28,31 +28,52 @@ describe("startRecorder fallback warnings", () => {
 
   it("warns when no compatible WebCodecs pair is available", async () => {
     vi.stubGlobal("VideoEncoder", function VideoEncoder() {});
+    vi.stubGlobal("AudioEncoder", function AudioEncoder() {});
     mocks.createWebCodecsRecording.mockResolvedValueOnce(null);
     mocks.createMediaRecorderRecording.mockReturnValueOnce({ mode: "mediarecorder" });
     const onWarning = vi.fn();
 
     await startRecorder(createCapture(), { onWarning });
 
+    expect(onWarning).toHaveBeenCalledTimes(1);
     expect(onWarning).toHaveBeenCalledWith(
-      "No compatible WebCodecs codec pair is available, using MediaRecorder fallback",
-      undefined,
-    );
-    expect(onWarning).toHaveBeenCalledWith(
-      expect.stringContaining("fallback ignores resolution scaling"),
+      expect.stringContaining("without resolution scaling, frame-rate encoding"),
       undefined,
     );
   });
 
-  it("does not fall back to MediaRecorder when capture tracks ended", async () => {
+  it("does not fall back to MediaRecorder when capture video ended", async () => {
     vi.stubGlobal("VideoEncoder", function VideoEncoder() {});
+    vi.stubGlobal("AudioEncoder", function AudioEncoder() {});
     const capture = createCapture();
     mocks.createWebCodecsRecording.mockImplementationOnce(async () => {
       (capture.videoTrack as { readyState: string }).readyState = "ended";
       return null;
     });
 
-    await expect(startRecorder(capture)).rejects.toThrow("Screen capture tracks are not live");
+    await expect(startRecorder(capture)).rejects.toThrow("Screen capture video track ended");
     expect(mocks.createMediaRecorderRecording).not.toHaveBeenCalled();
+  });
+
+  it("falls back video-only when only the audio track ended", async () => {
+    vi.stubGlobal("VideoEncoder", function VideoEncoder() {});
+    vi.stubGlobal("AudioEncoder", function AudioEncoder() {});
+    const capture = createCapture();
+    mocks.createWebCodecsRecording.mockImplementationOnce(async () => {
+      (capture.audioTrack as { readyState: string }).readyState = "ended";
+      return null;
+    });
+    const onWarning = vi.fn();
+    mocks.createWebCodecsRecording.mockResolvedValueOnce(null);
+    mocks.createMediaRecorderRecording.mockReturnValueOnce({ mode: "mediarecorder" });
+
+    await startRecorder(capture, { onWarning });
+
+    const fallbackCapture = mocks.createMediaRecorderRecording.mock.calls[0]?.[0];
+    expect(fallbackCapture.audioTrack).toBeNull();
+    expect(onWarning).toHaveBeenCalledWith(
+      "Audio track ended before MediaRecorder fallback; continuing video-only",
+      undefined,
+    );
   });
 });

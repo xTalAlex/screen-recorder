@@ -1,0 +1,26 @@
+import type { ScreenCapture } from "@src/capture/screen";
+import { createRecordingError } from "@src/errors";
+import { reportWarning, type WarningHandler } from "@src/support/report";
+
+/** Validates video for fallback and drops an audio track that ended meanwhile. */
+export function prepareFallbackCapture(
+  capture: ScreenCapture,
+  onWarning?: WarningHandler,
+): ScreenCapture {
+  const videoLive =
+    capture.videoTrack.kind === "video" && capture.videoTrack.readyState !== "ended";
+  if (!videoLive) throw createRecordingError("Screen capture video track ended");
+  const audioLive =
+    capture.audioTrack === null ||
+    (capture.audioTrack.kind === "audio" && capture.audioTrack.readyState !== "ended");
+  let fallback = capture;
+  if (!audioLive) {
+    reportWarning(
+      "Audio track ended before MediaRecorder fallback; continuing video-only",
+      undefined,
+      onWarning,
+    );
+    fallback = { ...capture, audioTrack: null };
+  }
+  return fallback;
+}

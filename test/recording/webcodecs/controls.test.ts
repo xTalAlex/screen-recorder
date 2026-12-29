@@ -44,6 +44,32 @@ describe("WebCodecs recording controls", () => {
     expect(mediabunnyState.videoSource.pause).toHaveBeenCalledTimes(2);
   });
 
+  it("rolls back source pause/resume when audio operations fail", async () => {
+    const capture = createFakeCapture();
+    Object.assign(capture, { audioTrack: { kind: "audio", readyState: "live" } });
+    (
+      await import("./helpers/webcodecsFixture")
+    ).encoderPlanMocks.pickEncoderPlan.mockResolvedValueOnce({
+      container: "webm",
+      videoCodec: "vp9",
+      audioCodec: "opus",
+    });
+    const recording = await createWebCodecsRecording(capture, {});
+    mediabunnyState.audioSource.pause.mockImplementationOnce(() => {
+      throw new Error("audio pause failed");
+    });
+
+    expect(() => recording?.pause()).toThrow("audio pause failed");
+    expect(mediabunnyState.videoSource.resume).toHaveBeenCalled();
+
+    recording?.pause();
+    mediabunnyState.audioSource.resume.mockImplementationOnce(() => {
+      throw new Error("audio resume failed");
+    });
+    expect(() => recording?.resume()).toThrow("audio resume failed");
+    expect(mediabunnyState.videoSource.pause).toHaveBeenCalled();
+  });
+
   it("cancels the output on setup failures without stopping capture tracks", async () => {
     mediabunnyState.output.start.mockRejectedValueOnce(new Error("start failed"));
     const capture = createFakeCapture();

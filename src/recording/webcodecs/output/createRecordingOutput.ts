@@ -3,7 +3,7 @@ import type { EncodedPacket } from "mediabunny";
 import type { ScreenCapture } from "@src/capture/screen";
 import type { EncoderPlan } from "@src/encoding";
 import { createDeferredSizeLimitNotifier, getAutoStopSizeBytes } from "@src/recording/sizeLimit";
-import { START_TIMEOUT_MS, STOP_TIMEOUT_MS } from "@src/recording/timeouts";
+import { START_TIMEOUT_MS } from "@src/recording/timeouts";
 import { createEncoderErrorTracker } from "@src/recording/webcodecs/output/encoderErrorTracker";
 import { createMediabunnyOutput } from "@src/recording/webcodecs/output/createMediabunnyOutput";
 import { createRecordingSources } from "@src/recording/webcodecs/output/sources";
@@ -18,14 +18,13 @@ async function cancelOutput(
   output: { cancel(): Promise<void> },
   videoSource: { close(): void } | null,
   audioSource: { close(): void } | null,
+  timeoutMs: number,
 ): Promise<void> {
   if (videoSource !== null) cleanupSafely(() => videoSource.close());
   if (audioSource !== null) cleanupSafely(() => audioSource.close());
-  await withTimeout(
-    output.cancel(),
-    STOP_TIMEOUT_MS,
-    "Timed out cancelling WebCodecs output",
-  ).catch(() => {});
+  await withTimeout(output.cancel(), timeoutMs, "Timed out cancelling WebCodecs output").catch(
+    () => {},
+  );
 }
 
 /** Creates and starts a mediabunny output with tracked encoded bytes. */
@@ -37,6 +36,7 @@ export async function createRecordingOutput(
 ): Promise<RecordingOutput> {
   const { width, height, hasAudio, settings, recorderOptions } = options;
   const startTimeoutMs = options.startTimeoutMs ?? START_TIMEOUT_MS;
+  const deadline = Date.now() + startTimeoutMs;
   const { output, target } = createMediabunnyOutput(mediabunny, plan);
   const sizeLimit = createDeferredSizeLimitNotifier(
     getAutoStopSizeBytes(settings),
@@ -78,7 +78,7 @@ export async function createRecordingOutput(
       getError: encoderError.getError,
     };
   } catch (error) {
-    await cancelOutput(output, videoSource, audioSource);
+    await cancelOutput(output, videoSource, audioSource, Math.max(0, deadline - Date.now()));
     throw error;
   }
   return recordingOutput;
