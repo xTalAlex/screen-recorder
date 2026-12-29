@@ -22,4 +22,15 @@ describe("controller snapshot deep immutability", () => {
     expect(Object.isFrozen(originalResult)).toBe(false);
     expect(Object.isFrozen(cause)).toBe(false);
   });
+
+  it("clones shareable exotic causes instead of exposing mutable references", () => {
+    const cause = new Date(1_000);
+    const state = createControllerState();
+    state.error = { code: "recording-failed", message: "failed", cause };
+    const snapshot = createControllerStore(state).getSnapshot();
+
+    expect(snapshot.error?.cause).not.toBe(cause);
+    expect(snapshot.error?.cause).toBeInstanceOf(Date);
+    expect(Object.isFrozen(snapshot.error?.cause)).toBe(true);
+  });
 });
