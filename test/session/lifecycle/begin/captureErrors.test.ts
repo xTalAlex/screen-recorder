@@ -69,4 +69,18 @@ describe("recorder session capture errors", () => {
     });
     expect(harness.onError).not.toHaveBeenCalled();
   });
+
+  it("wraps a capture failure whose name getter throws", async () => {
+    const error = {};
+    Object.defineProperty(error, "name", {
+      get() {
+        throw new Error("name getter failed");
+      },
+    });
+    captureMocks.captureScreen.mockRejectedValueOnce(error);
+
+    const rejection = await harness.session.start().catch((caught) => caught);
+
+    expect(rejection).toMatchObject({ code: "recording-failed", cause: error });
+  });
 });

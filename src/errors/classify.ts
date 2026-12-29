@@ -2,18 +2,16 @@ import type { RecorderError, RecorderErrorClassifier, RecorderErrorCode } from "
 import { getErrorMessage, getErrorName, isRecorderErrorCode } from "@src/errors/errorShape";
 import { reportError } from "@src/support/report";
 
-/** Safely reads a normalized RecorderError without invoking exotic getters twice. */
+/** Safely reads a normalized RecorderError, invoking each exotic getter at most once. */
 function readRecorderError(error: unknown): RecorderError | null {
   let normalized: RecorderError | null = null;
   try {
     const candidate = error as { code?: unknown; message?: unknown; cause?: unknown } | null;
-    if (isRecorderErrorCode(candidate?.code) && typeof candidate?.message === "string") {
-      const code = candidate.code;
-      const message = candidate.message;
-      normalized =
-        candidate.cause === undefined
-          ? { code, message }
-          : { code, message, cause: candidate.cause };
+    const code = candidate?.code;
+    const message = candidate?.message;
+    if (isRecorderErrorCode(code) && typeof message === "string") {
+      const cause = candidate?.cause;
+      normalized = cause === undefined ? { code, message } : { code, message, cause };
     }
   } catch {
     normalized = null;

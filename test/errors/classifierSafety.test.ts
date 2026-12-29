@@ -36,4 +36,20 @@ describe("recorder error classifier safety", () => {
       }),
     ).toBe(reclassified);
   });
+
+  it("reads an exotic message getter once when reclassifying", () => {
+    let reads = 0;
+    const exotic = {
+      code: "cancelled" as const,
+      get message() {
+        reads += 1;
+        return reads === 1 ? "cancelled by user" : 42;
+      },
+    };
+
+    const result = toRecorderError(exotic, () => "recording-failed");
+
+    expect(reads).toBe(1);
+    expect(result).toEqual({ code: "recording-failed", message: "cancelled by user" });
+  });
 });

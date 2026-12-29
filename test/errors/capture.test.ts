@@ -21,6 +21,18 @@ describe("capture errors", () => {
     expect(isDeviceSelectionError({ name: "NotAllowedError" })).toBe(false);
   });
 
+  it("treats errors with a throwing name getter as non-matching", () => {
+    const error = {};
+    Object.defineProperty(error, "name", {
+      get() {
+        throw new Error("name getter failed");
+      },
+    });
+
+    expect(isCaptureCancelled(error)).toBe(false);
+    expect(isDeviceSelectionError(error)).toBe(false);
+  });
+
   it("classifies a missing video track as a recording failure", () => {
     const error = createMissingVideoTrackError();
 
