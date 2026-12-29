@@ -55,6 +55,9 @@ describe("createRecorderController callbacks", () => {
     harness.getCallbacks().onStateChange?.("idle");
 
     expect(onError).toHaveBeenCalledWith(error);
+    expect(controller.getSnapshot().error).not.toBe(error);
+    expect(controller.getSnapshot().error).toEqual(error);
+    expect(Object.isFrozen(error)).toBe(false);
   });
 
   it("notifies onError when loading microphones fails", async () => {

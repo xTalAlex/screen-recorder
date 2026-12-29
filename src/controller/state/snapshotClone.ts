@@ -1,3 +1,11 @@
+import { cloneErrorSnapshot } from "@src/controller/state/snapshotError";
+import {
+  cloneFrozenDate,
+  cloneFrozenMap,
+  cloneFrozenRegExp,
+  cloneFrozenSet,
+} from "@src/controller/state/snapshotExotic";
+
 /** Clones and freezes plain data so snapshots never mutate caller-owned objects. */
 export function cloneSnapshotValue<T>(value: T, seen = new WeakMap<object, unknown>()): T {
   if (typeof value !== "object" || value === null) return value;
@@ -11,36 +19,15 @@ export function cloneSnapshotValue<T>(value: T, seen = new WeakMap<object, unkno
     value.forEach((entry) => array.push(cloneSnapshotValue(entry, seen)));
     copy = array;
   } else if (value instanceof Error) {
-    const message = safeString(value, "message");
-    const error =
-      value instanceof TypeError
-        ? new TypeError(message)
-        : value instanceof RangeError
-          ? new RangeError(message)
-          : new Error(message);
-    seen.set(value, error);
-    const name = safeString(value, "name");
-    if (name !== "" && name !== error.name) error.name = name;
-    const cause = safeProperty(value, "cause");
-    if (cause !== undefined)
-      (error as Error & { cause?: unknown }).cause = cloneSnapshotValue(cause, seen);
-    copy = error;
+    copy = cloneErrorSnapshot(value, seen, (entry) => cloneSnapshotValue(entry, seen));
   } else if (value instanceof Date) {
-    copy = new Date(value.getTime());
+    copy = cloneFrozenDate(value);
   } else if (value instanceof RegExp) {
-    copy = new RegExp(value.source, value.flags);
+    copy = cloneFrozenRegExp(value);
   } else if (value instanceof Map) {
-    const map = new Map<unknown, unknown>();
-    seen.set(value, map);
-    value.forEach((entry, key) => {
-      map.set(cloneSnapshotValue(key, seen), cloneSnapshotValue(entry, seen));
-    });
-    copy = map;
+    copy = cloneFrozenMap(value, seen, (entry) => cloneSnapshotValue(entry, seen));
   } else if (value instanceof Set) {
-    const set = new Set<unknown>();
-    seen.set(value, set);
-    value.forEach((entry) => set.add(cloneSnapshotValue(entry, seen)));
-    copy = set;
+    copy = cloneFrozenSet(value, seen, (entry) => cloneSnapshotValue(entry, seen));
   } else {
     const record: Record<string, unknown> = {};
     seen.set(value, record);
