@@ -60,14 +60,20 @@ describe("WebCodecs recording controls", () => {
     });
 
     expect(() => recording?.pause()).toThrow("audio pause failed");
-    expect(mediabunnyState.videoSource.resume).toHaveBeenCalled();
+    expect(mediabunnyState.videoSource.pause).toHaveBeenCalledTimes(1);
+    expect(mediabunnyState.videoSource.resume).toHaveBeenCalledTimes(1);
 
     recording?.pause();
+    expect(mediabunnyState.videoSource.pause).toHaveBeenCalledTimes(2);
+    expect(mediabunnyState.audioSource.pause).toHaveBeenCalledTimes(2);
     mediabunnyState.audioSource.resume.mockImplementationOnce(() => {
       throw new Error("audio resume failed");
     });
     expect(() => recording?.resume()).toThrow("audio resume failed");
-    expect(mediabunnyState.videoSource.pause).toHaveBeenCalled();
+    expect(mediabunnyState.videoSource.pause).toHaveBeenCalledTimes(3);
+    expect(mediabunnyState.audioSource.pause).toHaveBeenCalledTimes(3);
+    recording?.resume();
+    expect(mediabunnyState.audioSource.resume).toHaveBeenCalledTimes(3);
   });
 
   it("cancels the output on setup failures without stopping capture tracks", async () => {
