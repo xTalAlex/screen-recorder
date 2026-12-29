@@ -1,4 +1,4 @@
-import { cloneErrorSnapshot } from "@src/controller/state/snapshotError";
+import { cloneDomExceptionSnapshot, cloneErrorSnapshot } from "@src/controller/state/snapshotError";
 import {
   cloneFrozenDate,
   cloneFrozenMap,
@@ -18,6 +18,8 @@ export function cloneSnapshotValue<T>(value: T, seen = new WeakMap<object, unkno
     seen.set(value, array);
     value.forEach((entry) => array.push(cloneSnapshotValue(entry, seen)));
     copy = array;
+  } else if (typeof DOMException !== "undefined" && value instanceof DOMException) {
+    copy = cloneDomExceptionSnapshot(value, seen);
   } else if (value instanceof Error) {
     copy = cloneErrorSnapshot(value, seen, (entry) => cloneSnapshotValue(entry, seen));
   } else if (value instanceof Date) {

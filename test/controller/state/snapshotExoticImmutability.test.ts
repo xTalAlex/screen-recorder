@@ -49,4 +49,17 @@ describe("controller snapshot exotic immutability", () => {
     expect(cause.code).toBe("E_CUSTOM");
     expect(Object.isFrozen(cause)).toBe(true);
   });
+
+  it("preserves DOMException causes with native fields", () => {
+    const original = new DOMException("denied", "NotAllowedError");
+    const state = createControllerState();
+    state.error = { code: "permission-denied", message: "denied", cause: original };
+    const cause = createControllerStore(state).getSnapshot().error?.cause as DOMException;
+
+    expect(cause).toBeInstanceOf(DOMException);
+    expect(cause).not.toBe(original);
+    expect(cause.name).toBe("NotAllowedError");
+    expect(cause.message).toBe("denied");
+    expect(Object.isFrozen(cause)).toBe(true);
+  });
 });

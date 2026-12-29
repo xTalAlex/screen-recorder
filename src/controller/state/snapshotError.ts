@@ -49,3 +49,28 @@ export function cloneErrorSnapshot(
   }
   return copy;
 }
+
+/** Clones DOMException preserving its native prototype, name and message. */
+export function cloneDomExceptionSnapshot(
+  value: DOMException,
+  seen: WeakMap<object, unknown>,
+): DOMException {
+  const nameDescriptor = getDescriptor(value, "name");
+  const messageDescriptor = getDescriptor(value, "message");
+  const name =
+    nameDescriptor && "value" in nameDescriptor && typeof nameDescriptor.value === "string"
+      ? nameDescriptor.value
+      : "Error";
+  const message =
+    messageDescriptor && "value" in messageDescriptor && typeof messageDescriptor.value === "string"
+      ? messageDescriptor.value
+      : "";
+  const copy = new DOMException(message, name);
+  seen.set(value, copy);
+  Object.getOwnPropertyNames(value).forEach((key) => {
+    if (key === "name" || key === "message") return;
+    const descriptor = getDescriptor(value, key);
+    if (descriptor && "value" in descriptor) Object.defineProperty(copy, key, descriptor);
+  });
+  return copy;
+}
