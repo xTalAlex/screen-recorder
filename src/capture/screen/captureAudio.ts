@@ -2,6 +2,7 @@ import { mixAudioTracks, type MixedAudio } from "@src/capture/audio/mixAudioTrac
 import { requestMicrophone } from "@src/capture/microphones";
 import type { CaptureOptions } from "@src/capture/screen/types";
 import { createRecordingError } from "@src/errors";
+import { markCaptureFailure } from "@src/errors/capture";
 import { invokeCallback } from "@src/support/callbacks";
 import { reportWarning, type WarningHandler } from "@src/support/report";
 import { cleanupSafely } from "@src/support/safeRun";
@@ -45,7 +46,7 @@ export async function captureMicrophone(options: CaptureOptions): Promise<MediaS
         options.onWarning,
       );
     } catch (error) {
-      if (options.requireMicrophone) throw error;
+      if (options.requireMicrophone) throw markCaptureFailure(error);
       invokeCallback(() => options.onMicrophoneError?.(error));
     }
   }

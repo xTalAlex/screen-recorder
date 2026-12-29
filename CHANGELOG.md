@@ -8,6 +8,17 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+### Fixed
+
+- Preserve recording chunks and duration when MediaRecorder stops on its own after the
+  browser ends screen sharing.
+- Bound WebCodecs output cancellation during failed startup so MediaRecorder fallback can
+  start.
+- Guard pending starts with per-attempt abort controllers so stop, dispose or restart cannot
+  mix captures and recordings from different attempts.
+- Reject `start()` with `permission-denied` when `requireMicrophone: true` fails instead of
+  treating the denial as share-picker cancellation.
+
 ## [0.4.0] - 2026-12-29
 
 ### Changed

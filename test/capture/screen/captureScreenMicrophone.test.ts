@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
+import { isCaptureCancelled } from "@src/errors";
 import { createFakeMediaStream, createFakeTrack } from "./helpers/fakeScreenCapture";
 import { stubMediaStream } from "./helpers/screenCaptureStubs";
 import { installNavigatorStubs } from "./helpers/navigatorStubs";
@@ -23,9 +24,11 @@ describe("captureScreen microphone handling", () => {
     const screenAudio = createFakeTrack("audio");
     media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     const denied = new Error("mic denied");
+    denied.name = "NotAllowedError";
     media.getUserMedia.mockRejectedValue(denied);
 
     await expect(captureScreen({ requireMicrophone: true })).rejects.toBe(denied);
+    expect(isCaptureCancelled(denied)).toBe(false);
     expect(screenVideo.stop).toHaveBeenCalledTimes(1);
     expect(screenAudio.stop).toHaveBeenCalledTimes(1);
   });

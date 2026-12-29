@@ -1,3 +1,13 @@
+const nonCancellableErrors = new WeakSet<object>();
+
+/** Marks an error that must reject start instead of resolving like a cancelled picker. */
+export function markCaptureFailure<T>(error: T): T {
+  if ((typeof error === "object" && error !== null) || typeof error === "function") {
+    nonCancellableErrors.add(error as object);
+  }
+  return error;
+}
+
 /** Creates the failure used when a screen stream has no video track. */
 export function createMissingVideoTrackError(): Error {
   return new Error("Screen stream does not contain a video track");
@@ -5,6 +15,9 @@ export function createMissingVideoTrackError(): Error {
 
 /** Checks whether an error comes from the user cancelling the share picker. */
 export function isCaptureCancelled(error: unknown): boolean {
+  if (typeof error === "object" && error !== null && nonCancellableErrors.has(error)) {
+    return false;
+  }
   const name = (error as { name?: string } | null)?.name;
   return name === "NotAllowedError" || name === "AbortError";
 }

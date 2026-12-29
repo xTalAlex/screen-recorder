@@ -48,10 +48,11 @@ const session = createRecorderSession({
   onElapsed: (ms) => console.log(`${Math.floor(ms / 1000)}s`),
   onStopped: (result) => {
     // result: { blob, mimeType, durationMs }
+    const extension = result.mimeType.startsWith("video/mp4") ? "mp4" : "webm";
     const url = URL.createObjectURL(result.blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "recording.webm";
+    link.download = `recording.${extension}`;
     link.click();
     URL.revokeObjectURL(url);
     console.log(result.mimeType, result.durationMs, result.blob.size);
@@ -97,7 +98,7 @@ User callbacks (`onElapsed`, `onStopped`, `onError`, `onStateChange`, `onMicroph
 - `start()` moves the session through `beginning` to `recording`.
   - Resolves to `true` when capture starts.
   - Resolves to `false` when the user cancels the share picker or the pending start is stopped/disposed.
-  - Rejects with a `RecorderError` if capture fails or the session is not idle (for example, already recording or disposed).
+  - Rejects with a `RecorderError` if capture fails or the session is not idle (for example, already recording or disposed). With `requireMicrophone: true`, a denied or missing microphone rejects with `permission-denied` instead of resolving to `false`.
 - `pause()` / `resume()` toggle between `recording` and `paused`.
 - `stop()` (or an automatic limit / ended screen track) moves through `ending` and reports the result via `onStopped` or failure via `onError`. Concurrent `stop()` or failure calls wait for the same finalization instead of resolving early. After a normal stop, the session returns to `idle` and can be started again.
 - `stop()` during permission prompts cancels the pending start.
@@ -282,7 +283,7 @@ Lists available audio input devices, filtering empty and duplicate device ids an
 
 All processing happens in the browser. The package performs no uploads, network requests, analytics or telemetry, and it stores nothing beyond the in-memory streams and `Blob` you receive. Browser permission prompts are triggered by:
 
-- `start()` / `captureScreen()` for screen capture, and for microphone capture unless `microphone: false`.
+- `start()` for screen capture and, unless `microphone: false`, for microphone capture.
 - `listMicrophones()` when device labels are hidden or no devices are listed yet, unless `requestPermission: false`.
 
 Microphone labels and device ids can reveal hardware details; only load and display them when your UI needs device selection. Object URLs created for previews or downloads stay local until you revoke them.
@@ -340,9 +341,10 @@ npm test
 npm run test:coverage
 npm run build
 npm run check:package
+npm run test:browser
 ```
 
-CI runs formatting, type checking, linting (source and tests), coverage thresholds, build and package validation (`publint`, Are the Types Wrong and `npm pack --dry-run`).
+Browser tests build the package and run Playwright against Chromium, Firefox and WebKit; install the browsers once with `npx playwright install --with-deps` before running them locally. CI runs formatting, type checking, linting (source and tests), coverage thresholds, build, package validation (`publint`, Are the Types Wrong and `npm pack --dry-run`) and the browser suite.
 
 The package is ESM-only, built with [tsdown](https://tsdown.dev), and ships TypeScript declarations. `mediabunny` stays an external dependency and is only imported dynamically when a WebCodecs recording starts.
 

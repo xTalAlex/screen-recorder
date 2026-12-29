@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { markCaptureFailure } from "@src/errors";
 import { installSessionHarness } from "../helpers/sessionHarness";
 import { captureMocks } from "../helpers/sessionMocks";
 
@@ -26,6 +27,21 @@ describe("recorder session capture errors", () => {
     const started = await harness.session.start();
 
     expect(started).toBe(false);
+    expect(harness.onError).not.toHaveBeenCalled();
+  });
+
+  it("rejects a required microphone denial instead of cancelling", async () => {
+    const denied = new Error("Microphone permission denied");
+    denied.name = "NotAllowedError";
+    captureMocks.captureScreen.mockRejectedValueOnce(markCaptureFailure(denied));
+
+    const rejection = await harness.session.start().catch((caught) => caught);
+
+    expect(rejection).toMatchObject({
+      code: "permission-denied",
+      message: "Microphone permission denied",
+      cause: denied,
+    });
     expect(harness.onError).not.toHaveBeenCalled();
   });
 

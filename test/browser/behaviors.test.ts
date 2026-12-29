@@ -33,7 +33,6 @@ test.describe("browser recording behaviors", () => {
   });
 
   test("rejects start when the microphone is required but denied", async ({ page }) => {
-    test.fail(true, "Known bug: start() resolves false on required microphone denial");
     await installFakeCapture(page);
     const outcome = await runSession(page, { start: { requireMicrophone: true } });
 
