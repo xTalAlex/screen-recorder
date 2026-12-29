@@ -8,6 +8,8 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Breaking
 
 - Warning handlers and `DiagnosticHandlers.warning` now receive a structured
@@ -20,6 +22,17 @@ with the pre-1.0 caveats described in the README.
   catalog, with documentation checks for every warning code.
 - Updated ESLint and `@eslint/js` to v10, tsdown to 0.23.13 and pinned GitHub Actions
   `checkout`/`setup-node` to v7.
+
+### Fixed
+
+- Read exotic error `code`, `message` and `cause` getters once during error normalization
+  so custom classifiers never emit non-string messages.
+- Classify capture and device errors through the guarded name reader instead of invoking
+  untrusted `name` getters directly.
+- Drop a `deviceId` constraint override when retrying a missing microphone with the
+  default device.
+- Release captured tracks immediately when stopping or failing a session while recorder
+  startup is still pending.
 
 ## [0.5.0] - 2026-12-29
 
