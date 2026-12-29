@@ -1,5 +1,7 @@
 import { createControllerSnapshot, type ControllerState } from "@src/controller/state/state";
 import type { RecorderSnapshot } from "@src/controller/types";
+import { reportError } from "@src/support/report";
+import { runSafely } from "@src/support/safeRun";
 
 /** Observable wrapper around the mutable controller state. */
 export interface ControllerStore {
@@ -17,7 +19,9 @@ export function createControllerStore(state: ControllerState): ControllerStore {
 
   function emit(): void {
     snapshot = createControllerSnapshot(state);
-    listeners.forEach((listener) => listener());
+    Array.from(listeners).forEach((listener) => {
+      runSafely(listener, (error) => reportError("Recorder listener failed", error));
+    });
   }
 
   function subscribe(listener: () => void): () => void {

@@ -33,6 +33,7 @@ with the pre-1.0 caveats described in the README.
 - Stop paused recordings when the size budget is reached instead of waiting for resume.
 - Defer recorder size-limit and error callbacks before they act on the session, and guard
   pause/resume and shared finalization against callback reentrancy.
+- Isolate controller subscribers so one listener failure does not block the others.
 - Preserve recording chunks and duration when MediaRecorder stops on its own after the
   browser ends screen sharing.
 - Bound WebCodecs output cancellation during failed startup so MediaRecorder fallback can

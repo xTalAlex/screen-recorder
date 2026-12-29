@@ -1,8 +1,12 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createControllerState, createControllerStore } from "@src/controller/state";
 
 describe("controller store", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("keeps snapshots stable until changes are emitted", () => {
     const state = createControllerState();
     const store = createControllerStore(state);
@@ -35,5 +39,20 @@ describe("controller store", () => {
     store.clearListeners();
     store.emit();
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("isolates subscriber failures and keeps notifying", () => {
+    const error = new Error("listener failed");
+    const report = vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = createControllerStore(createControllerState());
+    const after = vi.fn();
+    store.subscribe(() => {
+      throw error;
+    });
+    store.subscribe(after);
+
+    expect(() => store.emit()).not.toThrow();
+    expect(after).toHaveBeenCalledTimes(1);
+    expect(report).toHaveBeenCalledWith("Recorder listener failed", error);
   });
 });
