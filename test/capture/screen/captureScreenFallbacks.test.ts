@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
+import { AUDIO_RESUME_TIMEOUT_MS } from "@src/capture/screen/captureAudio";
 import { createFakeMediaStream, createFakeTrack } from "./helpers/fakeScreenCapture";
-import { stubMediaStream } from "./helpers/screenCaptureStubs";
+import { stubAudioContext, stubMediaStream } from "./helpers/screenCaptureStubs";
 import { installNavigatorStubs } from "./helpers/navigatorStubs";
 
 describe("captureScreen options and fallbacks", () => {
@@ -14,6 +15,7 @@ describe("captureScreen options and fallbacks", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -37,9 +39,38 @@ describe("captureScreen options and fallbacks", () => {
     media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo]));
     media.getUserMedia.mockResolvedValue(createFakeMediaStream([]));
 
-    const capture = await captureScreen();
+    const onWarning = vi.fn();
+    const capture = await captureScreen({ onWarning });
 
     expect(capture.audioTrack).toBeNull();
     expect(capture.videoTrack).toBe(screenVideo);
+    expect(onWarning).toHaveBeenCalledWith(
+      "Screen recording has no audio; the recording will be silent",
+      undefined,
+    );
+  });
+
+  it("warns and keeps recording when resuming audio times out", async () => {
+    vi.useFakeTimers();
+    stubMediaStream();
+    const screenVideo = createFakeTrack("video");
+    const screenAudio = createFakeTrack("audio");
+    const micAudio = createFakeTrack("audio");
+    const mixedAudio = createFakeTrack("audio");
+    media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
+    media.getUserMedia.mockResolvedValue(createFakeMediaStream([micAudio]));
+    const { context } = stubAudioContext(mixedAudio);
+    context.resume.mockReturnValue(new Promise(() => {}));
+    const onWarning = vi.fn();
+
+    const pending = captureScreen({ onWarning });
+    await vi.advanceTimersByTimeAsync(AUDIO_RESUME_TIMEOUT_MS);
+    const capture = await pending;
+
+    expect(capture.audioTrack).toBe(mixedAudio);
+    expect(onWarning).toHaveBeenCalledWith(
+      "Audio context could not resume; recording may be silent",
+      expect.any(Error),
+    );
   });
 });
