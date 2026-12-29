@@ -1,4 +1,6 @@
 import type { ActiveRecording } from "@src/recording/types";
+import { STOP_TIMEOUT_MS } from "@src/recording/timeouts";
+import { withTimeout } from "@src/support/withTimeout";
 import type { WebCodecsControlDeps, WebCodecsControlState } from "@src/recording/webcodecs/types";
 import {
   closeRecordingSources,
@@ -24,7 +26,11 @@ export function createWebCodecsControls(
         } else {
           state.cancelled = true;
           closeRecordingSources(deps);
-          await deps.output.cancel().catch(() => {});
+          await withTimeout(
+            deps.output.cancel(),
+            STOP_TIMEOUT_MS,
+            "Timed out cancelling WebCodecs output",
+          ).catch(() => {});
         }
       })();
     }
@@ -33,17 +39,17 @@ export function createWebCodecsControls(
   const pause = (): void => {
     if (!state.cancelled && state.stopPromise === null && !state.paused) {
       state.paused = true;
-      deps.elapsed.pause();
       deps.videoSource.pause();
       deps.audioSource?.pause();
+      deps.elapsed.pause();
     }
   };
   const resume = (): void => {
     if (!state.cancelled && state.stopPromise === null && state.paused) {
       state.paused = false;
-      deps.elapsed.resume();
       deps.videoSource.resume();
       deps.audioSource?.resume();
+      deps.elapsed.resume();
     }
   };
   return { stop, cancel, pause, resume };
