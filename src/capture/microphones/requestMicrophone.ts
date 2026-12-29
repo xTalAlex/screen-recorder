@@ -13,8 +13,10 @@ const DEFAULT_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
 function buildMicrophoneConstraints(
   deviceId?: string,
   overrides?: MediaTrackConstraints,
+  dropDeviceOverride = false,
 ): MediaTrackConstraints {
   const constraints: MediaTrackConstraints = { ...DEFAULT_AUDIO_CONSTRAINTS, ...overrides };
+  if (dropDeviceOverride) delete constraints.deviceId;
   if (deviceId) constraints.deviceId = { exact: deviceId };
   return constraints;
 }
@@ -37,7 +39,7 @@ export async function requestMicrophone(
   } catch (error) {
     if (!deviceId || !isDeviceSelectionError(error)) throw error;
     stream = await mediaDevices.getUserMedia({
-      audio: buildMicrophoneConstraints(undefined, overrides),
+      audio: buildMicrophoneConstraints(undefined, overrides, true),
     });
     reportWarning(RECORDER_WARNING_FACTORIES["microphone-fallback"](error), onWarning);
   }

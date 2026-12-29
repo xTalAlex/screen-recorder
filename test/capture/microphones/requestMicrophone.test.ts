@@ -42,6 +42,22 @@ describe("requestMicrophone device fallback", () => {
     });
   });
 
+  it("drops a deviceId override when falling back to the default microphone", async () => {
+    const missing = Object.assign(new Error("missing"), { name: "OverconstrainedError" });
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValueOnce(missing)
+      .mockResolvedValueOnce({ getTracks: () => [] });
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+    const constraints: MediaTrackConstraints = { deviceId: { exact: "stale-mic" } };
+
+    await requestMicrophone("stale-mic", constraints);
+
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia.mock.calls[1]?.[0].audio.deviceId).toBeUndefined();
+    expect(constraints.deviceId).toEqual({ exact: "stale-mic" });
+  });
+
   it("does not retry when permission is denied", async () => {
     const denied = Object.assign(new Error("denied"), { name: "NotAllowedError" });
     const getUserMedia = vi.fn().mockRejectedValue(denied);
