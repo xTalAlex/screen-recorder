@@ -11,6 +11,7 @@ describe("recorder callback isolation", () => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const failure = new Error("async failure");
 
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     invokeCallback(async () => {
       throw failure;
     });

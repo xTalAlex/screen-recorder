@@ -81,11 +81,11 @@ describe("controller store", () => {
     expect(after).toHaveBeenCalledTimes(1);
     expect(report).toHaveBeenCalledWith("Recorder listener failed", error);
   });
-
   it("isolates rejected async listeners and keeps notifying", async () => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
     const store = createControllerStore(createControllerState());
     const after = vi.fn();
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
     store.subscribe(async () => {
       throw new Error("async listener failed");
     });

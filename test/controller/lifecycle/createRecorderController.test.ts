@@ -60,7 +60,7 @@ describe("createRecorderController", () => {
     controller.subscribe(listener);
     controller.dispose();
     controller.dispose();
-    controller.start();
+    void controller.start();
 
     expect(harness.session.dispose).toHaveBeenCalledTimes(1);
     expect(listener).not.toHaveBeenCalled();

@@ -1,14 +1,14 @@
-import { vi } from "vitest";
+import { vi, type Mock } from "vitest";
 
 import type { ControllerSessionCallbacks } from "@src/controller/callbacks";
 
 export interface FakeSession {
-  start: ReturnType<typeof vi.fn>;
-  stop: ReturnType<typeof vi.fn>;
-  pause: ReturnType<typeof vi.fn>;
-  resume: ReturnType<typeof vi.fn>;
-  setMicrophoneMuted: ReturnType<typeof vi.fn>;
-  dispose: ReturnType<typeof vi.fn>;
+  start: Mock<(...args: unknown[]) => Promise<boolean>>;
+  stop: Mock<() => Promise<void>>;
+  pause: Mock<() => void>;
+  resume: Mock<() => void>;
+  setMicrophoneMuted: Mock<(muted: boolean) => void>;
+  dispose: Mock<() => void>;
 }
 
 export interface SessionHarness {
@@ -20,14 +20,14 @@ export interface SessionHarness {
 /** Creates a fake recorder session and captures its callbacks. */
 export function createSessionHarness(): SessionHarness {
   let captured: ControllerSessionCallbacks | null = null;
-  const session: FakeSession = {
+  const session = {
     start: vi.fn().mockResolvedValue(true),
     stop: vi.fn().mockResolvedValue(undefined),
     pause: vi.fn(),
     resume: vi.fn(),
     setMicrophoneMuted: vi.fn(),
     dispose: vi.fn(),
-  };
+  } as FakeSession;
 
   return {
     session,
