@@ -66,6 +66,25 @@ describe("reportWarning", () => {
     expect(warn).toHaveBeenCalledWith("restored");
   });
 
+  it("ignores stale restores when configurations overlap", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const first = vi.fn();
+    const second = vi.fn();
+    const restoreFirst = configureDiagnostics({ warning: first });
+    const restoreSecond = configureDiagnostics({ warning: second });
+    restoreFirst();
+    reportWarning("second", undefined);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledWith("second", undefined);
+    restoreSecond();
+    reportWarning("first-restored", undefined);
+    restoreFirst();
+    reportWarning("console", undefined);
+
+    expect(first).toHaveBeenCalledWith("first-restored", undefined);
+    expect(warn).toHaveBeenCalledWith("console");
+  });
+
   it("survives console methods that throw", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {
       throw new Error("warn failed");

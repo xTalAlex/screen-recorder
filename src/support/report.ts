@@ -12,9 +12,10 @@ let diagnostics: DiagnosticHandlers | null = null;
 /** Replaces diagnostics; omitted handlers disable them and the returned function restores previous behavior. */
 export function configureDiagnostics(handlers: DiagnosticHandlers = {}): () => void {
   const previous = diagnostics;
-  diagnostics = { ...handlers };
+  const installed = { ...handlers };
+  diagnostics = installed;
   return () => {
-    diagnostics = previous;
+    if (diagnostics === installed) diagnostics = previous;
   };
 }
 
