@@ -23,6 +23,9 @@ with the pre-1.0 caveats described in the README.
 
 - Prevent crackling and clipping from hot system or microphone audio by attenuating and
   limiting peaks before encoding.
+- Keep WebCodecs recording running when the captured track changes size, such as when a
+  recorded tab switches to the browser inspector's responsive viewport, by letterboxing
+  later frames into the initial video box.
 
 ## [0.6.0] - 2026-12-29
 

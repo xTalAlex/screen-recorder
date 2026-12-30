@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { cleanupFakeCapture, installFakeCapture } from "./helpers/fakeCapture";
+import { cleanupFakeCapture } from "./helpers/cleanupFakeCapture";
+import { installFakeCapture } from "./helpers/fakeCapture";
 import { runSession } from "./helpers/sessionRun";
 
 test.describe("browser recording validation", () => {

@@ -36,7 +36,7 @@ Creates a recorder session. Lifecycle callbacks are required; numeric settings a
 | `fallbackVideoBitrateBps`      | 600000     | Video bitrate for the `MediaRecorder` fallback.                                      |
 | `videoKeyframeIntervalSeconds` | 5          | Forced keyframe interval for WebCodecs encoding.                                     |
 
-Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameRateFps` 1–240, `audioBitrateBps` 1–1,000,000, `audioGain` 0.1–2, `fallbackVideoBitrateBps` 1–100,000,000, `videoKeyframeIntervalSeconds` 1–3600. `undefined` overrides use defaults. Audio tracks are routed through a master gain and limiter before encoding to keep peaks below full scale; WebCodecs audio is mono at 48 kHz and the fallback keeps browser defaults.
+Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameRateFps` 1–240, `audioBitrateBps` 1–1,000,000, `audioGain` 0.1–2, `fallbackVideoBitrateBps` 1–100,000,000, `videoKeyframeIntervalSeconds` 1–3600. `undefined` overrides use defaults. Audio tracks are routed through a master gain and limiter before encoding to keep peaks below full scale; WebCodecs audio is mono at 48 kHz and the fallback keeps browser defaults. WebCodecs locks output dimensions when recording starts; if the captured track changes size, for example when a tab switches to a responsive viewport, later frames are letterboxed into the initial frame.
 
 ### `session.start(options?)`
 
