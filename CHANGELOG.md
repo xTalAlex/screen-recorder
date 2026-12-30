@@ -8,6 +8,8 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-30
+
 ### Changed
 
 - Audio tracks are always routed through a configurable master gain (`audioGain`, default
