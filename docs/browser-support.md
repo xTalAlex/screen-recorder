@@ -8,7 +8,7 @@ The package ships ES2020 syntax without runtime polyfills and targets the deskto
 - `navigator.mediaDevices.getDisplayMedia` with screen video capture. System audio is requested by default; pass `systemAudio: false` for video-only capture. The browser or OS may still omit system audio.
 - `navigator.mediaDevices.getUserMedia` when microphone capture is enabled (default `true`; pass `microphone: false` to skip it).
 - WebCodecs (`VideoEncoder`, plus `AudioEncoder` when audio is captured) or the `MediaRecorder` fallback.
-- `AudioContext` when system and microphone audio are mixed.
+- `AudioContext` whenever audio is captured, to apply gain/limiting and mix system and microphone audio.
 - `navigator.mediaDevices.enumerateDevices` for `listMicrophones()`. Labels require microphone permission; automatic prompting requires `requestPermission: true`.
 
 ## Support floor
@@ -27,14 +27,14 @@ The package ships ES2020 syntax without runtime polyfills and targets the deskto
 
 ## Encoding features
 
-| Feature                  | Chrome / Edge | Firefox | Safari | Used for                                       |
-| ------------------------ | ------------- | ------- | ------ | ---------------------------------------------- |
-| WebCodecs `VideoEncoder` | 94+           | 130+    | 16.4+  | Preferred encoding via `mediabunny` (WebM/MP4) |
-| WebCodecs `AudioEncoder` | 94+           | 130+    | 16.4+  | Preferred audio encoding when audio is present |
-| `MediaRecorder`          | 47+           | 25+     | 14.1+  | Automatic fallback                             |
-| `AudioContext`           | 35+           | 25+     | 14.1+  | Mixing system and microphone audio             |
-| `getDisplayMedia`        | 72+           | 66+     | 13.1+  | Screen capture; system audio varies by OS      |
-| `enumerateDevices`       | 51+           | 39+     | 11+    | Microphone discovery                           |
+| Feature                  | Chrome / Edge | Firefox | Safari | Used for                                          |
+| ------------------------ | ------------- | ------- | ------ | ------------------------------------------------- |
+| WebCodecs `VideoEncoder` | 94+           | 130+    | 16.4+  | Preferred encoding via `mediabunny` (WebM/MP4)    |
+| WebCodecs `AudioEncoder` | 94+           | 130+    | 16.4+  | Preferred audio encoding when audio is present    |
+| `MediaRecorder`          | 47+           | 25+     | 14.1+  | Automatic fallback                                |
+| `AudioContext`           | 35+           | 25+     | 14.1+  | Audio gain/limiter and system + microphone mixing |
+| `getDisplayMedia`        | 72+           | 66+     | 13.1+  | Screen capture; system audio varies by OS         |
+| `enumerateDevices`       | 51+           | 39+     | 11+    | Microphone discovery                              |
 
 WebCodecs gives the best size/quality ratio. When WebCodecs or a matching codec pair is unavailable, recording falls back to `MediaRecorder` and emits a warning: browser capture defaults apply, and resolution scaling, frame-rate encoding and keyframe settings may be ignored.
 

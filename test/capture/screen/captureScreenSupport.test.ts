@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
 import { createFakeMediaStream, createFakeTrack } from "./helpers/fakeScreenCapture";
-import { stubMediaStream } from "./helpers/screenCaptureStubs";
+import { stubAudioContext, stubMediaStream } from "./helpers/screenCaptureStubs";
 import { installNavigatorStubs } from "./helpers/navigatorStubs";
 
 describe("captureScreen support and audio fallback", () => {
@@ -23,13 +23,13 @@ describe("captureScreen support and audio fallback", () => {
     const screenAudio = createFakeTrack("audio");
     media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     media.getUserMedia.mockRejectedValue(new Error("denied"));
-    const AudioContextStub = vi.fn();
-    vi.stubGlobal("AudioContext", AudioContextStub);
+    const processedAudio = createFakeTrack("audio");
+    const { context } = stubAudioContext(processedAudio);
 
     const capture = await captureScreen();
 
-    expect(capture.audioTrack).toBe(screenAudio);
-    expect(AudioContextStub).not.toHaveBeenCalled();
+    expect(capture.audioTrack).toBe(processedAudio);
+    expect(context.createMediaStreamSource).toHaveBeenCalledTimes(1);
   });
 
   it("fails clearly when screen capture is unsupported", async () => {

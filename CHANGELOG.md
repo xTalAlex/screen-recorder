@@ -8,6 +8,22 @@ with the pre-1.0 caveats described in the README.
 
 ## [Unreleased]
 
+### Changed
+
+- Audio tracks are always routed through a configurable master gain (`audioGain`, default
+  0.7) and limiter before encoding, preserving headroom and preventing full-scale clipping
+  and Opus overshoots.
+- WebCodecs recording now requires `AudioContext` whenever audio is captured.
+
+### Added
+
+- `audioGain` recorder setting and `DEFAULT_AUDIO_GAIN` export.
+
+### Fixed
+
+- Prevent crackling and clipping from hot system or microphone audio by attenuating and
+  limiting peaks before encoding.
+
 ## [0.6.0] - 2026-12-29
 
 ### Breaking

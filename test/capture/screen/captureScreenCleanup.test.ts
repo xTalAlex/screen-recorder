@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureScreen } from "@src/capture/screen";
 import { createFakeMediaStream, createFakeTrack } from "./helpers/fakeScreenCapture";
-import { stubMediaStream } from "./helpers/screenCaptureStubs";
+import { stubAudioContext, stubMediaStream } from "./helpers/screenCaptureStubs";
 import { installNavigatorStubs } from "./helpers/navigatorStubs";
 
 describe("captureScreen cleanup on failure", () => {
@@ -53,26 +53,14 @@ describe("captureScreen cleanup on failure", () => {
     const micAudio = createFakeTrack("audio");
     media.getDisplayMedia.mockResolvedValue(createFakeMediaStream([screenVideo, screenAudio]));
     media.getUserMedia.mockResolvedValue(createFakeMediaStream([micAudio]));
-    const close = vi.fn().mockResolvedValue(undefined);
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    vi.stubGlobal(
-      "AudioContext",
-      vi.fn(function FakeAudioContext() {
-        return {
-          createMediaStreamDestination: () => ({
-            stream: createFakeMediaStream([createFakeTrack("audio")]),
-          }),
-          createMediaStreamSource: () => {
-            throw new Error("mixer failed");
-          },
-          close,
-        };
-      }),
-    );
+    const { context } = stubAudioContext(createFakeTrack("audio"), {
+      sourceError: new Error("mixer failed"),
+    });
 
     const capture = await captureScreen();
 
     expect(capture.audioTrack).toBe(screenAudio);
-    expect(close).toHaveBeenCalledTimes(1);
+    expect(context.close).toHaveBeenCalledTimes(1);
   });
 });

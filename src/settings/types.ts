@@ -6,6 +6,8 @@ export interface RecorderSettings {
   maxVideoWidth: number;
   maxVideoHeight: number;
   audioBitrateBps: number;
+  /** Linear master gain applied to the captured audio before limiting and encoding. */
+  audioGain: number;
   fallbackVideoBitrateBps: number;
   videoKeyframeIntervalSeconds: number;
 }

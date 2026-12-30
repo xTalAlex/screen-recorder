@@ -11,15 +11,32 @@ export function stubMediaStream() {
   return MediaStreamStub;
 }
 
-/** Replaces AudioContext with a fake mixer destination and source. */
-export function stubAudioContext(destinationTrack: FakeTrack) {
-  const source = { connect: vi.fn() };
+/** Replaces AudioContext with a fake gain/limiter chain and mixer destination. */
+export function stubAudioContext(
+  destinationTrack: FakeTrack,
+  options: { sourceError?: Error } = {},
+) {
+  const source = { connect: vi.fn(), disconnect: vi.fn() };
+  const gainNode = { gain: { value: 1 }, connect: vi.fn() };
+  const limiter = {
+    threshold: { value: 0 },
+    knee: { value: 0 },
+    ratio: { value: 0 },
+    attack: { value: 0 },
+    release: { value: 0 },
+    connect: vi.fn(),
+  };
   const destination = {
     stream: createFakeMediaStream([destinationTrack]),
   };
   const context = {
-    createMediaStreamSource: vi.fn(() => source),
+    createMediaStreamSource: vi.fn(() => {
+      if (options.sourceError) throw options.sourceError;
+      return source;
+    }),
     createMediaStreamDestination: vi.fn(() => destination),
+    createGain: vi.fn(() => gainNode),
+    createDynamicsCompressor: vi.fn(() => limiter),
     resume: vi.fn().mockResolvedValue(undefined),
     close: vi.fn().mockResolvedValue(undefined),
   };
@@ -27,5 +44,5 @@ export function stubAudioContext(destinationTrack: FakeTrack) {
     return context;
   });
   vi.stubGlobal("AudioContext", AudioContextStub);
-  return { context, source, destination };
+  return { context, source, gainNode, limiter, destination };
 }

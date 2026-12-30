@@ -4,6 +4,7 @@ import type { RecorderSettings, RecorderSettingsOverrides } from "@src/settings/
 interface SettingRange {
   min: number;
   max: number;
+  integer?: boolean;
 }
 
 const SETTING_RANGES: Record<keyof RecorderSettings, SettingRange> = {
@@ -13,14 +14,22 @@ const SETTING_RANGES: Record<keyof RecorderSettings, SettingRange> = {
   maxVideoWidth: { min: 2, max: 7680 },
   maxVideoHeight: { min: 2, max: 7680 },
   audioBitrateBps: { min: 1, max: 1_000_000 },
+  audioGain: { min: 0.1, max: 2, integer: false },
   fallbackVideoBitrateBps: { min: 1, max: 100_000_000 },
   videoKeyframeIntervalSeconds: { min: 1, max: 3600 },
 };
 
+function isValidSetting(value: number, range: SettingRange): boolean {
+  const integer = range.integer !== false;
+  const numeric = Number.isFinite(value) && (!integer || Number.isInteger(value));
+  return numeric && value >= range.min && value <= range.max;
+}
+
 function assertSetting(name: keyof RecorderSettings, value: number): void {
-  const { min, max } = SETTING_RANGES[name];
-  if (!Number.isInteger(value) || value < min || value > max) {
-    throw new RangeError(`${name} must be an integer between ${min} and ${max}`);
+  const range = SETTING_RANGES[name];
+  if (!isValidSetting(value, range)) {
+    const kind = range.integer === false ? "a number" : "an integer";
+    throw new RangeError(`${name} must be ${kind} between ${range.min} and ${range.max}`);
   }
 }
 

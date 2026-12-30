@@ -4,6 +4,7 @@ import * as publicApi from "@src/index";
 import {
   AUTO_STOP_SIZE_RATIO,
   DEFAULT_AUDIO_BITRATE_BPS,
+  DEFAULT_AUDIO_GAIN,
   DEFAULT_FALLBACK_VIDEO_BITRATE_BPS,
   DEFAULT_FRAME_RATE_FPS,
   DEFAULT_MAX_DURATION_MS,
@@ -16,6 +17,7 @@ import {
 const EXPECTED_RUNTIME_EXPORTS = [
   "AUTO_STOP_SIZE_RATIO",
   "DEFAULT_AUDIO_BITRATE_BPS",
+  "DEFAULT_AUDIO_GAIN",
   "DEFAULT_FALLBACK_VIDEO_BITRATE_BPS",
   "DEFAULT_FRAME_RATE_FPS",
   "DEFAULT_MAX_DURATION_MS",
@@ -48,12 +50,15 @@ describe("public API contract", () => {
       maxVideoWidth: DEFAULT_MAX_VIDEO_WIDTH,
       maxVideoHeight: DEFAULT_MAX_VIDEO_HEIGHT,
       audioBitrateBps: DEFAULT_AUDIO_BITRATE_BPS,
+      audioGain: DEFAULT_AUDIO_GAIN,
       fallbackVideoBitrateBps: DEFAULT_FALLBACK_VIDEO_BITRATE_BPS,
       videoKeyframeIntervalSeconds: DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS,
     });
     expect(DEFAULT_MAX_DURATION_MS).toBe(10 * 60 * 1000);
     expect(DEFAULT_SIZE_BUDGET_BYTES).toBe(50 * 1024 * 1024);
     expect(AUTO_STOP_SIZE_RATIO).toBe(0.9);
+    expect(DEFAULT_AUDIO_BITRATE_BPS).toBe(48_000);
+    expect(DEFAULT_AUDIO_GAIN).toBe(0.7);
     expect(Object.isFrozen(DEFAULT_RECORDER_SETTINGS)).toBe(true);
   });
 });

@@ -5,7 +5,7 @@ The package exports a recorder session, an optional observable controller, micro
 ## Public exports
 
 - **Functions**: `createRecorderSession`, `createRecorderController`, `isRecordingSupported`, `listMicrophones`, `configureDiagnostics`, `resetDiagnostics`, `getRecorderErrorCode`, `toRecorderError`.
-- **Defaults**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings`.
+- **Defaults**: `DEFAULT_MAX_DURATION_MS`, `DEFAULT_SIZE_BUDGET_BYTES`, `DEFAULT_FRAME_RATE_FPS`, `DEFAULT_MAX_VIDEO_WIDTH`, `DEFAULT_MAX_VIDEO_HEIGHT`, `DEFAULT_AUDIO_BITRATE_BPS`, `DEFAULT_AUDIO_GAIN`, `DEFAULT_FALLBACK_VIDEO_BITRATE_BPS`, `DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS`, `DEFAULT_RECORDER_SETTINGS`, `AUTO_STOP_SIZE_RATIO`, `resolveRecorderSettings`.
 - **Types**: `DiagnosticHandlers`, `RecorderSession`, `RecorderSessionOptions`, `RecorderStartOptions`, `SessionStatus`, `RecorderController`, `RecorderControllerOptions`, `RecorderControllerStartOptions`, `RecorderControllerStatus`, `RecorderSnapshot`, `MicrophoneLister`, `RecorderError`, `RecorderErrorCode`, `RecorderErrorClassifier`, `RecorderWarning`, `RecorderWarningCode`, `RecorderSettings`, `RecorderSettingsOverrides`, `RecordingResult`, `MicrophoneDevice`, `ListMicrophonesOptions`, `WarningHandler`.
 
 ## `createRecorderSession(options)`
@@ -32,10 +32,11 @@ Creates a recorder session. Lifecycle callbacks are required; numeric settings a
 | `maxVideoWidth`                | 1280       | Requested maximum video width; WebCodecs scales to even dimensions within the bound. |
 | `maxVideoHeight`               | 720        | Requested maximum video height; same behavior as `maxVideoWidth`.                    |
 | `audioBitrateBps`              | 48000      | Audio bitrate for Opus/AAC encoding.                                                 |
+| `audioGain`                    | 0.7        | Master linear gain applied to captured audio before the limiter and encoder.         |
 | `fallbackVideoBitrateBps`      | 600000     | Video bitrate for the `MediaRecorder` fallback.                                      |
 | `videoKeyframeIntervalSeconds` | 5          | Forced keyframe interval for WebCodecs encoding.                                     |
 
-Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameRateFps` 1–240, `audioBitrateBps` 1–1,000,000, `fallbackVideoBitrateBps` 1–100,000,000, `videoKeyframeIntervalSeconds` 1–3600. `undefined` overrides use defaults. WebCodecs audio is mono at 48 kHz; the fallback keeps browser defaults.
+Numeric ranges: `maxDurationMs` 1–86,400,000, `sizeBudgetBytes` ≥ 1, `frameRateFps` 1–240, `audioBitrateBps` 1–1,000,000, `audioGain` 0.1–2, `fallbackVideoBitrateBps` 1–100,000,000, `videoKeyframeIntervalSeconds` 1–3600. `undefined` overrides use defaults. Audio tracks are routed through a master gain and limiter before encoding to keep peaks below full scale; WebCodecs audio is mono at 48 kHz and the fallback keeps browser defaults.
 
 ### `session.start(options?)`
 

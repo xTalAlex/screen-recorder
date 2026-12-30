@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   AUTO_STOP_SIZE_RATIO,
+  DEFAULT_AUDIO_BITRATE_BPS,
+  DEFAULT_AUDIO_GAIN,
   DEFAULT_MAX_DURATION_MS,
   DEFAULT_SIZE_BUDGET_BYTES,
   resolveRecorderSettings,
@@ -16,6 +18,8 @@ describe("recorder settings", () => {
     expect(settings.frameRateFps).toBe(15);
     expect(settings.maxVideoWidth).toBe(1280);
     expect(settings.maxVideoHeight).toBe(720);
+    expect(settings.audioBitrateBps).toBe(DEFAULT_AUDIO_BITRATE_BPS);
+    expect(settings.audioGain).toBe(DEFAULT_AUDIO_GAIN);
   });
 
   it("resolves custom limits and encoding settings", () => {
@@ -26,6 +30,7 @@ describe("recorder settings", () => {
       maxVideoWidth: 640,
       maxVideoHeight: 360,
       audioBitrateBps: 64_000,
+      audioGain: 1,
       fallbackVideoBitrateBps: 400_000,
       videoKeyframeIntervalSeconds: 2,
     });
@@ -37,6 +42,7 @@ describe("recorder settings", () => {
       maxVideoWidth: 640,
       maxVideoHeight: 360,
       audioBitrateBps: 64_000,
+      audioGain: 1,
       fallbackVideoBitrateBps: 400_000,
       videoKeyframeIntervalSeconds: 2,
     });

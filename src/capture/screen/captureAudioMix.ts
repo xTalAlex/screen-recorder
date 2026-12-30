@@ -2,6 +2,7 @@ import { mixAudioTracks, type MixedAudio } from "@src/capture/audio/mixAudioTrac
 import { isLiveTrack, normalizeMediaStream } from "@src/capture/screen/captureAudioStreams";
 import { createRecordingError } from "@src/errors";
 import { resumeAudioContext } from "@src/capture/screen/captureAudioResume";
+import { DEFAULT_AUDIO_GAIN } from "@src/settings";
 export { AUDIO_RESUME_TIMEOUT_MS } from "@src/capture/screen/captureAudioResume";
 import {
   reportDiscardedAudioTracks,
@@ -26,6 +27,7 @@ export async function prepareCaptureAudio(
   microphoneEnabled = true,
   systemAudioExpected = true,
   requireMicrophone = false,
+  audioGain = DEFAULT_AUDIO_GAIN,
 ): Promise<PreparedCaptureAudio> {
   const originalScreenAudioCount = screenStream.getAudioTracks().length;
   const originalMicAudioCount = micStream?.getAudioTracks().length ?? 0;
@@ -55,7 +57,7 @@ export async function prepareCaptureAudio(
     reportMissingSystemAudio(onWarning);
   }
   const sourceTracks = [...screenTracks, ...micTracks];
-  const mixed = mixAudioTracks(sourceTracks, onWarning);
+  const mixed = mixAudioTracks(sourceTracks, onWarning, audioGain);
   const sourcesBeforeResume = sourceTracks.filter(isLiveTrack);
   try {
     await resumeAudioContext(mixed.context, onWarning);

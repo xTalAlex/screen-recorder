@@ -12,6 +12,7 @@ export function buildCaptureOptions(
 ): CaptureOptions {
   const options: CaptureOptions = {
     microphoneDeviceId: startOptions.microphoneDeviceId,
+    audioGain: settings.audioGain,
     frameRateFps: settings.frameRateFps,
     maxVideoWidth: settings.maxVideoWidth,
     maxVideoHeight: settings.maxVideoHeight,

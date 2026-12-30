@@ -17,4 +17,19 @@ describe("recorder settings validation", () => {
       new RegExp(`${name} must be an integer between`),
     );
   });
+
+  it.each([0.05, 2.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    "rejects invalid audioGain %s",
+    (audioGain) => {
+      expect(() => resolveRecorderSettings({ audioGain })).toThrow(
+        "audioGain must be a number between 0.1 and 2",
+      );
+    },
+  );
+
+  it("keeps the 48 kbps audio default and 0.7 master gain", () => {
+    const settings = resolveRecorderSettings();
+    expect(settings.audioBitrateBps).toBe(48_000);
+    expect(settings.audioGain).toBe(0.7);
+  });
 });

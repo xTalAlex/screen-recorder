@@ -8,6 +8,8 @@ export interface CaptureOptions {
   maxVideoWidth?: number;
   /** Maximum requested capture height; the browser may choose a smaller size. */
   maxVideoHeight?: number;
+  /** Master audio gain applied before the limiter and encoder (default: 0.7). */
+  audioGain?: number;
   /** Set to false to skip microphone capture entirely (default: true). */
   microphone?: boolean;
   /** Set to false to request video-only screen capture without system audio (default: true). */
