@@ -25,6 +25,28 @@ export async function supportsVideoEncoding(page: Page): Promise<boolean> {
   });
 }
 
+/** Checks whether the browser can encode WebCodecs video and Opus audio. */
+export async function supportsWebCodecsAudio(page: Page): Promise<boolean> {
+  return page.evaluate(async () => {
+    if (typeof VideoEncoder !== "function" || typeof AudioEncoder !== "function") return false;
+    const audio = await AudioEncoder.isConfigSupported({
+      codec: "opus",
+      sampleRate: 48_000,
+      numberOfChannels: 2,
+      bitrate: 128_000,
+    }).catch(() => null);
+    const videoConfigs = [
+      { codec: "vp8", width: 640, height: 360 },
+      { codec: "vp09.00.10.08", width: 640, height: 360 },
+      { codec: "avc1.42001f", width: 640, height: 360 },
+    ];
+    const videoResults = await Promise.all(
+      videoConfigs.map((config) => VideoEncoder.isConfigSupported(config).catch(() => null)),
+    );
+    return audio?.supported === true && videoResults.some((result) => result?.supported === true);
+  });
+}
+
 /** Checks whether the browser exposes a usable MediaRecorder fallback. */
 export async function supportsMediaRecorder(page: Page): Promise<boolean> {
   return page.evaluate(() => {
