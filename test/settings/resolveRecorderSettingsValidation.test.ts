@@ -27,9 +27,16 @@ describe("recorder settings validation", () => {
     },
   );
 
-  it("keeps the 48 kbps audio default and 0.7 master gain", () => {
+  it("defaults to 128 kbps, 0.7 gain and stereo output", () => {
     const settings = resolveRecorderSettings();
-    expect(settings.audioBitrateBps).toBe(48_000);
+    expect(settings.audioBitrateBps).toBe(128_000);
     expect(settings.audioGain).toBe(0.7);
+    expect(settings.audioOutputStereo).toBe(true);
+  });
+
+  it("rejects non-boolean audioOutputStereo values", () => {
+    expect(() =>
+      resolveRecorderSettings({ audioOutputStereo: "yes" as unknown as boolean }),
+    ).toThrow("audioOutputStereo must be a boolean");
   });
 });

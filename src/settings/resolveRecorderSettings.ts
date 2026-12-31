@@ -7,7 +7,9 @@ interface SettingRange {
   integer?: boolean;
 }
 
-const SETTING_RANGES: Record<keyof RecorderSettings, SettingRange> = {
+type NumericSetting = Exclude<keyof RecorderSettings, "audioOutputStereo">;
+
+const SETTING_RANGES: Record<NumericSetting, SettingRange> = {
   maxDurationMs: { min: 1, max: 86_400_000 },
   sizeBudgetBytes: { min: 1, max: Number.MAX_SAFE_INTEGER },
   frameRateFps: { min: 1, max: 240 },
@@ -25,7 +27,7 @@ function isValidSetting(value: number, range: SettingRange): boolean {
   return numeric && value >= range.min && value <= range.max;
 }
 
-function assertSetting(name: keyof RecorderSettings, value: number): void {
+function assertSetting(name: NumericSetting, value: number): void {
   const range = SETTING_RANGES[name];
   if (!isValidSetting(value, range)) {
     const kind = range.integer === false ? "a number" : "an integer";
@@ -33,17 +35,26 @@ function assertSetting(name: keyof RecorderSettings, value: number): void {
   }
 }
 
-/** Merges overrides with defaults and validates every numeric setting. */
+function resolveStereo(overrides: RecorderSettingsOverrides): boolean {
+  const value = overrides.audioOutputStereo;
+  if (value !== undefined && typeof value !== "boolean") {
+    throw new TypeError("audioOutputStereo must be a boolean");
+  }
+  return value ?? DEFAULT_RECORDER_SETTINGS.audioOutputStereo;
+}
+
+/** Merges overrides with defaults and validates every setting. */
 export function resolveRecorderSettings(
   overrides: RecorderSettingsOverrides = {},
 ): RecorderSettings {
   const settings: RecorderSettings = { ...DEFAULT_RECORDER_SETTINGS };
-  (Object.keys(SETTING_RANGES) as Array<keyof RecorderSettings>).forEach((name) => {
+  (Object.keys(SETTING_RANGES) as NumericSetting[]).forEach((name) => {
     const value = overrides[name];
     if (value !== undefined) settings[name] = value;
   });
-  (Object.keys(SETTING_RANGES) as Array<keyof RecorderSettings>).forEach((name) => {
+  (Object.keys(SETTING_RANGES) as NumericSetting[]).forEach((name) => {
     assertSetting(name, settings[name]);
   });
+  settings.audioOutputStereo = resolveStereo(overrides);
   return settings;
 }

@@ -20,6 +20,7 @@ describe("recorder settings", () => {
     expect(settings.maxVideoHeight).toBe(720);
     expect(settings.audioBitrateBps).toBe(DEFAULT_AUDIO_BITRATE_BPS);
     expect(settings.audioGain).toBe(DEFAULT_AUDIO_GAIN);
+    expect(settings.audioOutputStereo).toBe(true);
   });
 
   it("resolves custom limits and encoding settings", () => {
@@ -31,6 +32,7 @@ describe("recorder settings", () => {
       maxVideoHeight: 360,
       audioBitrateBps: 64_000,
       audioGain: 1,
+      audioOutputStereo: false,
       fallbackVideoBitrateBps: 400_000,
       videoKeyframeIntervalSeconds: 2,
     });
@@ -43,6 +45,7 @@ describe("recorder settings", () => {
       maxVideoHeight: 360,
       audioBitrateBps: 64_000,
       audioGain: 1,
+      audioOutputStereo: false,
       fallbackVideoBitrateBps: 400_000,
       videoKeyframeIntervalSeconds: 2,
     });

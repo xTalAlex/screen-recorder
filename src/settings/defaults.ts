@@ -18,11 +18,14 @@ export const DEFAULT_MAX_VIDEO_WIDTH = 1280;
 /** Default maximum captured video height in pixels. */
 export const DEFAULT_MAX_VIDEO_HEIGHT = 720;
 
-/** Default audio bitrate for Opus/AAC encoding: 48 kbps mono. */
-export const DEFAULT_AUDIO_BITRATE_BPS = 48_000;
+/** Default audio bitrate for Opus/AAC encoding: 128 kbps. */
+export const DEFAULT_AUDIO_BITRATE_BPS = 128_000;
 
 /** Default master audio gain applied before the limiter and encoder. */
 export const DEFAULT_AUDIO_GAIN = 0.7;
+
+/** Default to stereo output; set false to downmix to mono in Web Audio. */
+export const DEFAULT_AUDIO_OUTPUT_STEREO = true;
 
 /** Default video bitrate for the MediaRecorder fallback. */
 export const DEFAULT_FALLBACK_VIDEO_BITRATE_BPS = 600_000;
@@ -39,6 +42,7 @@ export const DEFAULT_RECORDER_SETTINGS: Readonly<RecorderSettings> = Object.free
   maxVideoHeight: DEFAULT_MAX_VIDEO_HEIGHT,
   audioBitrateBps: DEFAULT_AUDIO_BITRATE_BPS,
   audioGain: DEFAULT_AUDIO_GAIN,
+  audioOutputStereo: DEFAULT_AUDIO_OUTPUT_STEREO,
   fallbackVideoBitrateBps: DEFAULT_FALLBACK_VIDEO_BITRATE_BPS,
   videoKeyframeIntervalSeconds: DEFAULT_VIDEO_KEYFRAME_INTERVAL_SECONDS,
 });
