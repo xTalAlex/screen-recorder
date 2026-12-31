@@ -34,6 +34,7 @@ describe("recorder session start", () => {
     expect(captureMocks.captureScreen).toHaveBeenCalledWith({
       microphoneDeviceId: "mic-1",
       audioGain: 0.7,
+      audioOutputStereo: true,
       frameRateFps: 24,
       maxVideoWidth: 1280,
       maxVideoHeight: 720,

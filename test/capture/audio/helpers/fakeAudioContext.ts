@@ -29,6 +29,7 @@ export function installFakeAudioContext(options: FakeAudioContextOptions = {}) {
     connect: vi.fn(),
   };
   const destination = {
+    channelCount: 2,
     stream: { getAudioTracks: () => options.destinationTracks ?? [] },
   };
   const context = {
@@ -41,11 +42,9 @@ export function installFakeAudioContext(options: FakeAudioContextOptions = {}) {
     createDynamicsCompressor: vi.fn(() => limiter),
     close,
   };
-  vi.stubGlobal(
-    "AudioContext",
-    vi.fn(function FakeAudioContext() {
-      return context;
-    }),
-  );
-  return { context, close, source, gainNode, limiter, destination };
+  const AudioContextStub = vi.fn(function FakeAudioContext() {
+    return context;
+  });
+  vi.stubGlobal("AudioContext", AudioContextStub);
+  return { context, close, source, gainNode, limiter, destination, AudioContextStub };
 }

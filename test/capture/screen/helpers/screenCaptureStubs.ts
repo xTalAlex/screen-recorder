@@ -27,6 +27,7 @@ export function stubAudioContext(
     connect: vi.fn(),
   };
   const destination = {
+    channelCount: 2,
     stream: createFakeMediaStream([destinationTrack]),
   };
   const context = {

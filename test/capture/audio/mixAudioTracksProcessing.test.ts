@@ -14,6 +14,15 @@ describe("mixAudioTracks processing chain", () => {
     vi.restoreAllMocks();
   });
 
+  it("creates a 48 kHz audio context without resampling", () => {
+    installFakeMediaStream();
+    const { AudioContextStub } = installFakeAudioContext({ destinationTracks: [track] });
+
+    mixAudioTracks([track]);
+
+    expect(AudioContextStub).toHaveBeenCalledWith({ sampleRate: 48_000 });
+  });
+
   it("routes a single track through gain and limiter nodes", () => {
     installFakeMediaStream();
     const { context, source, gainNode, limiter } = installFakeAudioContext({
@@ -31,6 +40,16 @@ describe("mixAudioTracks processing chain", () => {
     expect(limiter.ratio.value).toBe(20);
     expect(limiter.attack.value).toBeCloseTo(0.003);
     expect(limiter.release.value).toBeCloseTo(0.25);
+  });
+
+  it("sets the destination channel count from the stereo flag", () => {
+    installFakeMediaStream();
+    const stereo = installFakeAudioContext({ destinationTracks: [track] });
+    mixAudioTracks([track]);
+    expect(stereo.destination.channelCount).toBe(2);
+    const mono = installFakeAudioContext({ destinationTracks: [track] });
+    mixAudioTracks([track], undefined, undefined, false);
+    expect(mono.destination.channelCount).toBe(1);
   });
 
   it("uses the default master gain when none is provided", () => {

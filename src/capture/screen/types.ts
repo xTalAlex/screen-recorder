@@ -10,6 +10,8 @@ export interface CaptureOptions {
   maxVideoHeight?: number;
   /** Master audio gain applied before the limiter and encoder (default: 0.7). */
   audioGain?: number;
+  /** Encode stereo audio; set false to downmix to mono in Web Audio (default: true). */
+  audioOutputStereo?: boolean;
   /** Set to false to skip microphone capture entirely (default: true). */
   microphone?: boolean;
   /** Set to false to request video-only screen capture without system audio (default: true). */

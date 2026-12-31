@@ -59,6 +59,7 @@ export async function captureScreen(options: CaptureOptions = {}): Promise<Scree
       options.systemAudio !== false,
       options.requireMicrophone === true,
       options.audioGain,
+      options.audioOutputStereo,
     );
     screenStream = prepared.screenStream;
     micStream = prepared.micStream;
