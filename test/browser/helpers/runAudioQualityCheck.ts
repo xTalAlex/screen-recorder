@@ -16,14 +16,7 @@ export async function runAudioQualityCheck(
 ): Promise<AudioQualityOutcome> {
   const probe = await page.evaluate(recordAudioProbe, options);
   if (probe.channels === 0) {
-    return {
-      ...probe,
-      peak: 0,
-      maxDeltaRatio: 0,
-      highFrequencyRatio: 0,
-      correlation: null,
-      channelRms: [],
-    };
+    return { ...probe, peak: 0, clickRate: 0, correlation: null, channelRms: [] };
   }
   const metrics = await page.evaluate(analyzeAudioProbe);
   return { ...probe, ...metrics };
