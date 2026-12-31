@@ -3,10 +3,10 @@ import type { Page } from "@playwright/test";
 import type { CleanupHolder } from "./fakeCaptureTypes";
 
 /** Installs a fake screen capture whose stereo track carries 440 Hz left and 660 Hz right. */
-export async function installStereoAudioCapture(page: Page): Promise<void> {
+export async function installStereoAudioCapture(page: Page): Promise<boolean> {
   await page.goto("/test/browser/harness.html");
   await page.click("#activate");
-  await page.evaluate(() => {
+  return page.evaluate(async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 320;
     canvas.height = 180;
@@ -22,7 +22,8 @@ export async function installStereoAudioCapture(page: Page): Promise<void> {
     const timer = window.setInterval(draw, 100);
     const videoTrack = canvas.captureStream(15).getVideoTracks()[0]!;
     const audioContext = new AudioContext({ sampleRate: 48_000 });
-    void audioContext.resume().catch(() => {});
+    const resumed = audioContext.resume().catch(() => undefined);
+    await Promise.race([resumed, new Promise<void>((resolve) => window.setTimeout(resolve, 1500))]);
     const destination = audioContext.createMediaStreamDestination();
     const merger = audioContext.createChannelMerger(2);
     const addTone = (frequency: number, channel: number) => {
@@ -55,5 +56,6 @@ export async function installStereoAudioCapture(page: Page): Promise<void> {
       audioTrack.stop();
       void audioContext.close();
     };
+    return audioContext.state === "running";
   });
 }
