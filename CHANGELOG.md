@@ -10,12 +10,18 @@ with the pre-1.0 caveats described in the README.
 
 ## [0.7.0] - 2026-12-31
 
+### Breaking
+
+- Default WebCodecs audio output changed from 48 kbps mono to 128 kbps stereo. Set
+  `audioOutputStereo: false` to restore mono downmixing and `audioBitrateBps: 48_000`
+  to restore the previous bitrate; output size allocation and video bitrate budget
+  change accordingly.
+
 ### Changed
 
-- Default `audioBitrateBps` raised from 48 kbps to 128 kbps for stereo audio.
-- WebCodecs audio is encoded at 48 kHz in the selected channel layout (stereo by
-  default) without mediabunny resampling, matching the Web Audio capture graph and
-  avoiding periodic audio artifacts.
+- WebCodecs audio is encoded at 48 kHz in the selected channel layout without
+  mediabunny resampling, matching the Web Audio capture graph and avoiding periodic
+  audio artifacts.
 
 ### Added
 
