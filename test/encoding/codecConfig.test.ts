@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { getVideoBitrateBps } from "@src/encoding";
+import { getAudioEncoding, getVideoBitrateBps } from "@src/encoding";
 import { DEFAULT_RECORDER_SETTINGS, resolveRecorderSettings } from "@src/settings";
+
+describe("audio encoding format", () => {
+  it("derives channel count from audioOutputStereo at 48 kHz", () => {
+    expect(getAudioEncoding(DEFAULT_RECORDER_SETTINGS)).toEqual({
+      numberOfChannels: 2,
+      sampleRate: 48_000,
+    });
+    expect(getAudioEncoding(resolveRecorderSettings({ audioOutputStereo: false }))).toEqual({
+      numberOfChannels: 1,
+      sampleRate: 48_000,
+    });
+  });
+});
 
 describe("video bitrate budget", () => {
   it("derives the video bitrate from the size budget and duration", () => {

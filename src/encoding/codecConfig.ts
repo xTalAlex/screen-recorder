@@ -5,11 +5,16 @@ type Mediabunny = typeof import("mediabunny");
 const MIN_VIDEO_BITRATE_BPS = 100_000;
 const MAX_VIDEO_BITRATE_BPS = 8_000_000;
 
-/** Audio transform shared by codec probing and encoded audio sources. */
-export const AUDIO_ENCODING = {
-  numberOfChannels: 1,
-  sampleRate: 48_000,
-} as const;
+/** Audio format used to probe encodable codecs for the 48 kHz capture graph. */
+export function getAudioEncoding(settings: RecorderSettings): {
+  numberOfChannels: number;
+  sampleRate: number;
+} {
+  return {
+    numberOfChannels: settings.audioOutputStereo ? 2 : 1,
+    sampleRate: 48_000,
+  };
+}
 
 /** Derives a video bitrate cap from the size budget and maximum duration. */
 export function getVideoBitrateBps(settings: RecorderSettings): number {

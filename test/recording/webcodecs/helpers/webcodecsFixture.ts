@@ -6,6 +6,7 @@ import type { ScreenCapture } from "@src/capture/screen";
 export const mediabunnyState = {
   buffer: new ArrayBuffer(8) as ArrayBuffer | null,
   videoConfig: null as Record<string, unknown> | null,
+  audioConfig: null as Record<string, unknown> | null,
   output: {
     addVideoTrack: vi.fn(),
     addAudioTrack: vi.fn(),
@@ -30,7 +31,6 @@ export const mediabunnyState = {
 };
 
 export const encoderPlanMocks = {
-  AUDIO_ENCODING: { numberOfChannels: 1, sampleRate: 48_000 },
   getScaledVideoSize: vi.fn(),
   pickEncoderPlan: vi.fn(),
   createAudioQuality: vi.fn(() => ({})),
@@ -53,6 +53,7 @@ export function resetWebCodecsFixture(): void {
   mediabunnyState.buffer = new ArrayBuffer(8);
   mediabunnyState.onVideoSourceCreated = undefined;
   mediabunnyState.videoConfig = null;
+  mediabunnyState.audioConfig = null;
   mediabunnyState.videoSource.errorPromise = Promise.resolve();
   mediabunnyState.audioSource.errorPromise = Promise.resolve();
   mediabunnyState.videoSource.close.mockImplementation(() => {});

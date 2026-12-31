@@ -1,7 +1,11 @@
 import type { AudioCodec, VideoCodec } from "mediabunny";
 
 import type { RecorderSettings } from "@src/settings";
-import { AUDIO_ENCODING, createAudioQuality, createVideoQuality } from "@src/encoding/codecConfig";
+import {
+  createAudioQuality,
+  createVideoQuality,
+  getAudioEncoding,
+} from "@src/encoding/codecConfig";
 import type { EncoderPlan } from "@src/encoding/types";
 
 type Mediabunny = typeof import("mediabunny");
@@ -35,7 +39,7 @@ export async function pickContainerPlan(
   let audioCodec: AudioCodec | null = null;
   if (hasAudio) {
     audioCodec = await mediabunny.getFirstEncodableAudioCodec(audioCodecs, {
-      ...AUDIO_ENCODING,
+      ...getAudioEncoding(settings),
       quality: audioQuality,
     });
   }

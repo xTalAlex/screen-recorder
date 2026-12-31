@@ -5,12 +5,7 @@ import type {
 } from "mediabunny";
 
 import type { ScreenCapture } from "@src/capture/screen";
-import {
-  AUDIO_ENCODING,
-  type EncoderPlan,
-  createAudioQuality,
-  createVideoQuality,
-} from "@src/encoding";
+import { type EncoderPlan, createAudioQuality, createVideoQuality } from "@src/encoding";
 import type { SourceConfig } from "@src/recording/webcodecs/types";
 import { cleanupSafely } from "@src/support/safeRun";
 
@@ -56,7 +51,6 @@ export function createRecordingSources(
         {
           codec: plan.audioCodec,
           quality: createAudioQuality(mediabunny, settings),
-          transform: { ...AUDIO_ENCODING },
           onEncodedPacket,
         },
         { timestampBase: "synced-zero" },

@@ -29,4 +29,23 @@ describe("createRecordingSources", () => {
     });
     expect(mediabunnyState.videoConfig?.transform).not.toHaveProperty("fit");
   });
+
+  it("encodes captured audio without a resampling transform", () => {
+    const capture = createFakeCapture();
+    capture.audioTrack = {
+      kind: "audio",
+      readyState: "live",
+    } as unknown as MediaStreamTrack;
+
+    createRecordingSources(
+      fakeMediabunnyModule as unknown as typeof import("mediabunny"),
+      capture,
+      { container: "webm", videoCodec: "vp9", audioCodec: "opus" },
+      { width: 1280, height: 720, hasAudio: true, settings: DEFAULT_RECORDER_SETTINGS },
+      () => {},
+    );
+
+    expect(mediabunnyState.audioConfig).toMatchObject({ codec: "opus" });
+    expect(mediabunnyState.audioConfig).not.toHaveProperty("transform");
+  });
 });

@@ -27,7 +27,11 @@ export const fakeMediabunnyModule = {
     mediabunnyState.onVideoSourceCreated?.();
     return mediabunnyState.videoSource;
   }),
-  MediaStreamAudioTrackSource: vi.fn(function FakeAudioSource() {
+  MediaStreamAudioTrackSource: vi.fn(function FakeAudioSource(
+    _track: unknown,
+    config: Record<string, unknown>,
+  ) {
+    mediabunnyState.audioConfig = config;
     return mediabunnyState.audioSource;
   }),
   Quality: vi.fn(function FakeQuality() {
